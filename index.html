@@ -165,13 +165,26 @@ gmp-map-3d{width:100%;height:100%}
   .cd.on .th{background:rgba(255,255,255,.14);color:var(--ink)}.cd.on .th small{color:var(--or)}
 }
 
+
+/* 폰 구성 정리: 날짜 칩을 제목 카드 안으로, 일정 카드 얇게 */
+@media(max-width:760px){
+  .hi{padding-bottom:48px}
+  .days{top:calc(64px + env(safe-area-inset-top));left:20px;right:20px;gap:2px}
+  .days button{height:30px;padding:0 10px;background:none;border:0;box-shadow:none;font-size:.74rem}
+  .days button.on{background:var(--sand)}
+  .cd{grid-template-columns:1fr auto auto;grid-template-areas:"th cam chk" "tx cam chk";row-gap:2px;padding:11px 14px 11px 16px}
+  .cd .th{grid-area:th;width:auto;height:auto;background:none!important;display:flex;gap:6px;align-items:baseline;justify-content:flex-start;font-size:.7rem;color:var(--sub)!important;border-radius:0}
+  .cd .th small{font-size:.7rem}
+  .cd .tx{grid-area:tx}.cd .cam{grid-area:cam}.cd .chk{grid-area:chk}
+  .cd.on .th{background:none;color:var(--ink)!important}
+}
 /* sheets */
 .rail a,.nav a{cursor:pointer}
 .sh{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,10,12,.3);opacity:0;pointer-events:none;transition:opacity .2s}
 .sh.on{opacity:1;pointer-events:auto}
-.sh .pn{width:min(560px,100%);max-height:86vh;background:rgba(18,18,20,.88);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);color:var(--ink);border-radius:24px 24px 0 0;box-shadow:var(--sh);display:flex;flex-direction:column;transform:translateY(30px);transition:transform .25s;padding-bottom:env(safe-area-inset-bottom)}
+.sh .pn{width:min(560px,100%);max-height:86vh;background:rgba(250,248,245,.97);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);color:var(--ink);border-radius:24px 24px 0 0;box-shadow:var(--sh);display:flex;flex-direction:column;transform:translateY(30px);transition:transform .25s;padding-bottom:env(safe-area-inset-bottom)}
 @media(min-width:761px){.sh{align-items:center}.sh .pn{border-radius:24px;max-height:80vh}}
-.sh.on .pn{transform:none}.sh .pn{--sub:rgba(244,238,230,.74)}
+.sh.on .pn{transform:none}.sh .pn{--ink:#1b1a1c;--sub:rgba(27,26,28,.58);--tile:rgba(0,0,0,.06);--line:rgba(0,0,0,.09);--or:#9a6a3a;--sand:#1b1a1c;color:var(--ink)}.sh .pn .btn,.sh .pn .lg button.on{color:#faf8f5}
 .sh .ph{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 10px}
 .sh .ph h2{margin:0;font-size:1.32rem;font-weight:600;letter-spacing:-.01em}
 .sh .x{width:36px;height:36px;border-radius:50%;background:var(--tile);display:grid;place-items:center;font-size:1.1rem;color:var(--sub)}
@@ -341,14 +354,14 @@ const I = {
   clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
   go:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 20 4l-7.5 16-2-6.5z"/></svg>',
   chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
-  sun:'<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="5.5" fill="#f2b34f"/><g stroke="#f2b34f" stroke-width="1.8" stroke-linecap="round"><path d="M13 2.5v2.6M13 20.9v2.6M2.5 13h2.6M20.9 13h2.6M5.6 5.6l1.8 1.8M18.6 18.6l1.8 1.8M5.6 20.4l1.8-1.8M18.6 7.4l1.8-1.8"/></g></svg>',
-  rise:'<svg viewBox="0 0 26 26" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 19h18" stroke="#8d8378"/><path d="M7 19a6 6 0 0 1 12 0" fill="#f2b34f" stroke="#f2b34f"/><path d="M13 5v4M10.5 7.5 13 5l2.5 2.5" stroke="#f4ede4"/></svg>',
-  set:'<svg viewBox="0 0 26 26" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 19h18" stroke="#8d8378"/><path d="M7 19a6 6 0 0 1 12 0" fill="#e57c4f" stroke="#e57c4f"/><path d="M13 9V5M10.5 6.5 13 9l2.5-2.5" stroke="#f4ede4"/></svg>',
-  cloud:'<svg viewBox="0 0 26 26"><path d="M8 20h11a4.5 4.5 0 0 0 .6-9 6.5 6.5 0 0 0-12.4 1.6A3.8 3.8 0 0 0 8 20z" fill="#cfc6ba"/></svg>',
-  psun:'<svg viewBox="0 0 26 26"><circle cx="9.5" cy="9" r="4.3" fill="#f2b34f"/><g stroke="#f2b34f" stroke-width="1.6" stroke-linecap="round"><path d="M9.5 1.8v1.8M2.3 9h1.8M4.4 3.9l1.2 1.2M14.6 3.9l-1.2 1.2"/></g><path d="M9.5 22h10a4 4 0 0 0 .5-8 5.8 5.8 0 0 0-11 1.4A3.4 3.4 0 0 0 9.5 22z" fill="#cfc6ba"/></svg>',
-  rain:'<svg viewBox="0 0 26 26"><path d="M8 16h11a4.5 4.5 0 0 0 .6-9 6.5 6.5 0 0 0-12.4 1.6A3.8 3.8 0 0 0 8 16z" fill="#b9b0a4"/><g stroke="#7fa7c9" stroke-width="1.8" stroke-linecap="round"><path d="M9.5 19l-1 3M13.5 19l-1 3M17.5 19l-1 3"/></g></svg>',
-  snow:'<svg viewBox="0 0 26 26"><path d="M8 16h11a4.5 4.5 0 0 0 .6-9 6.5 6.5 0 0 0-12.4 1.6A3.8 3.8 0 0 0 8 16z" fill="#cfc6ba"/><g fill="#dfe9f2"><circle cx="9" cy="20.5" r="1.4"/><circle cx="13" cy="22" r="1.4"/><circle cx="17" cy="20.5" r="1.4"/></g></svg>',
-  moon:'<svg viewBox="0 0 26 26"><path d="M17.5 17.8A7.5 7.5 0 0 1 10.7 5.3a7.5 7.5 0 1 0 9.6 10.6 7.4 7.4 0 0 1-2.8 1.9z" fill="#e9dcc4"/></svg>'
+  sun:'<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="5.5" fill="currentColor"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M13 2.5v2.6M13 20.9v2.6M2.5 13h2.6M20.9 13h2.6M5.6 5.6l1.8 1.8M18.6 18.6l1.8 1.8M5.6 20.4l1.8-1.8M18.6 7.4l1.8-1.8"/></g></svg>',
+  rise:'<svg viewBox="0 0 26 26" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 19h18" stroke="rgba(244,238,230,.55)"/><path d="M7 19a6 6 0 0 1 12 0" fill="currentColor" stroke="currentColor"/><path d="M13 5v4M10.5 7.5 13 5l2.5 2.5" stroke="rgba(244,238,230,.55)"/></svg>',
+  set:'<svg viewBox="0 0 26 26" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 19h18" stroke="rgba(244,238,230,.55)"/><path d="M7 19a6 6 0 0 1 12 0" fill="currentColor" stroke="currentColor"/><path d="M13 9V5M10.5 6.5 13 9l2.5-2.5" stroke="rgba(244,238,230,.55)"/></svg>',
+  cloud:'<svg viewBox="0 0 26 26"><path d="M8 20h11a4.5 4.5 0 0 0 .6-9 6.5 6.5 0 0 0-12.4 1.6A3.8 3.8 0 0 0 8 20z" fill="rgba(244,238,230,.55)"/></svg>',
+  psun:'<svg viewBox="0 0 26 26"><circle cx="9.5" cy="9" r="4.3" fill="currentColor"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9.5 1.8v1.8M2.3 9h1.8M4.4 3.9l1.2 1.2M14.6 3.9l-1.2 1.2"/></g><path d="M9.5 22h10a4 4 0 0 0 .5-8 5.8 5.8 0 0 0-11 1.4A3.4 3.4 0 0 0 9.5 22z" fill="rgba(244,238,230,.55)"/></svg>',
+  rain:'<svg viewBox="0 0 26 26"><path d="M8 16h11a4.5 4.5 0 0 0 .6-9 6.5 6.5 0 0 0-12.4 1.6A3.8 3.8 0 0 0 8 16z" fill="rgba(244,238,230,.55)"/><g stroke="rgba(244,238,230,.55)" stroke-width="1.8" stroke-linecap="round"><path d="M9.5 19l-1 3M13.5 19l-1 3M17.5 19l-1 3"/></g></svg>',
+  snow:'<svg viewBox="0 0 26 26"><path d="M8 16h11a4.5 4.5 0 0 0 .6-9 6.5 6.5 0 0 0-12.4 1.6A3.8 3.8 0 0 0 8 16z" fill="rgba(244,238,230,.55)"/><g fill="rgba(244,238,230,.55)"><circle cx="9" cy="20.5" r="1.4"/><circle cx="13" cy="22" r="1.4"/><circle cx="17" cy="20.5" r="1.4"/></g></svg>',
+  moon:'<svg viewBox="0 0 26 26"><path d="M17.5 17.8A7.5 7.5 0 0 1 10.7 5.3a7.5 7.5 0 1 0 9.6 10.6 7.4 7.4 0 0 1-2.8 1.9z" fill="rgba(244,238,230,.55)"/></svg>'
 };
 
 let S = {di: 0, sel: -2}, map, M3, markers = [], line = null, DAYS = [];

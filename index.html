@@ -648,7 +648,7 @@ const trkL = k => { try { return JSON.parse(localStorage.getItem(k) || "[]"); } 
 const trk = ymd => { const a = trkL("trk:" + ymd).concat(trkL("trks:" + ymd)).sort((x, y) => x[2] - y[2]); return a.filter((q, i) => !i || q[2] - a[i-1][2] > 1000 || distM(q, a[i-1]) > 12); };
 async function syncTrk() {
   if (!SB || !ME) return;
-  try { const {data} = await SB.from("bookings").select("id,codes").like("id", `trk:${ME}:%`); (data || []).forEach(r => { if (Array.isArray(r.codes)) localStorage.setItem("trks:" + r.id.split(":").pop(), JSON.stringify(r.codes)); }); } catch (e) {}
+  try { const {data} = await SB.from("bookings").select("id,codes").like("id", `trk:${ME}:%`); const by = {}; (data || []).forEach(r => { if (Array.isArray(r.codes)) r.codes.forEach(q => { const k = ymd(new Date(q[2])); (by[k] = by[k] || []).push(q); }); }); Object.entries(by).forEach(([k, a]) => localStorage.setItem("trks:" + k, JSON.stringify(a.sort((x, y) => x[2] - y[2])))); } catch (e) {}
 }
 function trackPush(p) {
   const k = "trk:" + tY(), a = trkL(k), L = a[a.length - 1];

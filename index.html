@@ -837,11 +837,12 @@ async function bubble(url, n, num) {
   const img = new Image(); img.crossOrigin = "anonymous";
   await new Promise((r, j) => { img.onload = r; img.onerror = j; img.src = url; });
   const c = document.createElement("canvas"); c.width = c.height = 168; const g = c.getContext("2d");
-  g.beginPath(); g.arc(84, 84, 80, 0, 7); g.fillStyle = "#fbf8f4"; g.fill();
-  g.save(); g.beginPath(); g.arc(84, 84, 72, 0, 7); g.clip();
-  const k = Math.max(144 / img.width, 144 / img.height), w = img.width * k, h = img.height * k; g.drawImage(img, 84 - w/2, 84 - h/2, w, h); g.restore();
-  if (n > 1) { g.beginPath(); g.arc(138, 30, 24, 0, 7); g.fillStyle = "#d4692e"; g.fill(); g.lineWidth = 5; g.strokeStyle = "#fbf8f4"; g.stroke(); g.fillStyle = "#fff"; g.font = "700 24px -apple-system,system-ui,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(n), 138, 31); }
-  if (num) { g.beginPath(); g.arc(30, 138, 24, 0, 7); g.fillStyle = "#d4692e"; g.fill(); g.lineWidth = 5; g.strokeStyle = "#fbf8f4"; g.stroke(); g.fillStyle = "#fff"; g.font = "700 25px -apple-system,system-ui,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(num), 30, 139); }
+  g.fillStyle = "#fbf8f4"; g.fillRect(8, 8, 152, 152);
+  g.save(); g.beginPath(); g.rect(16, 16, 136, 136); g.clip();
+  const k = Math.max(136 / img.width, 136 / img.height), w = img.width * k, h = img.height * k; g.drawImage(img, 84 - w/2, 84 - h/2, w, h); g.restore();
+  const tag = (x, y, t, bg) => { g.fillStyle = bg; g.fillRect(x, y, 40, 40); g.fillStyle = "#fff"; g.font = "700 24px -apple-system,system-ui,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(t), x + 20, y + 21); };
+  if (num) tag(16, 112, num, "#d4692e");
+  if (n > 1) tag(112, 16, n, "#2b2724");
   return c;
 }
 const PHB = [[600, 76], [1500, 62], [4000, 50], [10000, 42], [1e9, 36]];

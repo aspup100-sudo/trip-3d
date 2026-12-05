@@ -645,8 +645,24 @@ function trackPush(p) {
   a.push([+p[0].toFixed(6), +p[1].toFixed(6), Date.now()]); try { localStorage.setItem(k, JSON.stringify(a)); } catch (e) {}
 }
 const walkKm = pts => { let s = 0; for (let i = 1; i < pts.length; i++) { const d = distM(pts[i-1], pts[i]), dt = (pts[i][2] - pts[i-1][2]) / 1000; if (dt > 0 && d / dt < 3) s += d; } return s / 1000; };
+/* 잠가서 기록이 빈 구간(150m 넘게 띄엄)은 실제 길로 채움(결과 캐시) */
+async function fillGaps(raw, date) {
+  const out = [raw[0]]; let n = 0;
+  for (let i = 1; i < raw.length; i++) {
+    const A = raw[i-1], B = raw[i], d = distM(A, B);
+    if (d > 150 && d < 40000 && n < 30) {
+      n++;
+      const segs = await pairRoute([null, "", A[0], A[1]], [null, "", B[0], B[1]], date).catch(() => null);
+      const path = segs ? segs.flatMap(g => g.p) : [];
+      path.forEach((q, j) => out.push([q[0], q[1], A[2] + (B[2] - A[2]) * (j + 1) / (path.length + 1)]));
+    }
+    out.push(B);
+  }
+  return out;
+}
 async function replay(di) {
-  const pts = trk(sd(DAYS[di][0])); if (pts.length < 2 || !map) return;
+  const raw = trk(sd(DAYS[di][0])); if (raw.length < 2 || !map) return;
+  const pts = await fillGaps(raw, sd(DAYS[di][0]));
   closeSheet(); stopFollow(); if (LOC.rp) LOC.rp.stop();
   S.di = di; S.sel = -2; render(); await drawDay(false);
   Object.values(LOC.mk).forEach(m => m.hide = true);
@@ -660,7 +676,7 @@ async function replay(di) {
   let stop = false, i = 0; const t0 = performance.now();
   const end = () => {
     m.moving = false; m.act = "h"; m.actUntil = Date.now() + 4000; LOC.rp = null;
-    toast(`${walkKm(pts).toFixed(1)}km 걸었어요`);
+    toast(`${walkKm(raw).toFixed(1)}km 걸었어요`);
     setTimeout(() => { dropPerson("rp"); ln.remove(); Object.values(LOC.mk).forEach(x => x.hide = false); }, 4000);
   };
   LOC.rp = {stop: () => { stop = true; }};

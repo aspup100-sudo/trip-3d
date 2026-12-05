@@ -970,7 +970,8 @@ async function drawPhotos() {
   if (!map || !M3 || !SB || !ME) return;
   const [date, , , items] = day();
   const by = {}; MEM.filter(m => m.day === date && m.item != null && items[m.item] && items[m.item][2] && !isLeg(items[m.item])).forEach(m => (by[m.item] = by[m.item] || []).push(m));
-  markers.forEach(m => { if (m._i == null || m._i < 0) return; if (by[m._i]) { if (m.isConnected) m.remove(); } else if (!m.isConnected) map.append(m); });
+  const pk = new Set(Object.keys(by).map(k => items[k][2].toFixed(4) + "," + items[k][3].toFixed(4)));
+  markers.forEach(m => { if (m._i == null || m._i < 0) return; const p = m.position, at = p && pk.has((+p.lat).toFixed(4) + "," + (+p.lng).toFixed(4)); if (by[m._i] || at) { if (m.isConnected) m.remove(); } else if (!m.isConnected) map.append(m); });
   const nn = N();
   for (const k of Object.keys(by)) {
     const L = by[k], it = items[k];

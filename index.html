@@ -178,6 +178,14 @@ gmp-map-3d{width:100%;height:100%}
   .cd .tx{grid-area:tx}.cd .cam{grid-area:cam}.cd .chk{grid-area:chk}
   .cd.on .th{background:none;color:var(--ink)!important}
 }
+
+@media(max-width:760px){
+  .nav{bottom:calc(40px + env(safe-area-inset-bottom))}
+  .car{bottom:calc(120px + env(safe-area-inset-bottom))}
+  #me{bottom:calc(214px + env(safe-area-inset-bottom))}
+  .days button{height:32px;font-size:.82rem}
+  .hi{padding-bottom:50px}
+}
 /* sheets */
 .rail a,.nav a{cursor:pointer}
 .sh{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,10,12,.3);opacity:0;pointer-events:none;transition:opacity .2s}

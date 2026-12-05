@@ -144,15 +144,25 @@ const pd = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m
 const md = s => { const d = pd(s); return `${d.getMonth()+1}.${String(d.getDate()).padStart(2,"0")}`; };
 
 // The trip arrives in the link's #fragment from the app. Browsers never send the fragment to the server, and nothing about the trip is kept in this repository.
-function readHash() {
+async function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
+  const meta = {d: h.get("d"), i: h.has("i") ? +h.get("i") : -2, app: h.get("app") || "https://claude.ai/artifact/GySM7Vd8SRn7YNq6nZUexF"};
   try {
-    const b = h.get("t").replace(/-/g,"+").replace(/_/g,"/");
-    const bytes = Uint8Array.from(atob(b), c => c.charCodeAt(0));
-    return {trip: JSON.parse(new TextDecoder().decode(bytes)), d: h.get("d"), i: h.has("i") ? +h.get("i") : -2, app: h.get("app") || ""};
-  } catch (e) { return null; }
+    if (h.get("t")) {
+      const b = h.get("t").replace(/-/g,"+").replace(/_/g,"/");
+      return {trip: JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0)))), ...meta};
+    }
+    if (h.get("k")) { // short link: the trip file here is encrypted, and only the link holds the key
+      const kb = Uint8Array.from(atob(h.get("k").replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0));
+      const key = await crypto.subtle.importKey("raw", kb, "AES-GCM", false, ["decrypt"]);
+      const buf = new Uint8Array(await (await fetch("trip.bin", {cache: "no-store"})).arrayBuffer());
+      const pt = await crypto.subtle.decrypt({name: "AES-GCM", iv: buf.slice(0, 12)}, key, buf.slice(12));
+      return {trip: JSON.parse(new TextDecoder().decode(pt)), ...meta};
+    }
+  } catch (e) {}
+  return null;
 }
-const H = readHash();
+let H = null;
 
 function sunTimes(date, lat, lng) {
   const d = pd(date), n = Math.round((d - new Date(d.getFullYear(),0,0)) / 864e5), g = 2*Math.PI/365*(n-1), r = Math.PI/180;
@@ -185,16 +195,17 @@ let S = {di: 0, sel: -2}, map, M3, markers = [], line = null, DAYS = [];
 const day = () => DAYS[S.di];
 const N = () => { let c = 0; return day()[3].map(it => it[2] ? ++c : 0); };
 
-if (!H) {
-  document.body.insertAdjacentHTML("beforeend", '<div class="msg">앱의 "3D로 보기" 버튼으로 열어 주세요.</div>');
-} else {
+(async () => {
+  H = await readHash();
+  if (!H) { document.body.insertAdjacentHTML("beforeend", '<div class="msg">앱의 "3D로 보기" 버튼으로 열어 주세요.</div>'); return; }
   DAYS = H.trip.days;
-  S.di = Math.max(0, DAYS.findIndex(d => d[0] === H.d));
+  const today = new Date(), ts = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
+  S.di = Math.max(0, DAYS.findIndex(d => d[0] === (H.d || ts)));
   S.sel = H.i;
   (g=>{var h,a,k,p="The Google Maps JavaScript API",c="google",l="importLibrary",q="__ib__",m=document,b=window;b=b[c]||(b[c]={});var d=b.maps||(b.maps={}),r=new Set,e=new URLSearchParams,u=()=>h||(h=new Promise(async(f,n)=>{await (a=m.createElement("script"));e.set("libraries",[...r]+"");for(k in g)e.set(k.replace(/[A-Z]/g,t=>"_"+t[0].toLowerCase()),g[k]);e.set("callback",c+".maps."+q);a.src=`https://maps.${c}apis.com/maps/api/js?`+e;d[q]=f;a.onerror=()=>h=n(Error(p+" could not load."));a.nonce=m.querySelector("script[nonce]")?.nonce||"";m.head.append(a)}));d[l]?console.warn(p+" only loads once. Ignoring:",g):d[l]=(f,...n)=>r.add(f)&&u().then(()=>d[l](f,...n))})({key: KEY, v: "beta", language: "ko", region: "US"});
   render();
   start();
-}
+})();
 
 function cityRun() { // first/last date of this stretch in the same city, and which day of it today is
   const c = day()[1]; let a = S.di, b = S.di;

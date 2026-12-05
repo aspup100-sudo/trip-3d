@@ -3,74 +3,333 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
 <title>3D로 보기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-:root{color-scheme:light dark;--acc:#cf5f33}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#0d0f12;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased}
+:root{
+  --card:#fbf8f4;--ink:#2b2521;--sub:#8b7f74;--line:#ece4da;--tile:#f1e9df;
+  --or:#d4692e;--dark:#2b2724;--r:20px;
+  --sh:0 1px 2px rgba(60,40,20,.06),0 10px 30px rgba(60,40,20,.16);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a1816;color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.012em}
+button,a{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-decoration:none}
+svg{display:block}
 #map{position:fixed;inset:0}
 gmp-map-3d{width:100%;height:100%}
-.card{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:420px;margin:0 auto;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:22px;padding:16px 18px;color:#2a2420;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;transform:translateY(14px);transition:.5s}
-.card.on{opacity:1;transform:none}
-.card .t{font-size:.78rem;font-weight:700;color:var(--acc)}
-.card h1{margin:2px 0 10px;font-size:1.3rem;letter-spacing:-.02em}
-.row{display:flex;gap:8px}
-.row a,.row button{flex:1;display:flex;align-items:center;justify-content:center;height:42px;border-radius:12px;font:inherit;font-size:.9rem;font-weight:600;text-decoration:none;border:0;cursor:pointer}
-.pri{background:#2a2420;color:#fff}.sec{background:#efe7dc;color:#2a2420}
-.top{position:fixed;top:calc(12px + env(safe-area-inset-top));left:12px;display:flex;gap:8px}
-.top a,.top button{height:38px;padding:0 14px;border-radius:999px;border:0;background:rgba(255,255,255,.92);color:#2a2420;font:inherit;font-size:.85rem;font-weight:600;display:flex;align-items:center;text-decoration:none;cursor:pointer}
+.ui{position:fixed;inset:0;pointer-events:none}
+.ui>*{pointer-events:auto;position:absolute}
+.c{background:var(--card);border-radius:var(--r);box-shadow:var(--sh)}
+
+/* top-left: logo + hello */
+.hi{left:20px;top:calc(20px + env(safe-area-inset-top));display:flex;gap:14px;align-items:center;background:var(--card);padding:8px 20px 8px 8px;border-radius:22px;box-shadow:var(--sh)}
+.logo{width:50px;height:50px;border-radius:15px;background:var(--or);display:grid;place-items:center;color:#fff;flex:none}
+.logo svg{width:26px;height:26px}
+.hi h1{margin:0;font-size:1.28rem;font-weight:800;letter-spacing:-.03em;line-height:1.2}
+.hi p{margin:2px 0 0;font-size:.8rem;color:var(--sub);font-weight:500}
+
+/* left rail */
+.rail{left:20px;top:calc(104px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:10px}
+.rail a{width:58px;height:62px;border-radius:16px;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;align-content:center;gap:4px;font-size:.66rem;color:var(--sub);font-weight:600}
+.rail a svg{width:21px;height:21px;color:var(--ink)}
+.rail a.on{color:var(--or)}.rail a.on svg{color:var(--or)}
+
+/* weather */
+.wx{right:20px;top:calc(20px + env(safe-area-inset-top));width:300px;background:var(--dark);color:#f4ede4;border-radius:var(--r);padding:16px 18px 14px;box-shadow:var(--sh)}
+.wx .now{display:flex;align-items:center;gap:10px}
+.wx .now svg{width:38px;height:38px}
+.wx .deg{font-size:2.05rem;font-weight:700;line-height:1;letter-spacing:-.04em}
+.wx .now small{display:block;font-size:.74rem;opacity:.6;font-weight:500;margin-top:3px;letter-spacing:0}
+.wx .hrs{display:grid;grid-template-columns:repeat(4,1fr);margin-top:14px;text-align:center}
+.wx .hrs div{display:grid;justify-items:center;gap:6px;font-size:.68rem;color:rgba(244,237,228,.55);font-weight:500}
+.wx .hrs svg{width:22px;height:22px}
+.wx .hrs b{font-size:.86rem;color:#f4ede4;font-weight:600}
+
+/* pass */
+.pass{left:96px;top:calc(124px + env(safe-area-inset-top));width:420px;display:grid;grid-template-columns:1fr 128px;overflow:hidden}
+.pass .l{padding:18px 18px 16px 20px}
+.pass .k{font-size:.66rem;font-weight:700;letter-spacing:.14em;color:var(--or)}
+.pass h2{margin:5px 0 2px;font-size:1.65rem;font-weight:800;letter-spacing:-.035em}
+.pass .s{font-size:.8rem;color:var(--sub)}
+.pass .st{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:18px;margin-top:16px}
+.pass .st div{display:grid;gap:2px;font-size:.66rem;color:var(--sub)}
+.pass .st div span{display:flex;align-items:center;gap:5px;font-size:.78rem;font-weight:700;color:var(--ink)}
+.pass .st svg{width:14px;height:14px;color:var(--or)}
+.pass .r{position:relative;border-left:2px dashed var(--line);background:var(--tile) center/cover no-repeat}
+
+/* focus card (where the map card is in the reference) */
+.fc{right:20px;top:calc(204px + env(safe-area-inset-top));width:300px;padding:16px 16px 14px}
+.fc .hd{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;font-weight:700}
+.fc .hd span{color:var(--sub);font-weight:500;font-size:.74rem}
+.fc h3{margin:10px 0 4px;font-size:1.12rem;font-weight:800;letter-spacing:-.025em;line-height:1.3}
+.fc .m{font-size:.78rem;color:var(--sub)}
+.fc .bt{display:flex;gap:8px;margin-top:14px}
+.pill{height:36px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:600}
+.pill svg{width:14px;height:14px}
+.pill.d{background:var(--dark);color:#fff}
+.pill.l{background:var(--tile);color:var(--ink)}
+
+/* bottom-left: stay */
+.stay{left:96px;bottom:calc(104px + env(safe-area-inset-bottom));width:250px;padding:16px 18px;display:grid;gap:3px}
+.stay .k{font-size:.8rem;font-weight:700}
+.stay .o{font-size:.74rem;color:var(--or);font-weight:600;margin-top:2px}
+.stay p{margin:4px 0 0;font-size:.74rem;color:var(--sub);line-height:1.5}
+
+/* bottom-right: list */
+.top{right:20px;bottom:calc(104px + env(safe-area-inset-bottom));width:330px;padding:14px 12px 8px;max-height:calc(100vh - 470px);display:flex;flex-direction:column}
+.top .hd{display:flex;justify-content:space-between;align-items:baseline;padding:0 6px 8px;font-size:.88rem;font-weight:700}
+.top .hd span{font-size:.72rem;color:var(--or);font-weight:600}
+.top ul{list-style:none;margin:0;padding:0;overflow:auto;scrollbar-width:none}
+.top ul::-webkit-scrollbar{display:none}
+.row{display:grid;grid-template-columns:52px 1fr 18px;gap:12px;align-items:center;width:100%;text-align:left;padding:7px 6px;border-radius:14px}
+.row .th{width:52px;height:52px;border-radius:13px;background:var(--tile);display:grid;place-items:center;align-content:center;font-size:.76rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
+.row .th small{font-size:.6rem;color:var(--sub);font-weight:600}
+.row .tt{font-size:.82rem;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row .sb{display:block;font-size:.7rem;color:var(--sub);font-weight:500;margin-top:2px}
+.row svg{width:16px;height:16px;color:#b9ada1}
+.row.on{background:var(--tile)}.row.on .th{background:var(--or);color:#fff}.row.on .th small{color:rgba(255,255,255,.8)}
+.row.on svg{color:var(--or)}
+
+/* bottom nav */
+.nav{left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:6px;background:var(--card);border-radius:999px;padding:6px 12px;box-shadow:var(--sh)}
+.nav a,.nav button{width:66px;height:54px;display:grid;place-items:center;align-content:center;gap:3px;font-size:.66rem;font-weight:600;color:var(--sub)}
+.nav svg{width:21px;height:21px;color:var(--ink)}
+.nav .on,.nav .on svg{color:var(--or)}
+.nav .fab{width:62px;height:62px;border-radius:50%;background:var(--or);color:#fff;margin:-14px 6px 0;box-shadow:0 0 0 6px var(--card),0 8px 20px rgba(212,105,46,.45)}
+.nav .fab svg{width:26px;height:26px;color:#fff}
+
+/* date chips under hello on wide screens */
+.days{left:96px;top:calc(310px + env(safe-area-inset-top));display:flex;gap:6px;max-width:420px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.days::-webkit-scrollbar{display:none}
+.days button{flex:0 0 auto;height:34px;padding:0 12px;border-radius:999px;background:rgba(251,248,244,.92);box-shadow:0 2px 8px rgba(0,0,0,.12);font-size:.76rem;font-weight:600;color:var(--sub)}
+.days button b{color:var(--ink);font-weight:700;margin-left:3px}
+.days button.on{background:var(--dark);color:rgba(255,255,255,.7)}.days button.on b{color:#fff}
+
+/* phone */
+@media(max-width:760px){
+  .rail,.stay{display:none}
+  .hi{left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));padding:6px 14px 6px 6px;border-radius:18px;gap:10px}
+  .logo{width:40px;height:40px;border-radius:12px}.logo svg{width:21px;height:21px}
+  .hi h1{font-size:1.05rem}.hi p{font-size:.72rem}
+  .wx{right:18px;top:calc(16px + env(safe-area-inset-top));width:auto;padding:0;background:none;box-shadow:none;display:flex;align-items:center}
+  .wx .hrs,.wx .now small{display:none}
+  .wx .now{gap:4px;color:var(--ink)}.wx .now svg{width:26px;height:26px}.wx .deg{font-size:1.25rem}
+  .pass{left:12px;right:12px;top:calc(70px + env(safe-area-inset-top));width:auto;grid-template-columns:1fr 96px}
+  .pass .l{padding:14px 14px 12px 16px}
+  .pass h2{font-size:1.35rem}
+  .pass .st{gap:14px;margin-top:10px}
+  .days{left:12px;right:12px;top:calc(218px + env(safe-area-inset-top));max-width:none}
+  .fc{display:none}
+  .top{left:12px;right:12px;width:auto;bottom:calc(92px + env(safe-area-inset-bottom));max-height:212px;padding:12px 10px 6px}
+  .nav{left:12px;right:12px;transform:none;justify-content:space-between;padding:4px 10px;bottom:calc(12px + env(safe-area-inset-bottom))}
+  .nav a,.nav button{width:56px}
+  .nav .fab{width:56px;height:56px;margin-top:-12px}
+}
+@media(min-width:761px) and (max-height:820px){ .stay{display:none} }
 .msg{position:fixed;inset:0;display:grid;place-items:center;color:#ddd;padding:24px;text-align:center;line-height:1.6}
-@media(prefers-color-scheme:dark){.card{background:rgba(30,27,25,.92);color:#f3ebe0}.sec{background:#3a332d;color:#f3ebe0}.pri{background:#f3ebe0;color:#2a2420}}
 </style>
 </head>
 <body>
 <div id="map"></div>
-<div class="top"><button id="back" type="button">← 앱으로</button><button id="again" type="button">다시 날기</button></div>
-<div class="card" id="card"><div class="t" id="city"></div><h1 id="name"></h1>
-  <div class="row"><button class="sec" id="orbit" type="button">한 바퀴 돌기</button><a class="pri" id="gm" target="_blank" rel="noopener">구글 지도</a></div></div>
+<div class="ui" id="ui"></div>
 <script>
 const KEY = "AIzaSyBzrIKbydyaVrCCYbfQ8XZ91Qpda8jrKHo";
-const CITY = {nyc:["뉴욕",40.7350,-73.9950],dc:["워싱턴 DC",38.8960,-77.0280],tor:["토론토",43.6510,-79.3830]};
-const q = new URLSearchParams(location.search);
-const $ = id => document.getElementById(id);
-$("back").onclick = () => history.length > 1 ? history.back() : window.close();
+const CITY = {nyc:["뉴욕","New York",40.742,-73.990],dc:["워싱턴 DC","Washington",38.893,-77.025],tor:["토론토","Toronto",43.650,-79.385],sel:["서울","Seoul",37.5665,126.978]};
+const CLIM = {nyc:{12:[7,1],1:[4,-3]},dc:{12:[9,1],1:[7,-1]},tor:{12:[1,-5],1:[-1,-7]},sel:{12:[4,-4],1:[2,-6]}};
+const DOW = ["일","월","화","수","목","금","토"];
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pd = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const md = s => { const d = pd(s); return `${d.getMonth()+1}.${String(d.getDate()).padStart(2,"0")}`; };
 
-if (!KEY || KEY.startsWith("YOUR_")) {
-  document.body.insertAdjacentHTML("beforeend", '<div class="msg">구글 지도 API 키가 아직 없어요.</div>');
+// The trip arrives in the link's #fragment from the app. Browsers never send the fragment to the server, and nothing about the trip is kept in this repository.
+function readHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  try {
+    const b = h.get("t").replace(/-/g,"+").replace(/_/g,"/");
+    const bytes = Uint8Array.from(atob(b), c => c.charCodeAt(0));
+    return {trip: JSON.parse(new TextDecoder().decode(bytes)), d: h.get("d"), i: h.has("i") ? +h.get("i") : -2, app: h.get("app") || ""};
+  } catch (e) { return null; }
+}
+const H = readHash();
+
+function sunTimes(date, lat, lng) {
+  const d = pd(date), n = Math.round((d - new Date(d.getFullYear(),0,0)) / 864e5), g = 2*Math.PI/365*(n-1), r = Math.PI/180;
+  const eq = 229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+  const de = 0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+  const ha = Math.acos(Math.cos(90.833*r)/(Math.cos(lat*r)*Math.cos(de))-Math.tan(lat*r)*Math.tan(de))/r;
+  const tz = lng > 100 ? 540 : -300, f = m => { m = Math.round(m+tz); return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"); };
+  return {rise: f(720-4*(lng+ha)-eq), set: f(720-4*(lng-ha)-eq)};
+}
+
+const I = {
+  logo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>',
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8.5a1 1 0 0 1-1 1h-4.5V15h-5v5.5H5a1 1 0 0 1-1-1z"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M8 3.5v4M16 3.5v4M4 10h16M8 14h3M8 17h6"/></svg>',
+  pic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 16l-5-5-8.5 8"/></svg>',
+  tic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V14a2 2 0 0 0 0-4z"/><path d="M14 6.5v11" stroke-dasharray="2 2"/></svg>',
+  orbit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>',
+  bed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.6"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.2"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  go:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 20 4l-7.5 16-2-6.5z"/></svg>',
+  chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+  sun:'<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="5.5" fill="#f2b34f"/><g stroke="#f2b34f" stroke-width="1.8" stroke-linecap="round"><path d="M13 2.5v2.6M13 20.9v2.6M2.5 13h2.6M20.9 13h2.6M5.6 5.6l1.8 1.8M18.6 18.6l1.8 1.8M5.6 20.4l1.8-1.8M18.6 7.4l1.8-1.8"/></g></svg>',
+  rise:'<svg viewBox="0 0 26 26" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 19h18" stroke="#8d8378"/><path d="M7 19a6 6 0 0 1 12 0" fill="#f2b34f" stroke="#f2b34f"/><path d="M13 5v4M10.5 7.5 13 5l2.5 2.5" stroke="#f4ede4"/></svg>',
+  set:'<svg viewBox="0 0 26 26" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 19h18" stroke="#8d8378"/><path d="M7 19a6 6 0 0 1 12 0" fill="#e57c4f" stroke="#e57c4f"/><path d="M13 9V5M10.5 6.5 13 9l2.5-2.5" stroke="#f4ede4"/></svg>',
+  moon:'<svg viewBox="0 0 26 26"><path d="M17.5 17.8A7.5 7.5 0 0 1 10.7 5.3a7.5 7.5 0 1 0 9.6 10.6 7.4 7.4 0 0 1-2.8 1.9z" fill="#e9dcc4"/></svg>'
+};
+
+let S = {di: 0, sel: -2}, map, M3, markers = [], line = null, DAYS = [];
+const day = () => DAYS[S.di];
+const N = () => { let c = 0; return day()[3].map(it => it[2] ? ++c : 0); };
+
+if (!H) {
+  document.body.insertAdjacentHTML("beforeend", '<div class="msg">앱의 "3D로 보기" 버튼으로 열어 주세요.</div>');
 } else {
+  DAYS = H.trip.days;
+  S.di = Math.max(0, DAYS.findIndex(d => d[0] === H.d));
+  S.sel = H.i;
   (g=>{var h,a,k,p="The Google Maps JavaScript API",c="google",l="importLibrary",q="__ib__",m=document,b=window;b=b[c]||(b[c]={});var d=b.maps||(b.maps={}),r=new Set,e=new URLSearchParams,u=()=>h||(h=new Promise(async(f,n)=>{await (a=m.createElement("script"));e.set("libraries",[...r]+"");for(k in g)e.set(k.replace(/[A-Z]/g,t=>"_"+t[0].toLowerCase()),g[k]);e.set("callback",c+".maps."+q);a.src=`https://maps.${c}apis.com/maps/api/js?`+e;d[q]=f;a.onerror=()=>h=n(Error(p+" could not load."));a.nonce=m.querySelector("script[nonce]")?.nonce||"";m.head.append(a)}));d[l]?console.warn(p+" only loads once. Ignoring:",g):d[l]=(f,...n)=>r.add(f)&&u().then(()=>d[l](f,...n))})({key: KEY, v: "beta", language: "ko", region: "US"});
+  render();
   start();
 }
 
-async function start() {
-  const places = await fetch("places.json").then(r => r.json());
-  let pl = places[q.get("id")];
-  if (!pl && q.get("lat")) pl = [q.get("n") || "", q.get("c") || "nyc", +q.get("lat"), +q.get("lng")];
-  if (!pl) pl = ["", "nyc", ...CITY.nyc.slice(1)];
-  const [name, city, lat, lng] = pl;
-  const from = places[q.get("from")];
-  const c0 = from ? {lat: from[2], lng: from[3], altitude: 0} : {lat: CITY[city][1], lng: CITY[city][2], altitude: 0};
-  const target = {center: {lat, lng, altitude: 40}, range: 520, tilt: 67, heading: 28};
+function cityRun() { // first/last date of this stretch in the same city, and which day of it today is
+  const c = day()[1]; let a = S.di, b = S.di;
+  while (a > 0 && DAYS[a-1][1] === c) a--; while (b < DAYS.length-1 && DAYS[b+1][1] === c) b++;
+  return {from: DAYS[a][0], to: DAYS[b][0], nth: S.di - a + 1};
+}
 
-  const {Map3DElement, Marker3DElement} = await google.maps.importLibrary("maps3d");
-  const map = new Map3DElement({center: c0, range: from ? 2600 : 9000, tilt: from ? 45 : 20, heading: 0, mode: "SATELLITE", defaultUIHidden: true});
-  $("map").append(map);
-  if (name) {
-    const mk = new Marker3DElement({position: {lat, lng, altitude: 60}, altitudeMode: "RELATIVE_TO_GROUND", extruded: true});
-    map.append(mk);
-  }
-  $("city").textContent = CITY[city]?.[0] || "";
-  $("name").textContent = name || "도시 한 바퀴";
-  $("gm").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(lat + "," + lng);
+function render() {
+  const [date, city, stay, items] = day(), n = N();
+  const dt = pd(date), m = dt.getMonth()+1;
+  const [hi, lo] = (CLIM[city] || CLIM.nyc)[m] || [3,-3];
+  const s = sunTimes(date, CITY[city][2], CITY[city][3]);
+  const run = cityRun(), app = H.app;
+  const first = items[0];
+  const placed = items.filter(i => i[2]).length;
+  const img = ["nyc","dc","tor"].includes(city) ? `img/${city}.webp` : "";
 
-  const fly = () => {
-    $("card").classList.remove("on");
-    map.flyCameraTo({endCamera: target, durationMillis: 5200});
+  $("#ui").innerHTML = `
+  <div class="hi"><div class="logo">${I.logo}</div><div><h1>${esc(H.trip.n)}의 ${CITY[city][0]}</h1><p>${m}월 ${dt.getDate()}일 ${DOW[dt.getDay()]}요일${first ? ` · 첫 일정 ${first[0]}` : ""}</p></div></div>
+
+  <nav class="rail">
+    <a class="on" href="${app}">${I.home}오늘</a><a href="${app}">${I.cal}일정</a><a href="${app}">${I.pic}사진</a><a href="${app}">${I.tic}예약</a>
+  </nav>
+
+  <section class="wx">
+    <div class="now">${I.sun}<div><div class="deg">${hi}°</div><small>${m}월 평년 · 밤 ${lo}°</small></div></div>
+    <div class="hrs"><div>해 뜸${I.rise}<b>${s.rise}</b></div><div>낮${I.sun}<b>${hi}°</b></div><div>해 짐${I.set}<b>${s.set}</b></div><div>밤${I.moon}<b>${lo}°</b></div></div>
+  </section>
+
+  <section class="pass c">
+    <div class="l"><div class="k">${CITY[city][0]} ${run.nth}일째</div><h2>${CITY[city][1]}</h2><div class="s">${md(run.from)} – ${md(run.to)}</div>
+      <div class="st">
+        <div><span>${I.bed}${stay ? esc(stay[0].replace(/^(U\.S\.|The)\s+/,"").split(" ")[0]) : "-"}</span>오늘 밤</div>
+        ${placed ? `<div><span>${I.pin}${placed}곳</span>오늘 장소</div>` : ""}
+        ${first ? `<div><span>${I.clock}${first[0]}</span>첫 일정</div>` : ""}
+      </div></div>
+    <div class="r" style="${img ? `background-image:url('${img}')` : ""}"></div>
+  </section>
+
+  <div class="days" id="days">${DAYS.map((d, k) => { const x = pd(d[0]); return `<button class="${k===S.di?"on":""}" data-d="${k}">${x.getDate()===1||k===0?`${x.getMonth()+1}월 `:""}${DOW[x.getDay()]}<b>${x.getDate()}</b></button>`; }).join("")}</div>
+
+  <section class="fc c" id="fc"></section>
+
+  ${stay ? `<section class="stay c"><div class="k">오늘 밤 숙소</div><div class="o">${esc(stay[0])}</div><p>${esc(stay[3]||"")}${stay[4] ? `<br>${md(stay[4])} 체크아웃` : ""}</p></section>` : ""}
+
+  <section class="top c"><div class="hd">오늘 일정${items.length ? `<span>${items.length}개</span>` : ""}</div>
+    <ul id="list">${items.map((it, k) => `<li><button class="row" data-i="${k}"><span class="th">${it[0]}<small>${n[k] ? n[k]+"번" : "미정"}</small></span><span><span class="tt">${esc(it[1])}</span>${it[4] ? `<span class="sb">${esc(it[4])}</span>` : ""}</span>${I.chev}</button></li>`).join("")}
+    ${stay ? `<li><button class="row" data-i="-1"><span class="th" style="background:var(--dark);color:#fff">숙소</span><span><span class="tt">${esc(stay[0])}</span></span>${I.chev}</button></li>` : ""}</ul>
+  </section>
+
+  <nav class="nav">
+    <a class="on" href="${app}">${I.home}오늘</a><a href="${app}">${I.cal}일정</a>
+    <button class="fab" id="orbit" aria-label="한 바퀴 돌기">${I.orbit}</button>
+    <a href="${app}">${I.pic}사진</a><a href="${app}">${I.tic}예약</a>
+  </nav>`;
+
+  $("#days").onclick = e => { const b = e.target.closest("[data-d]"); if (!b) return; S.di = +b.dataset.d; S.sel = -2; render(); drawDay(true); };
+  $("#list").onclick = e => { const b = e.target.closest("[data-i]"); if (b) select(+b.dataset.i); };
+  $("#orbit").onclick = orbit;
+  $("#days .on")?.scrollIntoView({inline: "center", block: "nearest"});
+  if (!app) document.querySelectorAll(".rail a,.nav a").forEach(a => a.removeAttribute("href"));
+  focusCard();
+}
+
+function focusCard() {
+  const [, city, stay, items] = day(), n = N();
+  document.querySelectorAll("#list .row").forEach(b => b.classList.toggle("on", +b.dataset.i === S.sel));
+  const on = $("#list .row.on"); if (on) on.scrollIntoView({block: "nearest", behavior: "smooth"});
+  const it = S.sel >= 0 ? items[S.sel] : null;
+  let k, name, meta, ll;
+  if (it) { k = `${n[S.sel] ? n[S.sel]+"번째 장소" : "위치 미정"}`; name = it[1]; meta = it[0] + (it[4] ? " · " + it[4] : ""); ll = it[2] ? [it[2], it[3]] : null; }
+  else if (S.sel === -1 && stay) { k = "오늘 밤 숙소"; name = stay[0]; meta = stay[3] || ""; ll = [stay[1], stay[2]]; }
+  else { const T = items.filter(i => i[0]).map(i => i[0]); k = "이날 동선"; name = items.length ? `${items.filter(i => i[2]).length}곳` : "정해진 일정 없음"; meta = T.length ? `${T[0]} – ${T[T.length-1]}` : ""; ll = null; }
+  $("#fc").innerHTML = `<div class="hd">${k}<span>${CITY[city][0]}</span></div><h3>${esc(name)}</h3><div class="m">${esc(meta)}</div>
+    <div class="bt">${ll ? `<a class="pill d" href="https://www.google.com/maps/dir/?api=1&destination=${ll[0]},${ll[1]}&travelmode=transit" target="_blank" rel="noopener">길찾기 ${I.go}</a>` : ""}<button class="pill l" id="ov">${S.sel >= -1 ? "전체 동선" : "한 바퀴"}</button></div>`;
+  $("#ov").onclick = () => { if (S.sel >= -1) { S.sel = -2; focusCard(); fly(); } else orbit(); };
+}
+
+function select(i) { S.sel = i; focusCard(); fly(); }
+
+function camFor(lat, lng, from) {
+  const nw = innerWidth < 761; let hd = 20;
+  if (from && (from[0] !== lat || from[1] !== lng)) { const r = Math.PI/180, y = Math.sin((lng-from[1])*r)*Math.cos(lat*r), x = Math.cos(from[0]*r)*Math.sin(lat*r)-Math.sin(from[0]*r)*Math.cos(lat*r)*Math.cos((lng-from[1])*r); hd = (Math.atan2(y, x)/r + 360) % 360; }
+  return {center: {lat, lng, altitude: 20}, range: nw ? 1050 : 820, tilt: 55, heading: hd};
+}
+function overview() {
+  const [, city, stay, items] = day();
+  const P = items.filter(i => i[2]).map(i => ({lat: i[2], lng: i[3]}));
+  if (stay) P.push({lat: stay[1], lng: stay[2]});
+  if (!P.length) return {center: {lat: CITY[city][2], lng: CITY[city][3], altitude: 0}, range: 6000, tilt: 50, heading: 15};
+  const la = P.reduce((a,p) => a+p.lat, 0)/P.length, ln = P.reduce((a,p) => a+p.lng, 0)/P.length;
+  const far = Math.max(...P.map(p => Math.hypot((p.lat-la)*111000, (p.lng-ln)*111000*Math.cos(la*Math.PI/180))));
+  const narrow = innerWidth < 761;
+  return {center: {lat: la - (narrow ? far*0.0000035 : 0), lng: ln, altitude: 0}, range: Math.min(Math.max(far*(narrow ? 6.4 : 3.4), 1600), 20000), tilt: narrow ? 48 : 55, heading: 15};
+}
+function selCam() {
+  const [, , stay, items] = day();
+  if (S.sel >= 0 && items[S.sel] && items[S.sel][2]) { const prev = items.slice(0, S.sel).reverse().find(i => i[2]); return camFor(items[S.sel][2], items[S.sel][3], prev ? [prev[2], prev[3]] : stay ? [stay[1], stay[2]] : null); }
+  if (S.sel === -1 && stay) return camFor(stay[1], stay[2]);
+  return overview();
+}
+function fly() { if (map) { map.stopCameraAnimation?.(); map.flyCameraTo({endCamera: selCam(), durationMillis: 3200}); } }
+function orbit() { if (map) map.flyCameraAround({camera: selCam(), durationMillis: 16000, repeatCount: 1}); }
+
+async function drawDay(animate) {
+  if (!M3) return;
+  markers.forEach(m => m.remove()); markers = []; if (line) { line.remove(); line = null; }
+  const {Marker3DInteractiveElement, Polyline3DElement} = M3;
+  const {PinElement} = await google.maps.importLibrary("marker");
+  const [, , stay, items] = day(), n = N();
+  const add = (lat, lng, bg, glyph, i) => {
+    const mk = new Marker3DInteractiveElement({position: {lat, lng, altitude: 35}, altitudeMode: "RELATIVE_TO_MESH", extruded: true, drawsWhenOccluded: true});
+    mk.append(new PinElement({background: bg, borderColor: "#fbf8f4", glyphColor: "#fbf8f4", glyph, scale: 1.15}));
+    mk.addEventListener("gmp-click", () => select(i)); map.append(mk); markers.push(mk);
   };
-  map.addEventListener("gmp-animationend", () => $("card").classList.add("on"));
-  $("again").onclick = () => { map.center = c0; map.range = 9000; map.tilt = 20; setTimeout(fly, 300); };
-  $("orbit").onclick = () => map.flyCameraAround({camera: target, durationMillis: 14000, repeatCount: 1});
-  setTimeout(fly, 1400);
+  items.forEach((it, k) => { if (it[2]) add(it[2], it[3], "#d4692e", String(n[k]), k); });
+  if (stay) add(stay[1], stay[2], "#2b2724", "H", -1);
+  const P = items.filter(i => i[2]);
+  if (P.length > 1) {
+    line = new Polyline3DElement({path: P.map(p => ({lat: p[2], lng: p[3], altitude: 6})), altitudeMode: "RELATIVE_TO_GROUND", strokeColor: "#d4692e", outerColor: "#fbf8f4", outerWidth: .3, strokeWidth: 8, drawsOccludedSegments: true});
+    map.append(line);
+  }
+  if (animate) fly();
+}
+
+async function start() {
+  M3 = await google.maps.importLibrary("maps3d");
+  const [, city] = day();
+  map = new M3.Map3DElement({center: {lat: CITY[city][2], lng: CITY[city][3], altitude: 0}, range: 26000, tilt: 0, heading: 0, mode: "SATELLITE", defaultUIHidden: true});
+  $("#map").append(map);
+  await drawDay(false);
+  setTimeout(() => {
+    map.flyCameraTo({endCamera: overview(), durationMillis: 3400});
+    if (S.sel >= -1) map.addEventListener("gmp-animationend", () => fly(), {once: true});
+  }, 1200);
 }
 </script>
 </body>

@@ -786,7 +786,7 @@ function planSheet(h, bd) {
       (d[3].length ? d[3].map((it, i) => `<button class="pr${CHK[`${d[0]}#${i}`] ? " done" : ""}" data-go="${k}:${i}"><span>${it[0] || "–"}</span><span class="t">${esc(it[1])}</span></button>`).join("") : `<button class="pr" data-go="${k}:-2"><span>–</span><span class="t" style="color:var(--sub)">정해진 일정 없음</span></button>`);
   }).join("");
   bd.onclick = async e => { if (e.target.id === "tsv") return saveMeta(bd); const lg = e.target.closest("[data-lang]"); if (lg) return setLang(lg.dataset.lang); const ed = e.target.closest("[data-ed]"); if (ed) { S.di = +ed.dataset.ed; S.sel = -2; render(); drawDay(false); return openSheet("edit"); } const b = e.target.closest("[data-go]"); if (!b) return; const [k, i] = b.dataset.go.split(":").map(Number); closeSheet(); S.di = k; S.sel = i; render(); drawDay(true); };
-  bd.querySelector(`[data-go^="${S.di}:"]`)?.scrollIntoView({block: "start"});
+  bd.scrollTop = 0;
 }
 
 function editSheet(h, bd) {

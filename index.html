@@ -502,21 +502,16 @@ function planSheet(h, bd) {
 
 function loginSheet(h, bd, next) {
   h.textContent = "로그인";
-  bd.innerHTML = `<p class="note">사진, 다녀온 곳 체크, 예약 메모는 두 사람 계정으로만 열려요. 이메일로 받은 6자리 코드를 넣으면 돼요.</p>
-    <input class="fld" id="em" type="email" inputmode="email" autocomplete="email" placeholder="이메일" value="${esc(localStorage.getItem("tripEmail") || "")}">
-    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="send" style="flex:1">코드 받기</button></div>
-    <div id="codebox" hidden style="margin-top:14px"><input class="fld" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="코드"><button class="btn" id="verify" style="width:100%;margin-top:10px">로그인</button></div>`;
-  bd.querySelector("#send").onclick = async () => {
-    const email = bd.querySelector("#em").value.trim(); if (!email) return;
+  bd.innerHTML = `<p class="note">사진, 다녀온 곳 체크, 예약 메모는 두 사람 계정으로만 열려요.</p>
+    <input class="fld" id="em" type="email" inputmode="email" autocomplete="username" placeholder="이메일" value="${esc(localStorage.getItem("tripEmail") || "")}">
+    <input class="fld" id="pw" type="password" autocomplete="current-password" placeholder="비밀번호" style="margin-top:8px">
+    <button class="btn" id="go" style="width:100%;margin-top:10px">로그인</button>`;
+  bd.querySelector("#go").onclick = async () => {
+    const email = bd.querySelector("#em").value.trim(), password = bd.querySelector("#pw").value;
+    if (!email || !password) return;
     localStorage.setItem("tripEmail", email);
-    const {error} = await SB.auth.signInWithOtp({email, options: {shouldCreateUser: true}});
-    if (error) return toast(error.message.includes("rate") ? "잠시 후 다시 시도해 주세요" : "코드를 못 보냈어요");
-    bd.querySelector("#codebox").hidden = false; bd.querySelector("#code").focus(); toast("메일함을 확인해 주세요");
-  };
-  bd.querySelector("#verify").onclick = async () => {
-    const email = bd.querySelector("#em").value.trim(), token = bd.querySelector("#code").value.trim();
-    const {data, error} = await SB.auth.verifyOtp({email, token, type: "email"});
-    if (error) return toast("코드가 맞지 않아요");
+    const {data, error} = await SB.auth.signInWithPassword({email, password});
+    if (error) return toast("이메일이나 비밀번호가 맞지 않아요");
     ME = data.user.email; await loadAll();
     const {data: mem} = await SB.from("members").select("email");
     if (!mem || !mem.length) { toast("등록된 이메일이 아니에요"); await SB.auth.signOut(); ME = null; return; }

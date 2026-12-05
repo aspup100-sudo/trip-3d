@@ -705,7 +705,9 @@ function startFollow() {
 }
 function stopFollow() { if (!LOC.follow) return; LOC.follow = false; $("#me")?.classList.remove("fl"); }
 async function shareLoc() {
-  if (!SB || !ME || !LOC.me || Date.now() - LOC.last < 20000) return; LOC.last = Date.now();
+  if (!SB || !ME || !LOC.me || Date.now() - LOC.last < 20000) return;
+  if (tY() > sd(DAYS[DAYS.length - 1][0])) return; // 여행 끝나면 우리 앱은 위치를 안 보냄
+  LOC.last = Date.now();
   await SB.from("bookings").upsert({id: "loc:" + ME, st: "loc", codes: {lat: LOC.me[0], lng: LOC.me[1], t: Date.now(), av: AV, nm: myName(), act: LOC.mk.me?.act || null, au: LOC.mk.me?.actUntil || 0}, memo: "", by: ME});
 }
 async function pollLoc() {

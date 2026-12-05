@@ -176,7 +176,7 @@ gmp-map-3d{width:100%;height:100%}
 .sh .ph h2{margin:0;font-size:1.32rem;font-weight:600;letter-spacing:-.01em}
 .sh .x{width:36px;height:36px;border-radius:50%;background:var(--tile);display:grid;place-items:center;font-size:1.1rem;color:var(--sub)}
 .sh .bd{overflow:auto;padding:4px 20px 20px}
-#me{position:fixed;z-index:5;left:20px;bottom:calc(64px + env(safe-area-inset-bottom));width:48px;height:48px;border-radius:50%;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;color:var(--ink)}#me svg{width:22px;height:22px}#me.on{background:var(--or);color:#fff}
+#me{position:fixed;z-index:5;left:20px;bottom:calc(64px + env(safe-area-inset-bottom));width:48px;height:48px;border-radius:50%;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;color:var(--ink)}#me svg{width:22px;height:22px}#me.on{background:var(--or);color:#fff}#me.fl{background:var(--sand);color:#1d1915}
 @media(max-width:760px){#me{left:auto;right:16px;bottom:calc(186px + env(safe-area-inset-bottom));width:44px;height:44px}}
 .ed{font-size:.74rem;font-weight:700;color:var(--or);padding:2px 0}
 .er{border:1px solid var(--line);border-radius:16px;padding:10px;margin:0 0 10px;background:#fff}.er .r1{display:grid;grid-template-columns:96px 1fr;gap:8px}.er .fld{height:40px;font-size:15px;padding:0 10px}.er .r2{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}.er .pl{flex:1;min-width:120px;font-size:.74rem;color:var(--sub)}.er .pl b{color:var(--ink);font-weight:600}.er .k{font-size:.66rem;font-weight:700;color:var(--sub);background:var(--tile);border-radius:6px;padding:2px 6px}.sm{white-space:nowrap;height:32px;padding:0 10px;border-radius:10px;background:var(--tile);font-size:.76rem;font-weight:700;color:var(--ink)}.sm.x{color:#b3402a}.srch{margin-top:8px}.srch button.it{display:block;width:100%;text-align:left;padding:8px 4px;border-bottom:1px solid var(--line);font-size:.82rem}.srch button.it small{display:block;color:var(--sub);font-size:.7rem}
@@ -513,7 +513,7 @@ function selCam() {
   if (S.sel === -1 && stay) return camFor(stay[1], stay[2]);
   return overview();
 }
-function fly() { if (map) { map.stopCameraAnimation?.(); map.flyCameraTo({endCamera: selCam(), durationMillis: 3200}); } }
+function fly() { stopFollow(); if (map) { map.stopCameraAnimation?.(); map.flyCameraTo({endCamera: selCam(), durationMillis: 3200}); } }
 /* 우리 위치: 내 폰 위치 + 같이 간 사람 위치(로그인 시 공유) */
 let LOC = {on: false, watch: null, me: null, mk: {}, last: 0, poll: null, first: true};
 function personIcon(bg) {
@@ -526,19 +526,45 @@ function personIcon(bg) {
   g.moveTo(44, 34); g.lineTo(34, 42); g.moveTo(44, 34); g.lineTo(54, 41); g.stroke();
   const o = document.createElement("canvas"); o.width = o.height = 60; o.getContext("2d").drawImage(c, 0, 0, 60, 60); return o.toDataURL("image/png");
 }
+/* 걷는 3D 사람: 프레임 4장(models/me0~3.glb)을 번갈아 보여서 걷는 모습. 멀리서 보면 동그란 아이콘 */
+const FIG_H0 = 0;
+const figScale = () => Math.max(2, Math.min(30, (map ? map.range : 600) / 60));
+const bearing = (a, b) => { const r = Math.PI / 180, y = Math.sin((b[1]-a[1])*r) * Math.cos(b[0]*r), x = Math.cos(a[0]*r)*Math.sin(b[0]*r) - Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r); return (Math.atan2(y, x) / r + 360) % 360; };
+function figPose(m, lat, lng) {
+  const near = map.range < 2500, sc = near ? figScale() : 0.0001;
+  m.mk.position = {lat, lng, altitude: 30};
+  if (near ? m.mk.isConnected : !m.mk.isConnected) near ? m.mk.remove() : map.append(m.mk);
+  m.fig.forEach((f, i) => { f.position = {lat, lng, altitude: 0}; f.orientation = {heading: (m.hd + FIG_H0) % 360, tilt: 270, roll: 0}; f.scale = i === m.fr ? sc : 0.0001; });
+}
+function figRescale() { Object.values(LOC.mk).forEach(m => m.fig && figPose(m, m.cur[0], m.cur[1])); if (LOC.follow) follow(); }
 function placePerson(key, lat, lng, bg) {
   if (!map || !M3) return;
   let m = LOC.mk[key];
   if (!m) {
     const mk = new M3.Marker3DInteractiveElement({position: {lat, lng, altitude: 30}, altitudeMode: "RELATIVE_TO_MESH", extruded: true, drawsWhenOccluded: true});
     const t = document.createElement("template"), im = document.createElement("img"); im.src = personIcon(bg); t.content.append(im); mk.append(t);
-    map.append(mk); m = LOC.mk[key] = {mk, lat, lng}; return;
+    const nm = key === "me" ? "me" : "you";
+    const fig = [0, 1, 2, 3].map(i => { const f = new M3.Model3DElement({src: `models/${nm}${i}.glb`, position: {lat, lng, altitude: 0}, altitudeMode: "RELATIVE_TO_MESH", scale: 0.0001, orientation: {heading: 0, tilt: 270, roll: 0}}); map.append(f); return f; });
+    m = LOC.mk[key] = {mk, fig, lat, lng, cur: [lat, lng], hd: 0, fr: 0};
+    figPose(m, lat, lng); return;
   }
-  const a = [m.lat, m.lng], t0 = performance.now(), D = 1600; m.lat = lat; m.lng = lng;
-  const step = now => { const k = Math.min(1, (now - t0) / D), e = k < .5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2)/2;
-    m.mk.position = {lat: a[0] + (lat - a[0]) * e, lng: a[1] + (lng - a[1]) * e, altitude: 30}; if (k < 1) requestAnimationFrame(step); };
+  const a = [...m.cur], d = Math.hypot(lat - a[0], (lng - a[1]) * Math.cos(lat * Math.PI / 180)) * 111000;
+  m.lat = lat; m.lng = lng; if (d < 1.5) return;
+  m.hd = bearing(a, [lat, lng]);
+  const t0 = performance.now(), D = Math.min(4000, Math.max(1600, d * 120)), tok = m.tok = (m.tok || 0) + 1;
+  const step = now => { if (tok !== m.tok) return; const k = Math.min(1, (now - t0) / D);
+    m.cur = [a[0] + (lat - a[0]) * k, a[1] + (lng - a[1]) * k]; m.fr = k < 1 ? Math.floor((now - t0) / 170) % 4 : 0;
+    figPose(m, m.cur[0], m.cur[1]); if (key === "me" && LOC.follow) follow(); if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
+/* 따라가기: 내 사람 등 뒤에서 낮게 */
+function follow() { const m = LOC.mk.me; if (!m || !map) return; map.center = {lat: m.cur[0], lng: m.cur[1], altitude: map.center?.altitude || 0}; map.heading = m.hd; map.range = 320; map.tilt = 62; }
+function startFollow() {
+  const m = LOC.mk.me; if (!m) return;
+  LOC.follow = true; $("#me")?.classList.add("fl");
+  map.flyCameraTo({endCamera: {center: {lat: m.cur[0], lng: m.cur[1], altitude: 0}, range: 320, tilt: 62, heading: m.hd}, durationMillis: 1800});
+}
+function stopFollow() { if (!LOC.follow) return; LOC.follow = false; $("#me")?.classList.remove("fl"); }
 async function shareLoc() {
   if (!SB || !ME || !LOC.me || Date.now() - LOC.last < 20000) return; LOC.last = Date.now();
   await SB.from("bookings").upsert({id: "loc:" + ME, st: "loc", codes: {lat: LOC.me[0], lng: LOC.me[1], t: Date.now()}, memo: "", by: ME});
@@ -550,7 +576,7 @@ async function pollLoc() {
 }
 function toggleMe() {
   const btn = $("#me");
-  if (LOC.on) { if (LOC.me && map) { map.flyCameraTo({endCamera: {center: {lat: LOC.me[0], lng: LOC.me[1], altitude: 0}, range: innerWidth < 761 ? 900 : 700, tilt: 55, heading: map.heading || 20}, durationMillis: 1800}); } return; }
+  if (LOC.on) { if (!LOC.me || !map) return; if (LOC.follow) { stopFollow(); map.flyCameraTo({endCamera: {center: {lat: LOC.me[0], lng: LOC.me[1], altitude: 0}, range: innerWidth < 761 ? 900 : 700, tilt: 55, heading: map.heading || 20}, durationMillis: 1800}); } else startFollow(); return; }
   if (!navigator.geolocation) return toast("이 폰에서는 위치를 쓸 수 없어요");
   LOC.on = true; btn.classList.add("on"); localStorage.setItem("tripLoc", "1");
   LOC.watch = navigator.geolocation.watchPosition(p => {
@@ -715,7 +741,7 @@ async function start() {
   const [, city] = day();
   map = new M3.Map3DElement({center: {lat: CITY[city][2], lng: CITY[city][3], altitude: 0}, range: 26000, tilt: 0, heading: 0, mode: "SATELLITE", defaultUIHidden: true});
   $("#map").append(map); meButton();
-  let rt = 0; map.addEventListener("gmp-rangechange", () => { clearTimeout(rt); rt = setTimeout(phResize, 120); });
+  let rt = 0; map.addEventListener("gmp-rangechange", () => { clearTimeout(rt); rt = setTimeout(() => { phResize(); figRescale(); }, 120); });
   await drawDay(false);
   setTimeout(() => {
     map.flyCameraTo({endCamera: overview(), durationMillis: 3400});

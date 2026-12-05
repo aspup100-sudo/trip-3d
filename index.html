@@ -212,7 +212,7 @@ textarea.fld{height:auto;min-height:88px;padding:12px 14px;line-height:1.5;resiz
 .chk.on{background:var(--sand);border-color:var(--sand);color:#120f0d}
 .chk svg{width:15px;height:15px}
 .toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:var(--sand);color:#120f0d;font-weight:600;padding:10px 16px;border-radius:999px;font-size:.84rem;z-index:30}
-.msg{position:fixed;inset:0;display:grid;place-items:center;color:#ddd;padding:24px;text-align:center;line-height:1.6}
+.msg{position:fixed;inset:0;display:grid;place-items:center;color:#ddd;padding:24px;text-align:center;line-height:1.6}#kf div{width:min(340px,100%)}#kf p{margin:0 0 14px;font-size:15px}#kf input{width:100%;box-sizing:border-box;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#f4eee6;font-size:16px}#kf button{margin-top:10px;width:100%;padding:14px;border:0;border-radius:14px;background:#cdb494;color:#1d1915;font-size:16px;font-weight:600}
 </style>
 </head>
 <body>
@@ -353,7 +353,11 @@ const N = () => { let c = 0; return day()[3].map(it => it[2] && !isLeg(it) && !i
 
 (async () => {
   H = await readHash();
-  if (!H) { document.body.insertAdjacentHTML("beforeend", '<div class="msg">앱의 "3D로 보기" 버튼으로 열어 주세요.</div>'); return; }
+  if (!H) {
+    document.body.insertAdjacentHTML("beforeend", '<form class="msg" id="kf"><div><p>여행 링크를 붙여넣어 주세요</p><input id="kin" autocomplete="off" placeholder="https://…#k=…"><button>열기</button></div></form>');
+    $("#kf").onsubmit = e => { e.preventDefault(); const m = $("#kin").value.match(/k=([A-Za-z0-9_\-+/=]+)/); const k = m ? m[1] : $("#kin").value.trim(); if (!k) return; localStorage.setItem("tripk", k); location.hash = "k=" + k; location.reload(); };
+    return;
+  }
   DAYS = H.trip.days; ORIGD = DAYS.slice(); ORIG = Object.fromEntries(DAYS.map(d => [d[0], JSON.stringify(d[3])]));
   const today = new Date(), ts = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
   try { applyMeta(JSON.parse(localStorage.getItem("tripMeta") || "{}")); } catch (e) { applyMeta(null); }

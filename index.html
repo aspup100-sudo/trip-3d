@@ -358,6 +358,7 @@ const legSub = it => isLeg(it) && it[8] ? it[8].filter(s => s[0] !== "도보").m
 const isFly = it => it[5] === "f";
 const N = () => { let c = 0; return day()[3].map(it => it[2] && !isLeg(it) && !isFly(it) ? ++c : 0); };
 
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 (async () => {
   H = await readHash();
   if (!H) {
@@ -370,7 +371,8 @@ const N = () => { let c = 0; return day()[3].map(it => it[2] && !isLeg(it) && !i
   try { applyMeta(JSON.parse(localStorage.getItem("tripMeta") || "{}")); } catch (e) { applyMeta(null); }
   S.di = Math.max(0, DAYS.findIndex(d => (H.d ? d[0] === H.d : sd(d[0]) === ts)));
   S.sel = H.i;
-  await gate();
+  loadSnap();
+  if (navigator.onLine) await gate();
   (g=>{var h,a,k,p="The Google Maps JavaScript API",c="google",l="importLibrary",q="__ib__",m=document,b=window;b=b[c]||(b[c]={});var d=b.maps||(b.maps={}),r=new Set,e=new URLSearchParams,u=()=>h||(h=new Promise(async(f,n)=>{await (a=m.createElement("script"));e.set("libraries",[...r]+"");for(k in g)e.set(k.replace(/[A-Z]/g,t=>"_"+t[0].toLowerCase()),g[k]);e.set("callback",c+".maps."+q);a.src=`https://maps.${c}apis.com/maps/api/js?`+e;d[q]=f;a.onerror=()=>h=n(Error(p+" could not load."));a.nonce=m.querySelector("script[nonce]")?.nonce||"";m.head.append(a)}));d[l]?console.warn(p+" only loads once. Ignoring:",g):d[l]=(f,...n)=>r.add(f)&&u().then(()=>d[l](f,...n))})({key: KEY, v: "beta", language: "ko", region: "US"});
   render();
   start();
@@ -532,7 +534,7 @@ let AV = localStorage.getItem("av") || "a";
 let LOC = {on: false, watch: null, me: null, mk: {}, last: 0, poll: null, first: true};
 /* 멀리서 볼 때 사람 표시: 내 사진(있으면) 또는 이름 첫 글자 동그라미 */
 function setIcon(m) {
-  const me = m.key === "me", nm = me ? myName() : (m.name || ""), ph = me ? localStorage.getItem("pfp") : null, k = nm + "|" + (ph ? ph.length : 0);
+  const me = m.key === "me", nm = me ? myName() : (m.name || ""), ph = me ? (localStorage.getItem("pfp") || PF[ME]) : PF[m.key.slice(4)], k = nm + "|" + (ph ? ph.length : 0);
   if (m._ik === k) return; m._ik = k;
   const draw = img => {
     const c = document.createElement("canvas"); c.width = c.height = 120; const g = c.getContext("2d");
@@ -554,7 +556,8 @@ const distM = (a, b) => Math.hypot(a[0] - b[0], (a[1] - b[1]) * Math.cos(a[0] * 
 const tY = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`; };
 const myName = () => localStorage.getItem("nm") || (ME ? ME.split("@")[0] : "나");
 /* 프로필: 올린 사진(이 폰) 또는 이름 첫 글자 */
-const avHtml = (nm, me) => { const ph = me && localStorage.getItem("pfp"); return ph ? `<img src="${ph}" alt="">` : `<span class="ini"><svg viewBox="0 0 40 40"><circle cx="20" cy="15.5" r="7"/><path d="M5.5 37c1.6-7.6 7.4-11.6 14.5-11.6S32.9 29.4 34.5 37z"/></svg></span>`; };
+const pfOf = em => em === ME ? (localStorage.getItem("pfp") || PF[ME]) : PF[em];
+const avHtml = (nm, me, em) => { const ph = me ? pfOf(ME) || localStorage.getItem("pfp") : em && PF[em]; return ph ? `<img src="${ph}" alt="">` : `<span class="ini"><svg viewBox="0 0 40 40"><circle cx="20" cy="15.5" r="7"/><path d="M5.5 37c1.6-7.6 7.4-11.6 14.5-11.6S32.9 29.4 34.5 37z"/></svg></span>`; };
 const agoTxt = t => { const n = Math.floor((Date.now() - t) / 60000); return LANG === "en" ? (n < 1 ? "now" : `${n} min ago`) : (n < 1 ? "지금" : `${n}분 전`); };
 function poseEls(m, p) {
   if (m.els[p]) return m.els[p];
@@ -737,7 +740,7 @@ function usSheet(h, bd) {
   const P = Object.entries(LOC.mk).filter(([k]) => k !== "rp");
   const me = LOC.mk.me, ti = DAYS.findIndex(d => sd(d[0]) === tY()), tk = trk(tY());
   const row = ([k, o]) => { const d = k !== "me" && me ? distM(me.cur, o.cur) : null;
-    return `<div class="usr" data-see="${esc(k)}"><i>${avHtml(k === "me" ? myName() : o.name, k === "me")}</i><div><b>${esc(k === "me" ? myName() : o.name || "")}</b><small>${k === "me" ? "내 위치" : agoTxt(o.t)}${d != null ? ` · ${d < 1000 ? Math.round(d) + "m" : (d / 1000).toFixed(1) + "km"}` : ""}</small></div>${k === "me" ? "" : `<button class="ed" data-meet="${esc(k)}">만나러 가기</button>`}</div>`; };
+    return `<div class="usr" data-see="${esc(k)}"><i>${avHtml(k === "me" ? myName() : o.name, k === "me", k.slice(4))}</i><div><b>${esc(k === "me" ? myName() : o.name || "")}</b><small>${k === "me" ? "내 위치" : agoTxt(o.t)}${d != null ? ` · ${d < 1000 ? Math.round(d) + "m" : (d / 1000).toFixed(1) + "km"}` : ""}</small></div>${k === "me" ? "" : `<button class="ed" data-meet="${esc(k)}">만나러 가기</button>`}</div>`; };
   bd.innerHTML = `<div class="who">${P.length ? P.map(row).join("") : `<p class="wt">${LOC.on ? "위치를 찾는 중이에요" : "위치 권한을 허용해 주세요"}</p>`}
     ${P.length < 2 ? `<p class="wt" style="margin-top:10px">상대가 자기 폰에서 이 링크를 열고 자기 계정으로 로그인한 뒤 위치를 허용하면 여기에 나타나요.</p>` : ""}
     ${P.length > 1 ? `<button class="btn2" id="ufit" style="width:100%;margin-top:16px">둘 다 보기</button>` : ""}
@@ -776,6 +779,7 @@ async function shareLoc() {
 async function pollLoc() {
   if (!SB || !ME) return;
   if (!LOC.synced) { LOC.synced = 1; syncTrk(); }
+  if (!LOC.pfT || Date.now() - LOC.pfT > 300000) { LOC.pfT = Date.now(); SB.from("bookings").select("id,codes").like("id", "pf:%").then(({data}) => { (data || []).forEach(r => { if (r.codes && r.codes.img) PF[r.id.slice(3)] = r.codes.img; }); Object.values(LOC.mk).forEach(setIcon); }); }
   const {data} = await SB.from("bookings").select("*").like("id", "loc:%");
   (data || []).forEach(r => { if (r.id === "loc:" + ME || !r.codes || Date.now() - r.codes.t > 3*3600000) return; placePerson(r.id, r.codes.lat, r.codes.lng, "#2b2724", r.codes.av || "d", {name: r.codes.nm || r.id.slice(4).split("@")[0], t: r.codes.t, ...(r.codes.act && r.codes.au > Date.now() ? {act: r.codes.act, actUntil: r.codes.au} : {})}); });
   meetCheck();
@@ -958,7 +962,15 @@ async function start() {
 
 /* ───────── shared storage (Supabase): photos, check-offs, booking notes ───────── */
 const SB_URL = "https://vlnuuowhjuybovbnlhli.supabase.co", SB_KEY = "sb_publishable_U8wB-a_Wwt2QWwyreCeSIQ_g7IALd_g";
-let SB = null, ME = null, CHK = {}, BKO = {}, MEM = [], ORIG = {};
+let SB = null, ME = null, CHK = {}, BKO = {}, MEM = [], ORIG = {}, PF = {};
+/* 마지막으로 받아 둔 체크·예약·일정 수정본(인터넷 없을 때 사용) */
+function loadSnap() {
+  let z; try { z = JSON.parse(localStorage.getItem("snap") || "null"); } catch (e) {} if (!z) return false;
+  CHK = z.CHK || {}; BKO = z.BKO || {}; PF = z.PF || {}; MEM = z.MEM || [];
+  applyMeta(BKO["trip:meta"] && BKO["trip:meta"].codes);
+  DAYS.forEach(d => { const r = BKO["day:" + d[0]]; if (r && Array.isArray(r.codes)) d[3] = r.codes; });
+  return true;
+}
 const CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2000); }
@@ -988,9 +1000,14 @@ async function sb() {
   return SB;
 }
 async function loadAll() {
-  const [c, b, m] = await Promise.all([SB.from("checks").select("*"), SB.from("bookings").select("*"), SB.from("memories").select("*").order("created_at")]);
+  let c, b, m;
+  try { [c, b, m] = await Promise.all([SB.from("checks").select("*"), SB.from("bookings").select("*"), SB.from("memories").select("*").order("created_at")]); } catch (e) {}
+  if (!b || b.error || !b.data) { loadSnap(); return; } // 인터넷 없으면 마지막 저장본
   CHK = {}; (c.data || []).forEach(r => { if (r.done) CHK[r.id] = r; });
   BKO = {}; (b.data || []).forEach(r => BKO[r.id] = r);
+  PF = {}; b.data.forEach(r => { if (r.id.startsWith("pf:") && r.codes && r.codes.img) PF[r.id.slice(3)] = r.codes.img; });
+  if (PF[ME] && !localStorage.getItem("pfp")) { try { localStorage.setItem("pfp", PF[ME]); } catch (e) {} render(); }
+  try { localStorage.setItem("snap", JSON.stringify({CHK, BKO: Object.fromEntries(Object.entries(BKO).filter(([k]) => !/^(loc|trk|pf):/.test(k))), PF, MEM: m.data || []})); } catch (e) {}
   const mt = BKO["trip:meta"] && BKO["trip:meta"].codes, oldS = SHIFT, oldN = TRIPN, oldL = DAYS.length; applyMeta(mt); if (SHIFT !== oldS || TRIPN !== oldN || DAYS.length !== oldL) render();
   let ch = false;
   DAYS.forEach(d => { const r = BKO["day:" + d[0]], v = r && Array.isArray(r.codes) ? r.codes : JSON.parse(ORIG[d[0]]); if (JSON.stringify(v) !== JSON.stringify(d[3])) { d[3] = v; ch = true; } });
@@ -1031,6 +1048,7 @@ async function openSheet(kind) {
   if (kind === "fm") return fmSheet(h, bd);
   if (kind === "ot") return otSheet(h, bd);
   try { await sb(); } catch (e) { SB = null; }
+  if ((!SB || !navigator.onLine) && kind === "book" && localStorage.getItem("snap")) return bookSheet(h, bd);
   if (!SB) { h.textContent = "연결 안 됨"; bd.innerHTML = '<p class="note">저장 공간에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.</p>'; return; }
   if (!ME || kind === "login") return loginSheet(h, bd, kind === "login" ? "" : kind);
   if (kind === "photos") return photoSheet(h, bd);
@@ -1055,10 +1073,10 @@ function planSheet(h, bd, set) {
   h.textContent = set ? "설정" : "전체 일정";
   if (set) {
     bd.innerHTML = `<div class="tm"><input class="ef" id="tn" placeholder="이름" value="${esc(TRIPN || H.trip.n)}">
-    <div class="tr"><label><span>출발</span><input class="ef et" id="ts" type="date" value="${sd(DAYS[0][0])}"></label><i>–</i><label><span>도착</span><input class="ef et" id="te" type="date" value="${sd(DAYS[DAYS.length-1][0])}"></label><button id="tsv" style="display:none">저장</button></div></div><div class="lg"><span>내 이름</span><input class="ef nmi" id="nm" value="${esc(myName())}"></div><div class="lg"><span>프로필 사진</span><label class="pfb"><input type="file" accept="image/*" id="pf" hidden>${localStorage.getItem("pfp") ? "바꾸기" : "올리기"}</label>${localStorage.getItem("pfp") ? `<button id="pfx">지우기</button>` : ""}</div><div class="lg av"><span>내 캐릭터</span>${["a","b","c","d"].map(k => `<button data-av="${k}" class="${AV === k ? "on" : ""}"><img src="models/p/${k}.jpg" alt=""></button>`).join("")}</div><div class="lg"><span>언어</span><button data-lang="ko" class="${LANG === "ko" ? "on" : ""}">한국어</button><button data-lang="en" class="${LANG === "en" ? "on" : ""}">English</button></div><div class="lg"><span>잠가도 위치 공유</span>${ME && H.trip.ot ? `<button data-ot>켜기</button>` : ""}<button data-fm>나의 찾기</button></div><div class="lg acc"><span>${ME ? esc(ME) : "로그인 안 됨"}</span><button id="acc">${ME ? "로그아웃" : "로그인"}</button></div>`;
-    bd.onclick = async e => { if (e.target.id === "tsv") { await saveMeta(bd); return bd._saved && bd._saved(); } if (e.target.id === "pfx") { localStorage.removeItem("pfp"); render(); return planSheet(h, bd, true); } if (e.target.closest("[data-fm]")) return openSheet("fm"); if (e.target.closest("[data-ot]")) return openSheet("ot"); if (e.target.id === "acc") { if (!ME) return openSheet("login"); try { await SB.auth.signOut(); } catch (x) {} ME = null; return location.reload(); } const lg = e.target.closest("[data-lang]"); if (lg) return setLang(lg.dataset.lang); const av = e.target.closest("[data-av]"); if (av) { AV = av.dataset.av; localStorage.setItem("av", AV); bd.querySelectorAll("[data-av]").forEach(b => b.classList.toggle("on", b === av)); if (LOC.me) { placePerson("me", LOC.me[0], LOC.me[1]); LOC.last = 0; shareLoc(); } } };
+    <div class="tr"><label><span>출발</span><input class="ef et" id="ts" type="date" value="${sd(DAYS[0][0])}"></label><i>–</i><label><span>도착</span><input class="ef et" id="te" type="date" value="${sd(DAYS[DAYS.length-1][0])}"></label><button id="tsv" style="display:none">저장</button></div></div><div class="lg"><span>내 이름</span><input class="ef nmi" id="nm" value="${esc(myName())}"></div><div class="lg"><span>프로필 사진</span><label class="pfb"><input type="file" accept="image/*" id="pf" hidden>${pfOf(ME) ? "바꾸기" : "올리기"}</label>${pfOf(ME) ? `<button id="pfx">지우기</button>` : ""}</div><div class="lg av"><span>내 캐릭터</span>${["a","b","c","d"].map(k => `<button data-av="${k}" class="${AV === k ? "on" : ""}"><img src="models/p/${k}.jpg" alt=""></button>`).join("")}</div><div class="lg"><span>언어</span><button data-lang="ko" class="${LANG === "ko" ? "on" : ""}">한국어</button><button data-lang="en" class="${LANG === "en" ? "on" : ""}">English</button></div><div class="lg"><span>잠가도 위치 공유</span>${ME && H.trip.ot ? `<button data-ot>켜기</button>` : ""}<button data-fm>나의 찾기</button></div><div class="lg acc"><span>${ME ? esc(ME) : "로그인 안 됨"}</span><button id="acc">${ME ? "로그아웃" : "로그인"}</button></div>`;
+    bd.onclick = async e => { if (e.target.id === "tsv") { await saveMeta(bd); return bd._saved && bd._saved(); } if (e.target.id === "pfx") { localStorage.removeItem("pfp"); delete PF[ME]; if (SB && ME) SB.from("bookings").delete().eq("id", "pf:" + ME).then(() => {}); render(); return planSheet(h, bd, true); } if (e.target.closest("[data-fm]")) return openSheet("fm"); if (e.target.closest("[data-ot]")) return openSheet("ot"); if (e.target.id === "acc") { if (!ME) return openSheet("login"); try { await SB.auth.signOut(); } catch (x) {} ME = null; return location.reload(); } const lg = e.target.closest("[data-lang]"); if (lg) return setLang(lg.dataset.lang); const av = e.target.closest("[data-av]"); if (av) { AV = av.dataset.av; localStorage.setItem("av", AV); bd.querySelectorAll("[data-av]").forEach(b => b.classList.toggle("on", b === av)); if (LOC.me) { placePerson("me", LOC.me[0], LOC.me[1]); LOC.last = 0; shareLoc(); } } };
     bd.querySelector("#nm").onchange = e => { localStorage.setItem("nm", e.target.value.trim()); LOC.last = 0; shareLoc(); render(); toast("저장했어요"); };
-    bd.querySelector("#pf").onchange = e => { const f = e.target.files[0]; if (!f) return; const im = new Image(); im.onload = () => { const c = document.createElement("canvas"), z = 192, m = Math.min(im.width, im.height); c.width = c.height = z; c.getContext("2d").drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, z, z); try { localStorage.setItem("pfp", c.toDataURL("image/jpeg", .85)); } catch (x) {} URL.revokeObjectURL(im.src); render(); planSheet(h, bd, true); }; im.src = URL.createObjectURL(f); };
+    bd.querySelector("#pf").onchange = e => { const f = e.target.files[0]; if (!f) return; const im = new Image(); im.onload = () => { const c = document.createElement("canvas"), z = 192, m = Math.min(im.width, im.height); c.width = c.height = z; c.getContext("2d").drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, z, z); const img = c.toDataURL("image/jpeg", .85); try { localStorage.setItem("pfp", img); } catch (x) {} if (SB && ME) { PF[ME] = img; SB.from("bookings").upsert({id: "pf:" + ME, st: "pf", codes: {img}, memo: "", by: ME}).then(() => {}); } URL.revokeObjectURL(im.src); render(); planSheet(h, bd, true); }; im.src = URL.createObjectURL(f); };
     const tv = () => ["#tn", "#ts", "#te"].map(q => bd.querySelector(q).value).join("|"); let t0 = tv();
     bd.querySelector(".tm").oninput = () => { bd.querySelector("#tsv").style.display = tv() === t0 ? "none" : ""; };
     bd._saved = () => { t0 = tv(); bd.querySelector("#tsv").style.display = "none"; };

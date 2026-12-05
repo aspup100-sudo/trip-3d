@@ -17,9 +17,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap">
 <style>
 :root{
-  --card:#fbf8f4;--ink:#2b2521;--sub:#8b7f74;--line:#ece4da;--tile:#f1e9df;
-  --or:#d4692e;--dark:#2b2724;--r:20px;
-  --sh:0 1px 2px rgba(60,40,20,.06),0 10px 30px rgba(60,40,20,.16);
+  --card:rgba(30,26,22,.58);--ink:#f4eee6;--sub:rgba(244,238,230,.56);--line:rgba(255,255,255,.1);--tile:rgba(255,255,255,.08);
+  --or:#e08a4c;--dark:#120f0d;--sand:#cdb494;--r:24px;--glass:blur(22px) saturate(150%);
+  --sh:inset 0 1px 0 rgba(255,255,255,.08),0 12px 32px rgba(0,0,0,.28);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#1a1816;color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.012em}
@@ -29,11 +29,12 @@ svg{display:block}
 gmp-map-3d{width:100%;height:100%}
 .ui{position:fixed;inset:0;pointer-events:none}
 .ui>*{pointer-events:auto;position:absolute}
+.c,.hi,.rail a,.wx,.nav,.days button,#me,.sh .pn,.car .cd{-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);border:1px solid rgba(255,255,255,.09)}
 .c{background:var(--card);border-radius:var(--r);box-shadow:var(--sh)}
 
 /* top-left: logo + hello */
 .hi{left:20px;top:calc(20px + env(safe-area-inset-top));display:flex;gap:14px;align-items:center;background:var(--card);padding:8px 20px 8px 8px;border-radius:22px;box-shadow:var(--sh)}
-.logo{width:50px;height:50px;border-radius:15px;background:var(--or);display:grid;place-items:center;color:#fff;flex:none}
+.logo{width:50px;height:50px;border-radius:50%;background:var(--sand);display:grid;place-items:center;color:#120f0d;flex:none}
 .logo svg{width:26px;height:26px}
 .hi h1,.pass h2,.fc h3,.sh .ph h2,.wx .deg{font-family:"Instrument Serif","MaruBuri","Maru Buri",serif;font-synthesis:none}
 .hi h1{margin:0;font-size:1.42rem;font-weight:600;letter-spacing:-.01em;line-height:1.15}
@@ -46,7 +47,7 @@ gmp-map-3d{width:100%;height:100%}
 .rail a.on{color:var(--or)}.rail a.on svg{color:var(--or)}
 
 /* weather */
-.wx{right:20px;top:calc(20px + env(safe-area-inset-top));width:300px;background:var(--dark);color:#f4ede4;border-radius:var(--r);padding:16px 18px 14px;box-shadow:var(--sh)}
+.wx{right:20px;top:calc(20px + env(safe-area-inset-top));width:300px;background:var(--card);color:#f4ede4;border-radius:var(--r);padding:16px 18px 14px;box-shadow:var(--sh)}
 .wx .now{display:flex;align-items:center;gap:10px}
 .wx .now svg{width:38px;height:38px}
 .wx .deg{font-size:2.6rem;font-weight:400;line-height:1;letter-spacing:-.01em}
@@ -77,7 +78,7 @@ gmp-map-3d{width:100%;height:100%}
 .fc .bt{display:flex;gap:8px;margin-top:14px}
 .pill{height:36px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:600}
 .pill svg{width:14px;height:14px}
-.pill.d{background:var(--dark);color:#fff}
+.pill.d{background:var(--sand);color:#120f0d}
 .pill.l{background:var(--tile);color:var(--ink)}
 
 /* bottom-left: stay */
@@ -103,7 +104,7 @@ gmp-map-3d{width:100%;height:100%}
 .ea{display:flex;gap:18px;margin-top:12px;font-size:.8rem;font-weight:600}.ea button{color:var(--sub)}.ea .dl{margin-left:auto;color:#b3402a}
 .eadd{grid-template-columns:52px 1fr;margin-top:6px}.eadd .th{background:none;border:1.5px dashed var(--line);font-size:1.2rem;color:var(--sub)}.eadd .tt{color:var(--sub)}
 .erst{display:block;margin:14px auto 0;font-size:.76rem;color:var(--sub)}
-.stp{list-style:none;margin:10px 0 2px;padding:0;display:grid;gap:5px}.stp li{display:flex;align-items:center;gap:8px;font-size:.74rem;color:var(--ink)}.stp b{flex:none;min-width:22px;padding:2px 7px;border-radius:7px;background:#e9e2d9;color:var(--sub);font-size:.68rem;text-align:center}.stp i{margin-left:auto;font-style:normal;color:var(--sub)}
+.stp{list-style:none;margin:10px 0 2px;padding:0;display:grid;gap:5px}.stp li{display:flex;align-items:center;gap:8px;font-size:.74rem;color:var(--ink)}.stp b{flex:none;min-width:22px;padding:2px 7px;border-radius:7px;background:var(--tile);color:var(--sub);font-size:.68rem;text-align:center}.stp i{margin-left:auto;font-style:normal;color:var(--sub)}
 .row .sb{display:block;font-size:.7rem;color:var(--sub);font-weight:500;margin-top:2px}
 .row svg{width:16px;height:16px;color:#b9ada1}
 .row.on{background:var(--tile)}.row.on .th{background:var(--or);color:#fff}.row.on .th small{color:rgba(255,255,255,.8)}
@@ -114,21 +115,21 @@ gmp-map-3d{width:100%;height:100%}
 .nav a,.nav button{width:66px;height:54px;display:grid;place-items:center;align-content:center;gap:3px;font-size:.66rem;font-weight:600;color:var(--sub)}
 .nav svg{width:21px;height:21px;color:var(--ink)}
 .nav .on,.nav .on svg{color:var(--or)}
-.nav .fab{width:62px;height:62px;border-radius:50%;background:var(--or);color:#fff;margin:-14px 6px 0;box-shadow:0 0 0 6px var(--card),0 8px 20px rgba(212,105,46,.45)}
-.nav .fab svg{width:26px;height:26px;color:#fff}
+.nav .fab{width:58px;height:58px;border-radius:50%;background:var(--sand);color:#120f0d;margin:0 6px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.nav .fab svg{width:24px;height:24px;color:#120f0d}
 
 /* date chips under hello on wide screens */
 .days{left:96px;top:calc(310px + env(safe-area-inset-top));display:flex;gap:6px;max-width:420px;overflow-x:auto;scrollbar-width:none;padding:2px}
 .days::-webkit-scrollbar{display:none}
-.days button{flex:0 0 auto;height:34px;padding:0 12px;border-radius:999px;background:rgba(251,248,244,.92);box-shadow:0 2px 8px rgba(0,0,0,.12);font-size:.76rem;font-weight:600;color:var(--sub)}
+.days button{flex:0 0 auto;height:34px;padding:0 12px;border-radius:999px;background:var(--card);box-shadow:none;font-size:.76rem;font-weight:600;color:var(--sub)}
 .days button b{color:var(--ink);font-weight:700;margin-left:3px}
-.days button.on{background:var(--dark);color:rgba(255,255,255,.7)}.days button.on b{color:#fff}
+.days button.on{background:var(--sand);color:rgba(18,15,13,.6)}.days button.on b{color:#120f0d}
 
 /* phone */
 @media(max-width:760px){
   .rail,.stay{display:none}
   .hi{left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));padding:6px 14px 6px 6px;border-radius:18px;gap:10px}
-  .logo{width:40px;height:40px;border-radius:12px}.logo svg{width:21px;height:21px}
+  .logo{width:40px;height:40px;border-radius:50%}.logo svg{width:21px;height:21px}
   .hi h1{font-size:1.2rem}.hi p{font-size:.72rem}
   .wx{right:18px;top:calc(16px + env(safe-area-inset-top));width:auto;padding:0;background:none;box-shadow:none;display:flex;align-items:center}
   .wx .hrs,.wx .now small{display:none}
@@ -168,26 +169,27 @@ gmp-map-3d{width:100%;height:100%}
 .rail a,.nav a{cursor:pointer}
 .sh{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,16,14,.35);opacity:0;pointer-events:none;transition:opacity .2s}
 .sh.on{opacity:1;pointer-events:auto}
-.sh .pn{width:min(560px,100%);max-height:86vh;background:var(--card);border-radius:24px 24px 0 0;box-shadow:var(--sh);display:flex;flex-direction:column;transform:translateY(30px);transition:transform .25s;padding-bottom:env(safe-area-inset-bottom)}
+.sh .pn{width:min(560px,100%);max-height:86vh;background:rgba(26,22,19,.86);color:var(--ink);border-radius:24px 24px 0 0;box-shadow:var(--sh);display:flex;flex-direction:column;transform:translateY(30px);transition:transform .25s;padding-bottom:env(safe-area-inset-bottom)}
 @media(min-width:761px){.sh{align-items:center}.sh .pn{border-radius:24px;max-height:80vh}}
 .sh.on .pn{transform:none}
 .sh .ph{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 10px}
 .sh .ph h2{margin:0;font-size:1.32rem;font-weight:600;letter-spacing:-.01em}
 .sh .x{width:36px;height:36px;border-radius:50%;background:var(--tile);display:grid;place-items:center;font-size:1.1rem;color:var(--sub)}
 .sh .bd{overflow:auto;padding:4px 20px 20px}
-#me{position:fixed;z-index:5;left:20px;bottom:calc(28px + env(safe-area-inset-bottom));width:48px;height:48px;border-radius:50%;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;color:var(--ink)}#me svg{width:22px;height:22px}#me.on{background:var(--or);color:#fff}
+#me{position:fixed;z-index:5;left:20px;bottom:calc(64px + env(safe-area-inset-bottom));width:48px;height:48px;border-radius:50%;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;color:var(--ink)}#me svg{width:22px;height:22px}#me.on{background:var(--or);color:#fff}
 @media(max-width:760px){#me{left:auto;right:16px;bottom:calc(186px + env(safe-area-inset-bottom));width:44px;height:44px}}
 .ed{font-size:.74rem;font-weight:700;color:var(--or);padding:2px 0}
 .er{border:1px solid var(--line);border-radius:16px;padding:10px;margin:0 0 10px;background:#fff}.er .r1{display:grid;grid-template-columns:96px 1fr;gap:8px}.er .fld{height:40px;font-size:15px;padding:0 10px}.er .r2{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}.er .pl{flex:1;min-width:120px;font-size:.74rem;color:var(--sub)}.er .pl b{color:var(--ink);font-weight:600}.er .k{font-size:.66rem;font-weight:700;color:var(--sub);background:var(--tile);border-radius:6px;padding:2px 6px}.sm{white-space:nowrap;height:32px;padding:0 10px;border-radius:10px;background:var(--tile);font-size:.76rem;font-weight:700;color:var(--ink)}.sm.x{color:#b3402a}.srch{margin-top:8px}.srch button.it{display:block;width:100%;text-align:left;padding:8px 4px;border-bottom:1px solid var(--line);font-size:.82rem}.srch button.it small{display:block;color:var(--sub);font-size:.7rem}
+.lg{display:flex;align-items:center;gap:6px;margin:2px 0 6px;font-size:.78rem;color:var(--sub)}.lg span{margin-right:auto}.lg button{height:30px;padding:0 12px;border-radius:999px;background:var(--tile);font-size:.76rem;font-weight:600;color:var(--sub)}.lg button.on{background:var(--sand);color:#120f0d}
 .grp{margin:14px 0 6px;font-size:.76rem;font-weight:700;color:var(--sub);display:flex;justify-content:space-between}
 .grp b{color:var(--ink)}
 .pr{display:grid;grid-template-columns:46px 1fr;gap:10px;align-items:center;padding:7px 0;width:100%;text-align:left;border-bottom:1px solid var(--line)}
 .pr span:first-child{font-size:.78rem;font-weight:700;font-variant-numeric:tabular-nums}
 .pr .t{font-size:.86rem;font-weight:600;line-height:1.3}
 .pr.done .t{color:var(--sub);text-decoration:line-through}
-.btn{height:44px;padding:0 16px;border-radius:13px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:.88rem;font-weight:700;background:var(--dark);color:#fff}
+.btn{height:44px;padding:0 16px;border-radius:13px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:.88rem;font-weight:700;background:var(--sand);color:#120f0d;border-radius:999px}
 .btn.l{background:var(--tile);color:var(--ink)}
-.fld{width:100%;height:46px;border-radius:13px;border:1px solid var(--line);background:#fff;padding:0 14px;font:inherit;font-size:16px;color:var(--ink)}
+.fld{width:100%;height:46px;border-radius:13px;border:1px solid var(--line);background:var(--tile);padding:0 14px;font:inherit;font-size:16px;color:var(--ink)}
 textarea.fld{height:auto;min-height:88px;padding:12px 14px;line-height:1.5;resize:vertical}
 .note{font-size:.8rem;color:var(--sub);line-height:1.55;margin:8px 0 12px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
@@ -206,9 +208,9 @@ textarea.fld{height:auto;min-height:88px;padding:12px 14px;line-height:1.5;resiz
 .bk .ed{margin-top:8px;font-size:.78rem;font-weight:700;color:var(--or)}
 .cam{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--sub);margin-right:2px}.cam svg{width:19px;height:19px}
 .chk{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:transparent}
-.chk.on{background:#3c6b3a;border-color:#3c6b3a;color:#fff}
+.chk.on{background:var(--sand);border-color:var(--sand);color:#120f0d}
 .chk svg{width:15px;height:15px}
-.toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:var(--dark);color:#fff;padding:10px 16px;border-radius:999px;font-size:.84rem;z-index:30}
+.toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:var(--sand);color:#120f0d;font-weight:600;padding:10px 16px;border-radius:999px;font-size:.84rem;z-index:30}
 .msg{position:fixed;inset:0;display:grid;place-items:center;color:#ddd;padding:24px;text-align:center;line-height:1.6}
 </style>
 </head>
@@ -220,6 +222,53 @@ const KEY = "AIzaSyBzrIKbydyaVrCCYbfQ8XZ91Qpda8jrKHo";
 const CITY = {nyc:["뉴욕","New York",40.742,-73.990],dc:["워싱턴 DC","Washington",38.893,-77.025],tor:["토론토","Toronto",43.650,-79.385],sel:["서울","Seoul",37.5665,126.978]};
 const CLIM = {nyc:{12:[7,1],1:[4,-3]},dc:{12:[9,1],1:[7,-1]},tor:{12:[1,-5],1:[-1,-7]},sel:{12:[4,-4],1:[2,-6]}};
 const DOW = ["일","월","화","수","목","금","토"];
+/* 영어/한국어: 화면 글자만 바꿔요(직접 쓴 일정 이름·메모는 그대로) */
+let LANG = localStorage.getItem("lang") || (/^ko/i.test(navigator.language || "ko") ? "ko" : "en");
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], WK = {"일":"Sun","월":"Mon","화":"Tue","수":"Wed","목":"Thu","금":"Fri","토":"Sat"};
+const CITYEN = {"뉴욕":"New York","워싱턴 DC":"Washington, DC","토론토":"Toronto","서울":"Seoul"};
+const EN = {"오늘":"Today","일정":"Plan","사진":"Photos","예약":"Bookings","고치기":"Edit","오늘 일정":"Today's plan","전체 동선":"Whole route","길찾기":"Directions","이동":"Transfer","항공":"Flight","숙소":"Stay","오늘 밤":"Tonight","오늘 장소":"Places","첫 일정":"First","오늘 밤 숙소":"Tonight's stay","이날 동선":"Day route","정해진 일정 없음":"Nothing planned","위치 미정":"No location","해 뜸":"Sunrise","해 짐":"Sunset","낮":"Day","밤":"Night","예보":"Forecast","전체 일정":"Full plan","로그인":"Log in","이메일":"Email","비밀번호":"Password","사진 올리기":"Upload photos","이날 올린 사진이 없어요.":"No photos for this day yet.","목록":"Back","삭제":"Delete","저장":"Save","취소":"Cancel","수정":"Edit","복사":"Copy","일정 추가":"Add item","일정 이름":"Item name","메모":"Note","장소":"Place","정하기":"Set","지도에 있음":"On map","장소 이름이나 주소":"Place name or address","검색":"Search","찾는 중":"Searching","못 찾았어요":"Nothing found","검색이 안 돼요":"Search isn't working","위로":"Up","아래로":"Down","새 일정":"New item","처음 일정으로 되돌리기":"Restore original plan","한 번 더 누르면 되돌려요":"Tap again to restore","저장했어요":"Saved","저장 못 했어요":"Couldn't save","올렸어요":"Uploaded","올리지 못한 사진이 있어요":"Some photos didn't upload","로그인했어요":"Logged in","이메일이나 비밀번호가 맞지 않아요":"Wrong email or password","등록된 이메일이 아니에요":"This email isn't on the trip","연결 안 됨":"Not connected","저장 공간에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.":"Couldn't reach storage. Check your connection and try again.","사진, 다녀온 곳 체크, 예약 메모는 두 사람 계정으로만 열려요.":"Photos, check-offs and booking notes open only for the two trip accounts.","여권번호·카드번호·비밀번호는 넣지 마세요.":"Don't enter passport, card or password numbers.","길찾기할 장소가 없어요":"No place to route to","위치 권한을 허용해 주세요":"Please allow location access","이 폰에서는 위치를 쓸 수 없어요":"Location isn't available on this phone","우리 위치":"Our location","복사했어요":"Copied","확정":"Confirmed","할 일":"To do","체크아웃":"Check-out","도보":"Walk","언어":"Language","English":"English","한국어":"한국어","복사됨":"Copied"};
+const RX = [
+  [/^(\d+)월 (\d+)일 (.)요일(.*)$/, (m, a, b, w, r) => `${WK[w]}, ${MON[a-1]} ${b}${trS(r)}`],
+  [/^(\d+)월 (\d+)일 사진$/, (m, a, b) => `Photos · ${MON[a-1]} ${b}`],
+  [/^(\d+)월 (\d+)일 일정 고치기$/, (m, a, b) => `Edit · ${MON[a-1]} ${b}`],
+  [/^(\d+)월 평년$/, (m, a) => `${MON[a-1]} average`],
+  [/^(\d+)월 $/, (m, a) => `${MON[a-1]} `],
+  [/^(\d+)월 (.)$/, (m, a, w) => `${MON[a-1]} ${WK[w]}`],
+  [/^([일월화수목금토])$/, (m, w) => WK[w]],
+  [/^(.+)의 (뉴욕|워싱턴 DC|토론토|서울)$/, (m, n, c) => `${n} in ${CITYEN[c]}`],
+  [/^(뉴욕|워싱턴 DC|토론토|서울) (\d+)일째$/, (m, c, n) => `${CITYEN[c]} · Day ${n}`],
+  [/^(\d+)번째 장소$/, (m, n) => `Stop ${n}`],
+  [/^(\d+)번$/, (m, n) => `#${n}`],
+  [/^(\d+)곳$/, (m, n) => `${n} places`],
+  [/^(\d+)개$/, (m, n) => `${n}`],
+  [/^(\d+)분$/, (m, n) => `${n} min`],
+  [/^(\d+)장 올리는 중$/, (m, n) => `Uploading ${n}`],
+  [/^(\d+)장 · 다른 날 사진은 위에서 날짜를 바꾸면 보여요$/, (m, n) => `${n} photos · change the date above to see other days`],
+  [/^ · 첫 일정 (.+)$/, (m, t) => ` · First at ${t}`],
+  [/^ · 밤 (-?\d+)°$/, (m, t) => ` · Night ${t}°`],
+  [/^(.*) · 밤 (-?\d+)°$/, (m, a, t) => `${trS(a)} · Night ${t}°`],
+  [/^ · (뉴욕|워싱턴 DC|토론토|서울) (\d+)일째$/, (m, c, n) => ` · ${CITYEN[c]} day ${n}`],
+  [/^(뉴욕|워싱턴 DC|토론토|서울)$/, (m, c) => CITYEN[c]],
+  [/^ · (뉴욕|워싱턴 DC|토론토|서울)$/, (m, c) => ` · ${CITYEN[c]}`],
+];
+function trS(t) {
+  if (!t) return t; const k = t.trim(); if (!k || !/[가-힣]/.test(k)) return t;
+  if (EN[k]) return t.replace(k, EN[k]);
+  for (const [re, f] of RX) if (re.test(t)) return t.replace(re, f);
+  return t;
+}
+const RAW = ".tt,.sb,.fc h3,.fc .m,.pr .t,.stp,.stay p,.stay .o,.res,.ep b,.ef,.raw";
+function trNode(root) {
+  if (LANG !== "en" || !root) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const L = [];
+  while (w.nextNode()) L.push(w.currentNode);
+  L.forEach(n => { const p = n.parentElement; if (!p || p.closest(RAW) || p.closest("script,style")) return; const v = trS(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; });
+  (root.querySelectorAll ? root.querySelectorAll("[placeholder],[aria-label]") : []).forEach(e => { ["placeholder", "aria-label"].forEach(a => { const v = e.getAttribute(a); if (v && EN[v]) e.setAttribute(a, EN[v]); }); });
+}
+let trBusy = false;
+new MutationObserver(ms => { if (trBusy || LANG !== "en") return; trBusy = true; ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 ? trNode(n) : n.nodeType === 3 && n.parentElement && trNode(n.parentElement))); trBusy = false; }).observe(document.documentElement, {childList: true, subtree: true});
+function setLang(l) { LANG = l; localStorage.setItem("lang", l); document.documentElement.lang = l; render(); if ($("#sh")?.classList.contains("on")) openSheet("plan"); }
+
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pd = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
@@ -360,10 +409,10 @@ function render() {
 
   <section class="top c"><div class="hd">오늘 일정<button class="ed" data-sheet="edit">고치기</button></div>
     <ul id="list">${items.map((it, k) => `<li><button class="row" data-i="${k}"><span class="th">${it[0] || "–"}${n[k] ? `<small>${n[k]}번</small>` : isLeg(it) ? "<small>이동</small>" : isFly(it) ? "<small>항공</small>" : ""}</span><span><span class="tt">${esc(it[1])}</span>${legSub(it) ? `<span class="sb">${esc(legSub(it))}</span>` : ""}</span>${it[2] && !isLeg(it) ? `<span class="cam" data-cam="${k}">${CAM}</span>` : ""}<span class="chk" data-ck="${date}#${k}">${CHECK}</span></button></li>`).join("")}
-    ${stay ? `<li><button class="row" data-i="-1"><span class="th" style="background:var(--dark);color:#fff">숙소</span><span><span class="tt">${esc(stay[0])}</span></span>${I.chev}</button></li>` : ""}</ul>
+    ${stay ? `<li><button class="row" data-i="-1"><span class="th" style="background:rgba(0,0,0,.35);color:var(--ink)">숙소</span><span><span class="tt">${esc(stay[0])}</span></span>${I.chev}</button></li>` : ""}</ul>
   </section>
 
-  <div class="car" id="car">${items.map((it, k) => `<button class="cd" data-i="${k}"><span class="th">${it[0] || "–"}${n[k] ? `<small>${n[k]}번</small>` : isLeg(it) ? "<small>이동</small>" : isFly(it) ? "<small>항공</small>" : ""}</span><span class="tx"><span class="tt">${esc(it[1])}</span>${legSub(it) ? `<span class="sb">${esc(legSub(it))}</span>` : ""}</span>${it[2] && !isLeg(it) ? `<span class="cam" data-cam="${k}">${CAM}</span>` : ""}<span class="chk" data-ck="${date}#${k}">${CHECK}</span></button>`).join("")}${stay ? `<button class="cd" data-i="-1"><span class="th" style="background:var(--dark);color:#fff">숙소</span><span class="tx"><span class="tt">${esc(stay[0])}</span><span class="sb">${esc(stay[3]||"")}</span></span></button>` : ""}</div>
+  <div class="car" id="car">${items.map((it, k) => `<button class="cd" data-i="${k}"><span class="th">${it[0] || "–"}${n[k] ? `<small>${n[k]}번</small>` : isLeg(it) ? "<small>이동</small>" : isFly(it) ? "<small>항공</small>" : ""}</span><span class="tx"><span class="tt">${esc(it[1])}</span>${legSub(it) ? `<span class="sb">${esc(legSub(it))}</span>` : ""}</span>${it[2] && !isLeg(it) ? `<span class="cam" data-cam="${k}">${CAM}</span>` : ""}<span class="chk" data-ck="${date}#${k}">${CHECK}</span></button>`).join("")}${stay ? `<button class="cd" data-i="-1"><span class="th" style="background:rgba(0,0,0,.35);color:var(--ink)">숙소</span><span class="tx"><span class="tt">${esc(stay[0])}</span><span class="sb">${esc(stay[3]||"")}</span></span></button>` : ""}</div>
 
   <nav class="nav">
     <a class="on" data-sheet="">${I.home}오늘</a><a data-sheet="plan">${I.cal}일정</a>
@@ -715,11 +764,11 @@ async function openSheet(kind) {
 
 function planSheet(h, bd) {
   h.textContent = "전체 일정";
-  bd.innerHTML = DAYS.map((d, k) => { const x = pd(d[0]);
+  bd.innerHTML = `<div class="lg"><span>언어</span><button data-lang="ko" class="${LANG === "ko" ? "on" : ""}">한국어</button><button data-lang="en" class="${LANG === "en" ? "on" : ""}">English</button></div>` + DAYS.map((d, k) => { const x = pd(d[0]);
     return `<div class="grp"><b>${x.getMonth()+1}월 ${x.getDate()}일 ${DOW[x.getDay()]}요일 · ${CITY[d[1]][0]}</b><button class="ed" data-ed="${k}">고치기</button></div>` +
       (d[3].length ? d[3].map((it, i) => `<button class="pr${CHK[`${d[0]}#${i}`] ? " done" : ""}" data-go="${k}:${i}"><span>${it[0] || "–"}</span><span class="t">${esc(it[1])}</span></button>`).join("") : `<button class="pr" data-go="${k}:-2"><span>–</span><span class="t" style="color:var(--sub)">정해진 일정 없음</span></button>`);
   }).join("");
-  bd.onclick = e => { const ed = e.target.closest("[data-ed]"); if (ed) { S.di = +ed.dataset.ed; S.sel = -2; render(); drawDay(false); return openSheet("edit"); } const b = e.target.closest("[data-go]"); if (!b) return; const [k, i] = b.dataset.go.split(":").map(Number); closeSheet(); S.di = k; S.sel = i; render(); drawDay(true); };
+  bd.onclick = e => { const lg = e.target.closest("[data-lang]"); if (lg) return setLang(lg.dataset.lang); const ed = e.target.closest("[data-ed]"); if (ed) { S.di = +ed.dataset.ed; S.sel = -2; render(); drawDay(false); return openSheet("edit"); } const b = e.target.closest("[data-go]"); if (!b) return; const [k, i] = b.dataset.go.split(":").map(Number); closeSheet(); S.di = k; S.sel = i; render(); drawDay(true); };
   bd.querySelector(`[data-go^="${S.di}:"]`)?.scrollIntoView({block: "start"});
 }
 

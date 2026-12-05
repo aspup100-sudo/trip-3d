@@ -544,7 +544,7 @@ function personIcon(bg) {
 /* 3D 사람: 동작마다 프레임 glb를 번갈아 보여서 움직이게 함. walk 걷기, i 숨쉬기, w 손 흔들기, p 사진, k 마시기, h 환호 */
 const FIG_H0 = 180;
 const POSE = {walk: [6, 200, ""], i: [4, 480, "i"], w: [6, 260, "w"], p: [6, 380, "p"], k: [6, 380, "k"], h: [6, 300, "h"]};
-const figScale = () => Math.max(1.6, Math.min(60, (map ? map.range : 600) / 18));
+const figScale = () => Math.max(1.6, Math.min(60, (map ? map.range : 600) / 24));
 const bearing = (a, b) => { const r = Math.PI / 180, y = Math.sin((b[1]-a[1])*r) * Math.cos(b[0]*r), x = Math.cos(a[0]*r)*Math.sin(b[0]*r) - Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r); return (Math.atan2(y, x) / r + 360) % 360; };
 const distM = (a, b) => Math.hypot(a[0] - b[0], (a[1] - b[1]) * Math.cos(a[0] * Math.PI / 180)) * 111000;
 const tY = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`; };
@@ -652,6 +652,7 @@ async function replay(di) {
   Object.values(LOC.mk).forEach(m => m.hide = true);
   const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i-1] + distM(pts[i-1], pts[i]));
   const total = cum[cum.length - 1], dur = Math.min(45000, Math.max(15000, total * 5));
+  const ln = new M3.Polyline3DElement({path: pts.map(q => ({lat: q[0], lng: q[1], altitude: 3})), altitudeMode: "RELATIVE_TO_GROUND", strokeColor: "#cdb494", outerColor: "#1a1816", outerWidth: .3, strokeWidth: 9, drawsOccludedSegments: true}); map.append(ln);
   const m = LOC.mk.rp = {key: "rp", els: {}, av: AV, cur: [pts[0][0], pts[0][1]], hd: bearing(pts[0], pts[1]), noIcon: true, moving: true, t: Date.now()};
   if (!LOC.tick) LOC.tick = setInterval(() => { Object.values(LOC.mk).forEach(figPose); }, 100);
   map.flyCameraTo({endCamera: {center: {lat: pts[0][0], lng: pts[0][1], altitude: 0}, range: 300, tilt: 62, heading: m.hd}, durationMillis: 1500});
@@ -660,7 +661,7 @@ async function replay(di) {
   const end = () => {
     m.moving = false; m.act = "h"; m.actUntil = Date.now() + 4000; LOC.rp = null;
     toast(`${walkKm(pts).toFixed(1)}km 걸었어요`);
-    setTimeout(() => { dropPerson("rp"); Object.values(LOC.mk).forEach(x => x.hide = false); }, 4000);
+    setTimeout(() => { dropPerson("rp"); ln.remove(); Object.values(LOC.mk).forEach(x => x.hide = false); }, 4000);
   };
   LOC.rp = {stop: () => { stop = true; }};
   const step = now => {

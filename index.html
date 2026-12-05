@@ -181,7 +181,7 @@ gmp-map-3d{width:100%;height:100%}
 .ed{font-size:.74rem;font-weight:700;color:var(--or);padding:2px 0}
 .er{border:1px solid var(--line);border-radius:16px;padding:10px;margin:0 0 10px;background:#fff}.er .r1{display:grid;grid-template-columns:96px 1fr;gap:8px}.er .fld{height:40px;font-size:15px;padding:0 10px}.er .r2{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}.er .pl{flex:1;min-width:120px;font-size:.74rem;color:var(--sub)}.er .pl b{color:var(--ink);font-weight:600}.er .k{font-size:.66rem;font-weight:700;color:var(--sub);background:var(--tile);border-radius:6px;padding:2px 6px}.sm{white-space:nowrap;height:32px;padding:0 10px;border-radius:10px;background:var(--tile);font-size:.76rem;font-weight:700;color:var(--ink)}.sm.x{color:#b3402a}.srch{margin-top:8px}.srch button.it{display:block;width:100%;text-align:left;padding:8px 4px;border-bottom:1px solid var(--line);font-size:.82rem}.srch button.it small{display:block;color:var(--sub);font-size:.7rem}
 .tm{display:grid;gap:6px;margin:0 0 10px}.tr{display:grid;grid-template-columns:1fr auto 1fr auto;gap:10px;align-items:end}.tr label{display:grid}.tr label span{font-size:.68rem;color:var(--sub);font-weight:600}.tr i{font-style:normal;color:var(--sub);padding-bottom:10px}.tm button{height:34px;padding:0 14px;border-radius:999px;background:var(--sand);color:#120f0d;font-size:.78rem;font-weight:700}.ef[type=date]{color-scheme:dark}
-.lg{display:flex;align-items:center;gap:6px;margin:2px 0 6px;font-size:.78rem;color:var(--sub)}.lg span{margin-right:auto}.lg button{height:30px;padding:0 12px;border-radius:999px;background:var(--tile);font-size:.76rem;font-weight:600;color:var(--sub)}.lg button.on{background:var(--sand);color:#120f0d}
+.lg{display:flex;align-items:center;gap:6px;margin:2px 0 6px;font-size:.78rem;color:var(--sub)}.lg span{margin-right:auto}.lg button{height:30px;padding:0 12px;border-radius:999px;background:var(--tile);font-size:.76rem;font-weight:600;color:var(--sub)}.lg button.on{background:var(--sand);color:#120f0d}.lg.av button{height:56px;width:44px;padding:0;border-radius:12px;overflow:hidden;border:2px solid transparent;background:var(--tile)}.lg.av button.on{border-color:var(--sand)}.lg.av img{width:100%;height:100%;object-fit:cover;display:block}
 .grp{margin:14px 0 6px;font-size:.76rem;font-weight:700;color:var(--sub);display:flex;justify-content:space-between}
 .grp b{color:var(--ink)}
 .pr{display:grid;grid-template-columns:46px 1fr;gap:10px;align-items:center;padding:7px 0;width:100%;text-align:left;border-bottom:1px solid var(--line)}
@@ -227,7 +227,7 @@ const DOW = ["일","월","화","수","목","금","토"];
 let LANG = localStorage.getItem("lang") || (/^ko/i.test(navigator.language || "ko") ? "ko" : "en");
 const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], WK = {"일":"Sun","월":"Mon","화":"Tue","수":"Wed","목":"Thu","금":"Fri","토":"Sat"};
 const CITYEN = {"뉴욕":"New York","워싱턴 DC":"Washington, DC","토론토":"Toronto","서울":"Seoul"};
-const EN = {"오늘":"Today","일정":"Plan","사진":"Photos","예약":"Bookings","고치기":"Edit","오늘 일정":"Today's plan","전체 동선":"Whole route","길찾기":"Directions","이동":"Transfer","항공":"Flight","숙소":"Stay","오늘 밤":"Tonight","오늘 장소":"Places","첫 일정":"First","오늘 밤 숙소":"Tonight's stay","이날 동선":"Day route","정해진 일정 없음":"Nothing planned","위치 미정":"No location","해 뜸":"Sunrise","해 짐":"Sunset","낮":"Day","밤":"Night","예보":"Forecast","전체 일정":"Full plan","로그인":"Log in","이메일":"Email","비밀번호":"Password","사진 올리기":"Upload photos","이날 올린 사진이 없어요.":"No photos for this day yet.","목록":"Back","삭제":"Delete","저장":"Save","취소":"Cancel","수정":"Edit","복사":"Copy","일정 추가":"Add item","일정 이름":"Item name","메모":"Note","장소":"Place","정하기":"Set","지도에 있음":"On map","장소 이름이나 주소":"Place name or address","검색":"Search","찾는 중":"Searching","못 찾았어요":"Nothing found","검색이 안 돼요":"Search isn't working","위로":"Up","아래로":"Down","새 일정":"New item","처음 일정으로 되돌리기":"Restore original plan","한 번 더 누르면 되돌려요":"Tap again to restore","저장했어요":"Saved","저장 못 했어요":"Couldn't save","올렸어요":"Uploaded","올리지 못한 사진이 있어요":"Some photos didn't upload","로그인했어요":"Logged in","이메일이나 비밀번호가 맞지 않아요":"Wrong email or password","등록된 이메일이 아니에요":"This email isn't on the trip","연결 안 됨":"Not connected","저장 공간에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.":"Couldn't reach storage. Check your connection and try again.","사진, 다녀온 곳 체크, 예약 메모는 두 사람 계정으로만 열려요.":"Photos, check-offs and booking notes open only for the two trip accounts.","여권번호·카드번호·비밀번호는 넣지 마세요.":"Don't enter passport, card or password numbers.","길찾기할 장소가 없어요":"No place to route to","위치 권한을 허용해 주세요":"Please allow location access","이 폰에서는 위치를 쓸 수 없어요":"Location isn't available on this phone","우리 위치":"Our location","복사했어요":"Copied","확정":"Confirmed","할 일":"To do","체크아웃":"Check-out","도보":"Walk","언어":"Language","English":"English","한국어":"한국어","복사됨":"Copied","이름":"Name","출발":"From","도착":"To","도착일이 출발일보다 빨라요":"End date is before start date","로그인하면 두 사람 폰에 같이 바뀌어요":"Log in to sync to both phones"};
+const EN = {"오늘":"Today","일정":"Plan","사진":"Photos","예약":"Bookings","고치기":"Edit","오늘 일정":"Today's plan","전체 동선":"Whole route","길찾기":"Directions","이동":"Transfer","항공":"Flight","숙소":"Stay","오늘 밤":"Tonight","오늘 장소":"Places","첫 일정":"First","오늘 밤 숙소":"Tonight's stay","이날 동선":"Day route","정해진 일정 없음":"Nothing planned","위치 미정":"No location","해 뜸":"Sunrise","해 짐":"Sunset","낮":"Day","밤":"Night","예보":"Forecast","전체 일정":"Full plan","로그인":"Log in","이메일":"Email","비밀번호":"Password","사진 올리기":"Upload photos","이날 올린 사진이 없어요.":"No photos for this day yet.","목록":"Back","삭제":"Delete","저장":"Save","취소":"Cancel","수정":"Edit","복사":"Copy","일정 추가":"Add item","일정 이름":"Item name","메모":"Note","장소":"Place","정하기":"Set","지도에 있음":"On map","장소 이름이나 주소":"Place name or address","검색":"Search","찾는 중":"Searching","못 찾았어요":"Nothing found","검색이 안 돼요":"Search isn't working","위로":"Up","아래로":"Down","새 일정":"New item","처음 일정으로 되돌리기":"Restore original plan","한 번 더 누르면 되돌려요":"Tap again to restore","저장했어요":"Saved","저장 못 했어요":"Couldn't save","올렸어요":"Uploaded","올리지 못한 사진이 있어요":"Some photos didn't upload","로그인했어요":"Logged in","이메일이나 비밀번호가 맞지 않아요":"Wrong email or password","등록된 이메일이 아니에요":"This email isn't on the trip","연결 안 됨":"Not connected","저장 공간에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.":"Couldn't reach storage. Check your connection and try again.","사진, 다녀온 곳 체크, 예약 메모는 두 사람 계정으로만 열려요.":"Photos, check-offs and booking notes open only for the two trip accounts.","여권번호·카드번호·비밀번호는 넣지 마세요.":"Don't enter passport, card or password numbers.","길찾기할 장소가 없어요":"No place to route to","위치 권한을 허용해 주세요":"Please allow location access","이 폰에서는 위치를 쓸 수 없어요":"Location isn't available on this phone","우리 위치":"Our location","복사했어요":"Copied","확정":"Confirmed","할 일":"To do","체크아웃":"Check-out","도보":"Walk","언어":"Language","내 캐릭터":"My character","여행 링크를 붙여넣어 주세요":"Paste your trip link","열기":"Open","English":"English","한국어":"한국어","복사됨":"Copied","이름":"Name","출발":"From","도착":"To","도착일이 출발일보다 빨라요":"End date is before start date","로그인하면 두 사람 폰에 같이 바뀌어요":"Log in to sync to both phones"};
 const RX = [
   [/^(\d+)월 (\d+)일 (.)요일(.*)$/, (m, a, b, w, r) => `${WK[w]}, ${MON[a-1]} ${b}${trS(r)}`],
   [/^(\d+)월 (\d+)일 사진$/, (m, a, b) => `Photos · ${MON[a-1]} ${b}`],
@@ -519,6 +519,7 @@ function selCam() {
 }
 function fly() { stopFollow(); if (map) { map.stopCameraAnimation?.(); map.flyCameraTo({endCamera: selCam(), durationMillis: 3200}); } }
 /* 우리 위치: 내 폰 위치 + 같이 간 사람 위치(로그인 시 공유) */
+let AV = localStorage.getItem("av") || "a";
 let LOC = {on: false, watch: null, me: null, mk: {}, last: 0, poll: null, first: true};
 function personIcon(bg) {
   const c = document.createElement("canvas"); c.width = c.height = 88; const g = c.getContext("2d");
@@ -531,8 +532,8 @@ function personIcon(bg) {
   const o = document.createElement("canvas"); o.width = o.height = 60; o.getContext("2d").drawImage(c, 0, 0, 60, 60); return o.toDataURL("image/png");
 }
 /* 걷는 3D 사람: 프레임 4장(models/me0~3.glb)을 번갈아 보여서 걷는 모습. 멀리서 보면 동그란 아이콘 */
-const FIG_H0 = 0;
-const figScale = () => Math.max(2, Math.min(30, (map ? map.range : 600) / 60));
+const FIG_H0 = 180;
+const figScale = () => Math.max(1.6, Math.min(40, (map ? map.range : 600) / 30));
 const bearing = (a, b) => { const r = Math.PI / 180, y = Math.sin((b[1]-a[1])*r) * Math.cos(b[0]*r), x = Math.cos(a[0]*r)*Math.sin(b[0]*r) - Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r); return (Math.atan2(y, x) / r + 360) % 360; };
 function figPose(m, lat, lng) {
   const near = map.range < 2500, sc = near ? figScale() : 0.0001;
@@ -541,15 +542,16 @@ function figPose(m, lat, lng) {
   m.fig.forEach((f, i) => { f.position = {lat, lng, altitude: 0}; f.orientation = {heading: (m.hd + FIG_H0) % 360, tilt: 270, roll: 0}; f.scale = i === m.fr ? sc : 0.0001; });
 }
 function figRescale() { Object.values(LOC.mk).forEach(m => m.fig && figPose(m, m.cur[0], m.cur[1])); if (LOC.follow) follow(); }
-function placePerson(key, lat, lng, bg) {
+function placePerson(key, lat, lng, bg, av) {
+  av = key === "me" ? AV : (av || "d");
+  if (LOC.mk[key] && LOC.mk[key].av !== av) { LOC.mk[key].fig.forEach(f => f.remove()); LOC.mk[key].mk.remove(); delete LOC.mk[key]; }
   if (!map || !M3) return;
   let m = LOC.mk[key];
   if (!m) {
     const mk = new M3.Marker3DInteractiveElement({position: {lat, lng, altitude: 30}, altitudeMode: "RELATIVE_TO_MESH", extruded: true, drawsWhenOccluded: true});
     const t = document.createElement("template"), im = document.createElement("img"); im.src = personIcon(bg); t.content.append(im); mk.append(t);
-    const nm = key === "me" ? "me" : "you";
-    const fig = [0, 1, 2, 3].map(i => { const f = new M3.Model3DElement({src: `models/${nm}${i}.glb`, position: {lat, lng, altitude: 0}, altitudeMode: "RELATIVE_TO_MESH", scale: 0.0001, orientation: {heading: 0, tilt: 270, roll: 0}}); map.append(f); return f; });
-    m = LOC.mk[key] = {mk, fig, lat, lng, cur: [lat, lng], hd: 0, fr: 0};
+    const fig = [0, 1, 2, 3, 4, 5].map(i => { const f = new M3.Model3DElement({src: `models/p/${av}${i}.glb`, position: {lat, lng, altitude: 0}, altitudeMode: "RELATIVE_TO_MESH", scale: 0.0001, orientation: {heading: 0, tilt: 270, roll: 0}}); map.append(f); return f; });
+    m = LOC.mk[key] = {mk, fig, av, lat, lng, cur: [lat, lng], hd: 0, fr: 0};
     figPose(m, lat, lng); return;
   }
   const a = [...m.cur], d = Math.hypot(lat - a[0], (lng - a[1]) * Math.cos(lat * Math.PI / 180)) * 111000;
@@ -557,7 +559,7 @@ function placePerson(key, lat, lng, bg) {
   m.hd = bearing(a, [lat, lng]);
   const t0 = performance.now(), D = Math.min(4000, Math.max(1600, d * 120)), tok = m.tok = (m.tok || 0) + 1;
   const step = now => { if (tok !== m.tok) return; const k = Math.min(1, (now - t0) / D);
-    m.cur = [a[0] + (lat - a[0]) * k, a[1] + (lng - a[1]) * k]; m.fr = k < 1 ? Math.floor((now - t0) / 170) % 4 : 0;
+    m.cur = [a[0] + (lat - a[0]) * k, a[1] + (lng - a[1]) * k]; m.fr = k < 1 ? Math.floor((now - t0) / 200) % 6 : 0;
     figPose(m, m.cur[0], m.cur[1]); if (key === "me" && LOC.follow) follow(); if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
@@ -571,12 +573,12 @@ function startFollow() {
 function stopFollow() { if (!LOC.follow) return; LOC.follow = false; $("#me")?.classList.remove("fl"); }
 async function shareLoc() {
   if (!SB || !ME || !LOC.me || Date.now() - LOC.last < 20000) return; LOC.last = Date.now();
-  await SB.from("bookings").upsert({id: "loc:" + ME, st: "loc", codes: {lat: LOC.me[0], lng: LOC.me[1], t: Date.now()}, memo: "", by: ME});
+  await SB.from("bookings").upsert({id: "loc:" + ME, st: "loc", codes: {lat: LOC.me[0], lng: LOC.me[1], t: Date.now(), av: AV}, memo: "", by: ME});
 }
 async function pollLoc() {
   if (!SB || !ME) return;
   const {data} = await SB.from("bookings").select("*").like("id", "loc:%");
-  (data || []).forEach(r => { if (r.id === "loc:" + ME || !r.codes || Date.now() - r.codes.t > 30*60000) return; placePerson(r.id, r.codes.lat, r.codes.lng, "#2b2724"); });
+  (data || []).forEach(r => { if (r.id === "loc:" + ME || !r.codes || Date.now() - r.codes.t > 30*60000) return; placePerson(r.id, r.codes.lat, r.codes.lng, "#2b2724", r.codes.av || "d"); });
 }
 function toggleMe() {
   const btn = $("#me");
@@ -826,11 +828,11 @@ async function saveMeta(bd) {
 function planSheet(h, bd) {
   h.textContent = "전체 일정";
   bd.innerHTML = `<div class="tm"><input class="ef" id="tn" placeholder="이름" value="${esc(TRIPN || H.trip.n)}">
-    <div class="tr"><label><span>출발</span><input class="ef et" id="ts" type="date" value="${sd(DAYS[0][0])}"></label><i>–</i><label><span>도착</span><input class="ef et" id="te" type="date" value="${sd(DAYS[DAYS.length-1][0])}"></label><button id="tsv">저장</button></div></div><div class="lg"><span>언어</span><button data-lang="ko" class="${LANG === "ko" ? "on" : ""}">한국어</button><button data-lang="en" class="${LANG === "en" ? "on" : ""}">English</button></div>` + DAYS.map((d, k) => { const x = pd(d[0]);
+    <div class="tr"><label><span>출발</span><input class="ef et" id="ts" type="date" value="${sd(DAYS[0][0])}"></label><i>–</i><label><span>도착</span><input class="ef et" id="te" type="date" value="${sd(DAYS[DAYS.length-1][0])}"></label><button id="tsv">저장</button></div></div><div class="lg av"><span>내 캐릭터</span>${["a","b","c","d"].map(k => `<button data-av="${k}" class="${AV === k ? "on" : ""}"><img src="models/p/${k}.jpg" alt=""></button>`).join("")}</div><div class="lg"><span>언어</span><button data-lang="ko" class="${LANG === "ko" ? "on" : ""}">한국어</button><button data-lang="en" class="${LANG === "en" ? "on" : ""}">English</button></div>` + DAYS.map((d, k) => { const x = pd(d[0]);
     return `<div class="grp"><b>${x.getMonth()+1}월 ${x.getDate()}일 ${DOW[x.getDay()]}요일 · ${CITY[d[1]][0]}</b><button class="ed" data-ed="${k}">고치기</button></div>` +
       (d[3].length ? d[3].map((it, i) => `<button class="pr${CHK[`${d[0]}#${i}`] ? " done" : ""}" data-go="${k}:${i}"><span>${it[0] || "–"}</span><span class="t">${esc(it[1])}</span></button>`).join("") : `<button class="pr" data-go="${k}:-2"><span>–</span><span class="t" style="color:var(--sub)">정해진 일정 없음</span></button>`);
   }).join("");
-  bd.onclick = async e => { if (e.target.id === "tsv") return saveMeta(bd); const lg = e.target.closest("[data-lang]"); if (lg) return setLang(lg.dataset.lang); const ed = e.target.closest("[data-ed]"); if (ed) { S.di = +ed.dataset.ed; S.sel = -2; render(); drawDay(false); return openSheet("edit"); } const b = e.target.closest("[data-go]"); if (!b) return; const [k, i] = b.dataset.go.split(":").map(Number); closeSheet(); S.di = k; S.sel = i; render(); drawDay(true); };
+  bd.onclick = async e => { if (e.target.id === "tsv") return saveMeta(bd); const lg = e.target.closest("[data-lang]"); if (lg) return setLang(lg.dataset.lang); const av = e.target.closest("[data-av]"); if (av) { AV = av.dataset.av; localStorage.setItem("av", AV); bd.querySelectorAll("[data-av]").forEach(b => b.classList.toggle("on", b === av)); if (LOC.me) { placePerson("me", LOC.me[0], LOC.me[1]); LOC.last = 0; shareLoc(); } return; } const ed = e.target.closest("[data-ed]"); if (ed) { S.di = +ed.dataset.ed; S.sel = -2; render(); drawDay(false); return openSheet("edit"); } const b = e.target.closest("[data-go]"); if (!b) return; const [k, i] = b.dataset.go.split(":").map(Number); closeSheet(); S.di = k; S.sel = i; render(); drawDay(true); };
   bd.scrollTop = 0;
 }
 

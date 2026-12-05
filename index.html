@@ -165,6 +165,10 @@ gmp-map-3d{width:100%;height:100%}
 .sh .ph h2{margin:0;font-size:1.15rem;font-weight:800;letter-spacing:-.025em}
 .sh .x{width:36px;height:36px;border-radius:50%;background:var(--tile);display:grid;place-items:center;font-size:1.1rem;color:var(--sub)}
 .sh .bd{overflow:auto;padding:4px 20px 20px}
+#me{position:fixed;z-index:5;left:20px;bottom:calc(28px + env(safe-area-inset-bottom));width:48px;height:48px;border-radius:50%;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;color:var(--ink)}#me svg{width:22px;height:22px}#me.on{background:var(--or);color:#fff}
+@media(max-width:760px){#me{left:auto;right:16px;bottom:calc(186px + env(safe-area-inset-bottom));width:44px;height:44px}}
+.ed{font-size:.74rem;font-weight:700;color:var(--or);padding:2px 0}
+.er{border:1px solid var(--line);border-radius:16px;padding:10px;margin:0 0 10px;background:#fff}.er .r1{display:grid;grid-template-columns:96px 1fr;gap:8px}.er .fld{height:40px;font-size:15px;padding:0 10px}.er .r2{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}.er .pl{flex:1;min-width:120px;font-size:.74rem;color:var(--sub)}.er .pl b{color:var(--ink);font-weight:600}.er .k{font-size:.66rem;font-weight:700;color:var(--sub);background:var(--tile);border-radius:6px;padding:2px 6px}.sm{white-space:nowrap;height:32px;padding:0 10px;border-radius:10px;background:var(--tile);font-size:.76rem;font-weight:700;color:var(--ink)}.sm.x{color:#b3402a}.srch{margin-top:8px}.srch button.it{display:block;width:100%;text-align:left;padding:8px 4px;border-bottom:1px solid var(--line);font-size:.82rem}.srch button.it small{display:block;color:var(--sub);font-size:.7rem}
 .grp{margin:14px 0 6px;font-size:.76rem;font-weight:700;color:var(--sub);display:flex;justify-content:space-between}
 .grp b{color:var(--ink)}
 .pr{display:grid;grid-template-columns:46px 1fr;gap:10px;align-items:center;padding:7px 0;width:100%;text-align:left;border-bottom:1px solid var(--line)}
@@ -271,7 +275,7 @@ const N = () => { let c = 0; return day()[3].map(it => it[2] && !isLeg(it) && !i
 (async () => {
   H = await readHash();
   if (!H) { document.body.insertAdjacentHTML("beforeend", '<div class="msg">앱의 "3D로 보기" 버튼으로 열어 주세요.</div>'); return; }
-  DAYS = H.trip.days;
+  DAYS = H.trip.days; ORIG = Object.fromEntries(DAYS.map(d => [d[0], JSON.stringify(d[3])]));
   const today = new Date(), ts = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
   S.di = Math.max(0, DAYS.findIndex(d => d[0] === (H.d || ts)));
   S.sel = H.i;
@@ -325,7 +329,7 @@ function render() {
 
   ${stay ? `<section class="stay c"><div class="k">오늘 밤 숙소</div><div class="o">${esc(stay[0])}</div><p>${esc(stay[3]||"")}${stay[4] ? `<br>${md(stay[4])} 체크아웃` : ""}</p></section>` : ""}
 
-  <section class="top c"><div class="hd">오늘 일정${items.length ? `<span>${items.length}개</span>` : ""}</div>
+  <section class="top c"><div class="hd">오늘 일정<button class="ed" data-sheet="edit">고치기</button></div>
     <ul id="list">${items.map((it, k) => `<li><button class="row" data-i="${k}"><span class="th">${it[0] || "–"}${n[k] ? `<small>${n[k]}번</small>` : isLeg(it) ? "<small>이동</small>" : isFly(it) ? "<small>항공</small>" : ""}</span><span><span class="tt">${esc(it[1])}</span>${legSub(it) ? `<span class="sb">${esc(legSub(it))}</span>` : ""}</span>${it[2] && !isLeg(it) ? `<span class="cam" data-cam="${k}">${CAM}</span>` : ""}<span class="chk" data-ck="${date}#${k}">${CHECK}</span></button></li>`).join("")}
     ${stay ? `<li><button class="row" data-i="-1"><span class="th" style="background:var(--dark);color:#fff">숙소</span><span><span class="tt">${esc(stay[0])}</span></span>${I.chev}</button></li>` : ""}</ul>
   </section>
@@ -334,13 +338,13 @@ function render() {
 
   <nav class="nav">
     <a class="on" data-sheet="">${I.home}오늘</a><a data-sheet="plan">${I.cal}일정</a>
-    <button class="fab" id="orbit" aria-label="한 바퀴 돌기">${I.orbit}</button>
+    <button class="fab" id="orbit" aria-label="길찾기">${I.orbit}</button>
     <a data-sheet="photos">${I.pic}사진</a><a data-sheet="book">${I.tic}예약</a>
   </nav>`;
 
   $("#days").onclick = e => { const b = e.target.closest("[data-d]"); if (!b) return; S.di = +b.dataset.d; S.sel = -2; render(); drawDay(true); };
   $("#list").onclick = e => { const cm = e.target.closest("[data-cam]"); if (cm) return pickPhoto(+cm.dataset.cam); const c = e.target.closest("[data-ck]"); if (c) return toggleCheck(c.dataset.ck); const b = e.target.closest("[data-i]"); if (b) select(+b.dataset.i); };
-  $("#orbit").onclick = orbit;
+  $("#orbit").onclick = goNav;
   const car = $("#car");
   car.onclick = e => { const cm = e.target.closest("[data-cam]"); if (cm) return pickPhoto(+cm.dataset.cam); const c = e.target.closest("[data-ck]"); if (c) return toggleCheck(c.dataset.ck); const b = e.target.closest("[data-i]"); if (b) { select(+b.dataset.i); b.scrollIntoView({inline: "center", block: "nearest", behavior: "smooth"}); } };
   let ct; car.onscroll = () => { clearTimeout(ct); ct = setTimeout(() => {
@@ -368,9 +372,9 @@ function focusCard() {
   else if (S.sel === -1 && stay) { k = "오늘 밤 숙소"; name = stay[0]; meta = stay[3] || ""; ll = [stay[1], stay[2]]; }
   else { const T = items.filter(i => i[0]).map(i => i[0]); k = "이날 동선"; name = items.length ? `${items.filter(i => i[2]).length}곳` : "정해진 일정 없음"; meta = T.length ? `${T[0]} – ${T[T.length-1]}` : ""; ll = null; }
   $("#fc").innerHTML = `<div class="hd">${k}<span>${CITY[city][0]}</span></div><h3>${esc(name)}</h3><div class="m">${esc(meta)}</div>${it && isLeg(it) && it[8] ? `<ol class="stp">${it[8].map(s => `<li><b style="${s[1] ? `background:${s[1]};color:${s[4] ? "#2b2724" : "#fff"}` : ""}">${esc(s[0])}</b>${esc(s[2])}${s[3] ? `<i>${s[3]}분</i>` : ""}</li>`).join("")}</ol>` : ""}
-    <div class="bt">${ll ? `<a class="pill d" href="https://www.google.com/maps/dir/?api=1${it && isLeg(it) ? `&origin=${it[5]},${it[6]}` : ""}&destination=${ll[0]},${ll[1]}&travelmode=transit" target="_blank" rel="noopener">길찾기 ${I.go}</a>` : ""}<button class="pill l" id="ov">${S.sel >= -1 ? "전체 동선" : "한 바퀴"}</button></div>`;
+    <div class="bt">${ll ? `<a class="pill d" href="https://www.google.com/maps/dir/?api=1${it && isLeg(it) ? `&origin=${it[5]},${it[6]}` : ""}&destination=${ll[0]},${ll[1]}&travelmode=transit" target="_blank" rel="noopener">길찾기 ${I.go}</a>` : ""}${S.sel >= -1 ? `<button class="pill l" id="ov">전체 동선</button>` : ""}</div>`;
   const tp = $(".top"); if (tp && innerWidth > 760) tp.style.maxHeight = Math.max(160, innerHeight - $("#fc").getBoundingClientRect().bottom - 12 - 104) + "px";
-  $("#ov").onclick = () => { if (S.sel >= -1) { S.sel = -2; clearLeg(); legTok++; focusCard(); fly(); } else orbit(); };
+  const ov = $("#ov"); if (ov) ov.onclick = () => { S.sel = -2; clearLeg(); legTok++; focusCard(); fly(); };
 }
 
 function select(i) { S.sel = i; focusCard(); const it = day()[3][i]; if (it && isLeg(it)) showLeg(); else { clearLeg(); legTok++; fly(); } }
@@ -415,6 +419,68 @@ function selCam() {
   return overview();
 }
 function fly() { if (map) { map.stopCameraAnimation?.(); map.flyCameraTo({endCamera: selCam(), durationMillis: 3200}); } }
+/* 우리 위치: 내 폰 위치 + 같이 간 사람 위치(로그인 시 공유) */
+let LOC = {on: false, watch: null, me: null, mk: {}, last: 0, poll: null, first: true};
+function personIcon(bg) {
+  const c = document.createElement("canvas"); c.width = c.height = 88; const g = c.getContext("2d");
+  g.beginPath(); g.arc(44, 44, 40, 0, 7); g.fillStyle = "#fbf8f4"; g.fill();
+  g.beginPath(); g.arc(44, 44, 34, 0, 7); g.fillStyle = bg; g.fill();
+  g.fillStyle = "#fff"; g.beginPath(); g.arc(46, 22, 6.5, 0, 7); g.fill();
+  g.strokeStyle = "#fff"; g.lineWidth = 6; g.lineCap = "round"; g.lineJoin = "round";
+  g.beginPath(); g.moveTo(45, 31); g.lineTo(41, 47); g.lineTo(33, 62); g.moveTo(41, 47); g.lineTo(51, 54); g.lineTo(53, 66);
+  g.moveTo(44, 34); g.lineTo(34, 42); g.moveTo(44, 34); g.lineTo(54, 41); g.stroke();
+  const o = document.createElement("canvas"); o.width = o.height = 60; o.getContext("2d").drawImage(c, 0, 0, 60, 60); return o.toDataURL("image/png");
+}
+function placePerson(key, lat, lng, bg) {
+  if (!map || !M3) return;
+  let m = LOC.mk[key];
+  if (!m) {
+    const mk = new M3.Marker3DInteractiveElement({position: {lat, lng, altitude: 30}, altitudeMode: "RELATIVE_TO_MESH", extruded: true, drawsWhenOccluded: true});
+    const t = document.createElement("template"), im = document.createElement("img"); im.src = personIcon(bg); t.content.append(im); mk.append(t);
+    map.append(mk); m = LOC.mk[key] = {mk, lat, lng}; return;
+  }
+  const a = [m.lat, m.lng], t0 = performance.now(), D = 1600; m.lat = lat; m.lng = lng;
+  const step = now => { const k = Math.min(1, (now - t0) / D), e = k < .5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2)/2;
+    m.mk.position = {lat: a[0] + (lat - a[0]) * e, lng: a[1] + (lng - a[1]) * e, altitude: 30}; if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+async function shareLoc() {
+  if (!SB || !ME || !LOC.me || Date.now() - LOC.last < 20000) return; LOC.last = Date.now();
+  await SB.from("bookings").upsert({id: "loc:" + ME, st: "loc", codes: {lat: LOC.me[0], lng: LOC.me[1], t: Date.now()}, memo: "", by: ME});
+}
+async function pollLoc() {
+  if (!SB || !ME) return;
+  const {data} = await SB.from("bookings").select("*").like("id", "loc:%");
+  (data || []).forEach(r => { if (r.id === "loc:" + ME || !r.codes || Date.now() - r.codes.t > 30*60000) return; placePerson(r.id, r.codes.lat, r.codes.lng, "#2b2724"); });
+}
+function toggleMe() {
+  const btn = $("#me");
+  if (LOC.on) { if (LOC.me && map) { map.flyCameraTo({endCamera: {center: {lat: LOC.me[0], lng: LOC.me[1], altitude: 0}, range: innerWidth < 761 ? 900 : 700, tilt: 55, heading: map.heading || 20}, durationMillis: 1800}); } return; }
+  if (!navigator.geolocation) return toast("이 폰에서는 위치를 쓸 수 없어요");
+  LOC.on = true; btn.classList.add("on"); localStorage.setItem("tripLoc", "1");
+  LOC.watch = navigator.geolocation.watchPosition(p => {
+    LOC.me = [p.coords.latitude, p.coords.longitude]; placePerson("me", LOC.me[0], LOC.me[1], "#d4692e"); shareLoc();
+    if (LOC.first) { LOC.first = false; map && map.flyCameraTo({endCamera: {center: {lat: LOC.me[0], lng: LOC.me[1], altitude: 0}, range: innerWidth < 761 ? 900 : 700, tilt: 55, heading: 20}, durationMillis: 2400}); }
+  }, err => { if (err.code !== 1) return; toast("위치 권한을 허용해 주세요"); LOC.on = false; btn.classList.remove("on"); localStorage.removeItem("tripLoc"); }, {enableHighAccuracy: true, maximumAge: 5000});
+  pollLoc(); LOC.poll = setInterval(pollLoc, 20000);
+}
+function meButton() {
+  if ($("#me")) return;
+  const b = document.createElement("button"); b.id = "me"; b.setAttribute("aria-label", "우리 위치");
+  b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7"/></svg>';
+  b.onclick = toggleMe; document.body.append(b);
+  if (localStorage.getItem("tripLoc")) { LOC.first = false; toggleMe(); }
+}
+function goNav() {
+  const [, , stay, items] = day(), it = S.sel >= 0 ? items[S.sel] : null;
+  let q = "";
+  if (it && isLeg(it)) q = `&origin=${it[5]},${it[6]}&destination=${it[2]},${it[3]}`;
+  else if (it && it[2]) q = `&destination=${it[2]},${it[3]}`;
+  else if (S.sel === -1 && stay) q = `&destination=${stay[1]},${stay[2]}`;
+  else { const nx = items.find(i => i[2] && !isLeg(i) && !isFly(i)); if (nx) { S.sel = items.indexOf(nx); focusCard(); fly(); q = `&destination=${nx[2]},${nx[3]}`; } }
+  if (!q) return toast("길찾기할 장소가 없어요");
+  open(`https://www.google.com/maps/dir/?api=1${q}&travelmode=transit`, "_blank", "noopener");
+}
 function orbit() { if (map) map.flyCameraAround({camera: selCam(), durationMillis: 16000, repeatCount: 1}); }
 
 async function drawDay(animate) {
@@ -553,7 +619,7 @@ async function start() {
   M3 = await google.maps.importLibrary("maps3d");
   const [, city] = day();
   map = new M3.Map3DElement({center: {lat: CITY[city][2], lng: CITY[city][3], altitude: 0}, range: 26000, tilt: 0, heading: 0, mode: "SATELLITE", defaultUIHidden: true});
-  $("#map").append(map);
+  $("#map").append(map); meButton();
   await drawDay(false);
   setTimeout(() => {
     map.flyCameraTo({endCamera: overview(), durationMillis: 3400});
@@ -563,7 +629,7 @@ async function start() {
 
 /* ───────── shared storage (Supabase): photos, check-offs, booking notes ───────── */
 const SB_URL = "https://vlnuuowhjuybovbnlhli.supabase.co", SB_KEY = "sb_publishable_U8wB-a_Wwt2QWwyreCeSIQ_g7IALd_g";
-let SB = null, ME = null, CHK = {}, BKO = {}, MEM = [];
+let SB = null, ME = null, CHK = {}, BKO = {}, MEM = [], ORIG = {};
 const CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2000); }
@@ -580,6 +646,9 @@ async function loadAll() {
   const [c, b, m] = await Promise.all([SB.from("checks").select("*"), SB.from("bookings").select("*"), SB.from("memories").select("*").order("created_at")]);
   CHK = {}; (c.data || []).forEach(r => { if (r.done) CHK[r.id] = r; });
   BKO = {}; (b.data || []).forEach(r => BKO[r.id] = r);
+  let ch = false;
+  DAYS.forEach(d => { const r = BKO["day:" + d[0]], v = r && Array.isArray(r.codes) ? r.codes : JSON.parse(ORIG[d[0]]); if (JSON.stringify(v) !== JSON.stringify(d[3])) { d[3] = v; ch = true; } });
+  if (ch) { if (S.sel >= day()[3].length) S.sel = -2; render(); drawDay(false); }
   MEM = m.data || [];
   markChecks(); drawPhotos();
 }
@@ -611,16 +680,88 @@ async function openSheet(kind) {
   if (!ME || kind === "login") return loginSheet(h, bd, kind === "login" ? "" : kind);
   if (kind === "photos") return photoSheet(h, bd);
   if (kind === "book") return bookSheet(h, bd);
+  if (kind === "edit") return editSheet(h, bd);
 }
 
 function planSheet(h, bd) {
   h.textContent = "전체 일정";
   bd.innerHTML = DAYS.map((d, k) => { const x = pd(d[0]);
-    return `<div class="grp"><b>${x.getMonth()+1}월 ${x.getDate()}일 ${DOW[x.getDay()]}요일</b><span>${CITY[d[1]][0]}</span></div>` +
+    return `<div class="grp"><b>${x.getMonth()+1}월 ${x.getDate()}일 ${DOW[x.getDay()]}요일 · ${CITY[d[1]][0]}</b><button class="ed" data-ed="${k}">고치기</button></div>` +
       (d[3].length ? d[3].map((it, i) => `<button class="pr${CHK[`${d[0]}#${i}`] ? " done" : ""}" data-go="${k}:${i}"><span>${it[0] || "–"}</span><span class="t">${esc(it[1])}</span></button>`).join("") : `<button class="pr" data-go="${k}:-2"><span>–</span><span class="t" style="color:var(--sub)">정해진 일정 없음</span></button>`);
   }).join("");
-  bd.onclick = e => { const b = e.target.closest("[data-go]"); if (!b) return; const [k, i] = b.dataset.go.split(":").map(Number); closeSheet(); S.di = k; S.sel = i; render(); drawDay(true); };
+  bd.onclick = e => { const ed = e.target.closest("[data-ed]"); if (ed) { S.di = +ed.dataset.ed; S.sel = -2; render(); drawDay(false); return openSheet("edit"); } const b = e.target.closest("[data-go]"); if (!b) return; const [k, i] = b.dataset.go.split(":").map(Number); closeSheet(); S.di = k; S.sel = i; render(); drawDay(true); };
   bd.querySelector(`[data-go^="${S.di}:"]`)?.scrollIntoView({block: "start"});
+}
+
+function editSheet(h, bd) {
+  const [date, city] = day(), x = pd(date);
+  h.textContent = `${x.getMonth()+1}월 ${x.getDate()}일 일정 고치기`;
+  const rows = day()[3].map((it, i) => ({it: JSON.parse(JSON.stringify(it)), o: i}));
+  const kind = it => isLeg(it) ? "이동" : isFly(it) ? "항공" : "";
+  const draw = () => {
+    bd.innerHTML = rows.map((r, j) => { const it = r.it, kd = kind(it);
+      return `<div class="er" data-j="${j}"><div class="r1"><input class="fld" type="time" data-f="0" value="${esc(it[0] || "")}"><input class="fld" data-f="1" placeholder="무엇을 하나요" value="${esc(it[1] || "")}"></div>
+        <input class="fld" data-f="4" placeholder="메모 (선택)" value="${esc(it[4] || "")}" style="margin-top:8px">
+        <div class="r2">${kd ? `<span class="k">${kd}</span><span class="pl">위치는 그대로 둬요</span>` : `<span class="pl">${it[2] ? `<b>${esc(it[6] || "위치 있음")}</b>` : "위치 없음"}</span><button class="sm" data-a="find">장소 찾기</button>`}
+        <button class="sm" data-a="up" aria-label="위로">↑</button><button class="sm" data-a="dn" aria-label="아래로">↓</button><button class="sm x" data-a="del">삭제</button></div><div class="srch"></div></div>`; }).join("") +
+      `<button class="btn l" id="add" style="width:100%">일정 추가</button>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="save" style="flex:1">저장</button></div>
+      ${BKO["day:" + date] ? `<button class="sm" id="reset" style="margin-top:12px;background:none;color:var(--sub)">처음 일정으로 되돌리기</button>` : ""}
+      <p class="note" style="margin-top:10px">저장하면 두 사람 폰에 같이 바뀌어요.</p>`;
+  };
+  draw();
+  bd.oninput = e => { const f = e.target.dataset.f, er = e.target.closest("[data-j]"); if (f == null || !er) return; rows[+er.dataset.j].it[+f] = e.target.value; };
+  bd.onclick = async e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const er = b.closest("[data-j]"), j = er ? +er.dataset.j : -1;
+    if (b.id === "add") { rows.push({it: ["", "", 0, 0, ""], o: null}); draw(); bd.querySelector(`[data-j="${rows.length-1}"] [data-f="1"]`).focus(); return; }
+    if (b.dataset.a === "up" && j > 0) { [rows[j-1], rows[j]] = [rows[j], rows[j-1]]; return draw(); }
+    if (b.dataset.a === "dn" && j < rows.length - 1) { [rows[j+1], rows[j]] = [rows[j], rows[j+1]]; return draw(); }
+    if (b.dataset.a === "del") { rows.splice(j, 1); return draw(); }
+    if (b.dataset.a === "find") {
+      const box = er.querySelector(".srch");
+      box.innerHTML = `<div style="display:flex;gap:6px"><input class="fld" placeholder="장소 이름이나 주소" value="${esc(rows[j].it[1] || "")}" style="height:40px;font-size:15px"><button class="sm" data-a="go">검색</button></div><div class="res"></div>`;
+      box.querySelector("input").focus(); return;
+    }
+    if (b.dataset.a === "go") {
+      const q = er.querySelector(".srch input").value.trim(), res = er.querySelector(".res"); if (!q) return;
+      res.innerHTML = '<p class="note">찾는 중</p>';
+      try {
+        const {Place} = await google.maps.importLibrary("places");
+        const {places} = await Place.searchByText({textQuery: q, fields: ["displayName", "location", "formattedAddress"], locationBias: {lat: CITY[city][2], lng: CITY[city][3]}, maxResultCount: 5});
+        er._pl = places || [];
+        res.innerHTML = er._pl.length ? er._pl.map((p, i) => `<button class="it" data-a="pick" data-p="${i}">${esc(p.displayName)}<small>${esc(p.formattedAddress || "")}</small></button>`).join("") : '<p class="note">못 찾았어요</p>';
+      } catch (err) { res.innerHTML = '<p class="note">검색이 안 돼요</p>'; }
+      return;
+    }
+    if (b.dataset.a === "pick") {
+      const p = er._pl[+b.dataset.p], it = rows[j].it;
+      it[2] = +p.location.lat().toFixed(5); it[3] = +p.location.lng().toFixed(5); it[6] = p.displayName; if (!it[1]) it[1] = p.displayName;
+      it.length = Math.max(it.length, 7); return draw();
+    }
+    if (b.id === "reset") { if (!confirmReset(b)) return; await SB.from("bookings").delete().eq("id", "day:" + date); delete BKO["day:" + date]; return applyDay(date, JSON.parse(ORIG[date]), null, h, bd); }
+    if (b.id === "save") {
+      const items = rows.filter(r => (r.it[1] || "").trim() || r.o != null).map(r => { const it = r.it.slice(); it[1] = (it[1] || "").trim(); if (!isLeg(it) && !isFly(it)) { while (it.length > 7) it.pop(); } return it; });
+      const map2 = {}; rows.filter(r => (r.it[1] || "").trim() || r.o != null).forEach((r, k) => { if (r.o != null) map2[r.o] = k; });
+      b.disabled = true;
+      const {error} = await SB.from("bookings").upsert({id: "day:" + date, st: "day", codes: items, memo: "", by: ME});
+      if (error) { b.disabled = false; return toast("저장 못 했어요"); }
+      BKO["day:" + date] = {id: "day:" + date, codes: items};
+      return applyDay(date, items, map2, h, bd);
+    }
+  };
+}
+function confirmReset(b) { if (b.dataset.sure) return true; b.dataset.sure = 1; b.textContent = "한 번 더 누르면 되돌려요"; b.style.color = "#b3402a"; return false; }
+async function applyDay(date, items, map2, h, bd) {
+  const d = DAYS.find(z => z[0] === date), old = d[3].length; d[3] = items;
+  if (map2) {
+    const ops = [];
+    for (let i = 0; i < old; i++) { const id = `${date}#${i}`, nu = map2[i]; if (CHK[id] && nu !== i) { delete CHK[id]; ops.push(SB.from("checks").delete().eq("id", id)); if (nu != null) { CHK[`${date}#${nu}`] = {id: `${date}#${nu}`}; ops.push(SB.from("checks").upsert({id: `${date}#${nu}`, done: true, by: ME})); } } }
+    MEM.filter(m => m.day === date && m.item != null && map2[m.item] !== m.item).forEach(m => { m.item = map2[m.item] ?? null; ops.push(SB.from("memories").update({item: m.item}).eq("id", m.id)); });
+    await Promise.all(ops);
+  }
+  if (S.sel >= items.length) S.sel = -2;
+  render(); drawDay(true); toast("저장했어요"); closeSheet();
 }
 
 function loginSheet(h, bd, next) {

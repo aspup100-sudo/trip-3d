@@ -487,12 +487,14 @@ function focusCard() {
   const ov = $("#ov"); if (ov) ov.onclick = () => { S.sel = -2; clearLeg(); legTok++; focusCard(); fly(); };
 }
 
-function select(i) { S.sel = i; focusCard(); const it = day()[3][i]; if (it && isLeg(it)) showLeg(); else { clearLeg(); legTok++; fly(); } }
+function select(i) { S.sel = i; focusCard(); markers.forEach(mk => { const on = mk._i === i, p = mk.position; if (p) mk.position = {lat: p.lat, lng: p.lng, altitude: on ? 90 : 35}; const pe = mk.querySelector("gmp-pin"); if (pe) pe.scale = on ? 1.5 : 1.15; }); const it = day()[3][i]; if (it && isLeg(it)) showLeg(); else { clearLeg(); legTok++; fly(); } }
 
 function camFor(lat, lng, from) {
   const nw = innerWidth < 761; let hd = 20;
   if (from && (from[0] !== lat || from[1] !== lng)) { const r = Math.PI/180, y = Math.sin((lng-from[1])*r)*Math.cos(lat*r), x = Math.cos(from[0]*r)*Math.sin(lat*r)-Math.sin(from[0]*r)*Math.cos(lat*r)*Math.cos((lng-from[1])*r); hd = (Math.atan2(y, x)/r + 360) % 360; }
-  return {center: {lat, lng, altitude: 20}, range: nw ? 1050 : 820, tilt: 55, heading: hd};
+  // 고층 빌딩 많은 곳(맨해튼 남·중부, 토론토 도심)은 위에서 내려다보고, 탁 트인 곳은 비스듬히
+  const dense = (lat > 40.700 && lat < 40.768 && lng > -74.02 && lng < -73.965) || (lat > 43.638 && lat < 43.662 && lng > -79.40 && lng < -79.37);
+  return {center: {lat, lng, altitude: 20}, range: dense ? (nw ? 1150 : 920) : (nw ? 1000 : 800), tilt: dense ? 30 : 52, heading: hd};
 }
 function overview() {
   const [, city, stay, items] = day();
@@ -524,6 +526,7 @@ function selCam() {
     return {center: {lat: la, lng: ln, altitude: 0}, range: Math.max(d * (innerWidth < 761 ? 2.4 : 1.7), 1500), tilt: 50, heading: hd};
   }
   if (L && isFly(L)) return {center: {lat: L[2], lng: L[3], altitude: 0}, range: innerWidth < 761 ? 4200 : 3200, tilt: 50, heading: 20};
+  if (S.sel >= 0) { try { const c = JSON.parse(localStorage.getItem(`cam:${day()[0]}#${S.sel}`) || "null"); if (c) return c; } catch (e) {} } // 직접 맞춰 둔 시점 기억
   if (S.sel >= 0 && items[S.sel] && items[S.sel][2]) { const prev = items.slice(0, S.sel).reverse().find(i => i[2]); return camFor(items[S.sel][2], items[S.sel][3], prev ? [prev[2], prev[3]] : stay ? [stay[1], stay[2]] : null); }
   if (S.sel === -1 && stay) return camFor(stay[1], stay[2]);
   return overview();
@@ -822,8 +825,9 @@ async function drawDay(animate) {
   const {PinElement} = await google.maps.importLibrary("marker");
   const [, , stay, items] = day(), n = N();
   const add = (lat, lng, bg, glyph, i) => {
-    const mk = new Marker3DInteractiveElement({position: {lat, lng, altitude: 35}, altitudeMode: "RELATIVE_TO_MESH", extruded: true, drawsWhenOccluded: true});
-    mk.append(new PinElement({background: bg, borderColor: "#fbf8f4", glyphColor: "#fbf8f4", glyph, scale: 1.15}));
+    const on = i === S.sel;
+    const mk = new Marker3DInteractiveElement({position: {lat, lng, altitude: on ? 90 : 35}, altitudeMode: "RELATIVE_TO_MESH", extruded: true, drawsWhenOccluded: true});
+    mk.append(new PinElement({background: bg, borderColor: "#fbf8f4", glyphColor: "#fbf8f4", glyph, scale: on ? 1.5 : 1.15}));
     mk._i = i; mk.addEventListener("gmp-click", () => select(i)); map.append(mk); markers.push(mk);
   };
   items.forEach((it, k) => { if (it[2] && !isLeg(it) && !isFly(it)) add(it[2], it[3], "#d4692e", String(n[k]), k); });
@@ -952,6 +956,13 @@ async function start() {
   const [, city] = day();
   map = new M3.Map3DElement({center: {lat: CITY[city][2], lng: CITY[city][3], altitude: 0}, range: 26000, tilt: 0, heading: 0, mode: "SATELLITE", defaultUIHidden: true});
   $("#map").append(map); meButton();
+  // 일정을 고른 뒤 손으로 돌리거나 기울이면 그 시점을 이 일정의 보기로 기억
+  ["pointerdown", "touchstart", "wheel"].forEach(ev => map.addEventListener(ev, () => { LOC.touchT = Date.now(); }, {passive: true}));
+  map.addEventListener("gmp-steadychange", e => {
+    if (!e.isSteady || !(Date.now() - (LOC.touchT || 0) < 6000) || S.sel < 0 || LOC.follow || LOC.rp) return;
+    const it = day()[3][S.sel]; if (!it || isLeg(it)) return; const c = map.center; if (!c) return;
+    try { localStorage.setItem(`cam:${day()[0]}#${S.sel}`, JSON.stringify({center: {lat: c.lat, lng: c.lng, altitude: c.altitude || 0}, range: map.range, tilt: map.tilt, heading: map.heading})); } catch (x) {}
+  });
   let rt = 0; map.addEventListener("gmp-rangechange", () => { clearTimeout(rt); rt = setTimeout(() => { phResize(); figRescale(); }, 120); });
   await drawDay(false);
   setTimeout(() => {

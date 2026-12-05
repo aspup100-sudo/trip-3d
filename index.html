@@ -220,7 +220,8 @@ const I = {
 
 let S = {di: 0, sel: -2}, map, M3, markers = [], line = null, DAYS = [];
 const day = () => DAYS[S.di];
-const N = () => { let c = 0; return day()[3].map(it => it[2] ? ++c : 0); };
+const isLeg = it => it[5] !== undefined;
+const N = () => { let c = 0; return day()[3].map(it => it[2] && !isLeg(it) ? ++c : 0); };
 
 (async () => {
   H = await readHash();
@@ -279,11 +280,11 @@ function render() {
   ${stay ? `<section class="stay c"><div class="k">오늘 밤 숙소</div><div class="o">${esc(stay[0])}</div><p>${esc(stay[3]||"")}${stay[4] ? `<br>${md(stay[4])} 체크아웃` : ""}</p></section>` : ""}
 
   <section class="top c"><div class="hd">오늘 일정${items.length ? `<span>${items.length}개</span>` : ""}</div>
-    <ul id="list">${items.map((it, k) => `<li><button class="row" data-i="${k}"><span class="th">${it[0] || "–"}${n[k] ? `<small>${n[k]}번</small>` : ""}</span><span><span class="tt">${esc(it[1])}</span>${it[4] ? `<span class="sb">${esc(it[4])}</span>` : ""}</span>${I.chev}</button></li>`).join("")}
+    <ul id="list">${items.map((it, k) => `<li><button class="row" data-i="${k}"><span class="th">${it[0] || "–"}${n[k] ? `<small>${n[k]}번</small>` : isLeg(it) ? "<small>이동</small>" : ""}</span><span><span class="tt">${esc(it[1])}</span>${it[4] ? `<span class="sb">${esc(it[4])}</span>` : ""}</span>${I.chev}</button></li>`).join("")}
     ${stay ? `<li><button class="row" data-i="-1"><span class="th" style="background:var(--dark);color:#fff">숙소</span><span><span class="tt">${esc(stay[0])}</span></span>${I.chev}</button></li>` : ""}</ul>
   </section>
 
-  <div class="car" id="car">${items.map((it, k) => `<button class="cd" data-i="${k}"><span class="th">${it[0] || "–"}${n[k] ? `<small>${n[k]}번</small>` : ""}</span><span class="tx"><span class="tt">${esc(it[1])}</span>${it[4] ? `<span class="sb">${esc(it[4])}</span>` : ""}</span><span class="ct">${k+1}/${items.length}</span></button>`).join("")}${stay ? `<button class="cd" data-i="-1"><span class="th" style="background:var(--dark);color:#fff">숙소</span><span class="tx"><span class="tt">${esc(stay[0])}</span><span class="sb">${esc(stay[3]||"")}</span></span></button>` : ""}</div>
+  <div class="car" id="car">${items.map((it, k) => `<button class="cd" data-i="${k}"><span class="th">${it[0] || "–"}${n[k] ? `<small>${n[k]}번</small>` : isLeg(it) ? "<small>이동</small>" : ""}</span><span class="tx"><span class="tt">${esc(it[1])}</span>${it[4] ? `<span class="sb">${esc(it[4])}</span>` : ""}</span><span class="ct">${k+1}/${items.length}</span></button>`).join("")}${stay ? `<button class="cd" data-i="-1"><span class="th" style="background:var(--dark);color:#fff">숙소</span><span class="tx"><span class="tt">${esc(stay[0])}</span><span class="sb">${esc(stay[3]||"")}</span></span></button>` : ""}</div>
 
   <nav class="nav">
     <a class="on" href="${app}">${I.home}오늘</a><a href="${app}">${I.cal}일정</a>
@@ -302,6 +303,7 @@ function render() {
     if (best && +best.dataset.i !== S.sel && car.dataset.user) select(+best.dataset.i);
   }, 160); };
   car.addEventListener("touchstart", () => car.dataset.user = 1, {passive: true});
+  const pre = car.querySelector(`[data-i="${S.sel}"]`); if (pre) car.scrollLeft = pre.offsetLeft - (car.clientWidth - pre.offsetWidth)/2;
   $("#days .on")?.scrollIntoView({inline: "center", block: "nearest"});
   if (!app) document.querySelectorAll(".rail a,.nav a").forEach(a => a.removeAttribute("href"));
   focusCard();
@@ -313,7 +315,8 @@ function focusCard() {
   const on = $("#list .row.on"); if (on) on.scrollIntoView({block: "nearest", behavior: "smooth"});
   const it = S.sel >= 0 ? items[S.sel] : null;
   let k, name, meta, ll;
-  if (it) { k = `${n[S.sel] ? n[S.sel]+"번째 장소" : "위치 미정"}`; name = it[1]; meta = it[0] + (it[4] ? " · " + it[4] : ""); ll = it[2] ? [it[2], it[3]] : null; }
+  if (it && isLeg(it)) { k = "이동"; name = it[1]; meta = `${it[0] ? it[0] + " 출발 · " : ""}${it[4] || ""}`; ll = null; }
+  else if (it) { k = `${n[S.sel] ? n[S.sel]+"번째 장소" : "위치 미정"}`; name = it[1]; meta = it[0] + (it[4] ? " · " + it[4] : ""); ll = it[2] ? [it[2], it[3]] : null; }
   else if (S.sel === -1 && stay) { k = "오늘 밤 숙소"; name = stay[0]; meta = stay[3] || ""; ll = [stay[1], stay[2]]; }
   else { const T = items.filter(i => i[0]).map(i => i[0]); k = "이날 동선"; name = items.length ? `${items.filter(i => i[2]).length}곳` : "정해진 일정 없음"; meta = T.length ? `${T[0]} – ${T[T.length-1]}` : ""; ll = null; }
   $("#fc").innerHTML = `<div class="hd">${k}<span>${CITY[city][0]}</span></div><h3>${esc(name)}</h3><div class="m">${esc(meta)}</div>
@@ -331,6 +334,7 @@ function camFor(lat, lng, from) {
 function overview() {
   const [, city, stay, items] = day();
   const P = items.filter(i => i[2]).map(i => ({lat: i[2], lng: i[3]}));
+  items.forEach(i => { if (isLeg(i)) P.push({lat: i[5], lng: i[6]}); });
   if (stay) P.push({lat: stay[1], lng: stay[2]});
   if (!P.length) return {center: {lat: CITY[city][2], lng: CITY[city][3], altitude: 0}, range: 6000, tilt: 50, heading: 15};
   const la = P.reduce((a,p) => a+p.lat, 0)/P.length, ln = P.reduce((a,p) => a+p.lng, 0)/P.length;
@@ -340,6 +344,13 @@ function overview() {
 }
 function selCam() {
   const [, , stay, items] = day();
+  const L = S.sel >= 0 && items[S.sel];
+  if (L && isLeg(L)) {
+    const la = (L[2]+L[5])/2, ln = (L[3]+L[6])/2, r = Math.PI/180;
+    const d = Math.hypot((L[2]-L[5])*111000, (L[3]-L[6])*111000*Math.cos(la*r));
+    const hd = (Math.atan2(Math.sin((L[3]-L[6])*r)*Math.cos(L[2]*r), Math.cos(L[5]*r)*Math.sin(L[2]*r)-Math.sin(L[5]*r)*Math.cos(L[2]*r)*Math.cos((L[3]-L[6])*r))/r + 360) % 360;
+    return {center: {lat: la, lng: ln, altitude: 0}, range: Math.max(d * (innerWidth < 761 ? 2.4 : 1.7), 1500), tilt: 50, heading: hd};
+  }
   if (S.sel >= 0 && items[S.sel] && items[S.sel][2]) { const prev = items.slice(0, S.sel).reverse().find(i => i[2]); return camFor(items[S.sel][2], items[S.sel][3], prev ? [prev[2], prev[3]] : stay ? [stay[1], stay[2]] : null); }
   if (S.sel === -1 && stay) return camFor(stay[1], stay[2]);
   return overview();
@@ -358,9 +369,14 @@ async function drawDay(animate) {
     mk.append(new PinElement({background: bg, borderColor: "#fbf8f4", glyphColor: "#fbf8f4", glyph, scale: 1.15}));
     mk.addEventListener("gmp-click", () => select(i)); map.append(mk); markers.push(mk);
   };
-  items.forEach((it, k) => { if (it[2]) add(it[2], it[3], "#d4692e", String(n[k]), k); });
+  items.forEach((it, k) => { if (it[2] && !isLeg(it)) add(it[2], it[3], "#d4692e", String(n[k]), k); });
+  items.forEach((it, k) => { if (isLeg(it)) {
+    if (!(stay && Math.abs(stay[1]-it[5]) < 1e-4 && Math.abs(stay[2]-it[6]) < 1e-4)) add(it[5], it[6], "#6f655c", "", k);
+    const pl = new Polyline3DElement({path: [{lat: it[5], lng: it[6], altitude: 6}, {lat: it[2], lng: it[3], altitude: 6}], altitudeMode: "RELATIVE_TO_GROUND", strokeColor: "#2b2724", outerColor: "#fbf8f4", outerWidth: .3, strokeWidth: 7, drawsOccludedSegments: true});
+    map.append(pl); markers.push(pl);
+  } });
   if (stay) add(stay[1], stay[2], "#2b2724", "H", -1);
-  const P = items.filter(i => i[2]);
+  const P = items.filter(i => i[2] && !isLeg(i));
   if (P.length > 1) {
     line = new Polyline3DElement({path: P.map(p => ({lat: p[2], lng: p[3], altitude: 6})), altitudeMode: "RELATIVE_TO_GROUND", strokeColor: "#d4692e", outerColor: "#fbf8f4", outerWidth: .3, strokeWidth: 8, drawsOccludedSegments: true});
     map.append(line);

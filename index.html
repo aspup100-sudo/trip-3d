@@ -93,6 +93,13 @@ gmp-map-3d{width:100%;height:100%}
 .row .th{width:52px;height:52px;border-radius:13px;background:var(--tile);display:grid;place-items:center;align-content:center;font-size:.76rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
 .row .th small{font-size:.6rem;color:var(--sub);font-weight:600}
 .row .tt{font-size:.82rem;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ev-l{list-style:none;margin:0;padding:0}.ev{border-bottom:1px solid var(--line)}.ev .row{grid-template-columns:52px 1fr 24px}.ev .sb{display:block;font-size:.7rem;color:var(--sub);margin-top:2px}.ev .cv{font-size:1.1rem;color:var(--sub);text-align:center}.ev.on .th{background:var(--or);color:#fff}.ev.on .th small{color:rgba(255,255,255,.8)}
+.eb{padding:2px 6px 14px 70px}.eg{display:grid;grid-template-columns:84px 1fr;gap:10px}.ef{width:100%;min-width:0;height:42px;border:0;border-bottom:1px solid var(--line);background:none;border-radius:0;font:inherit;font-size:16px;color:var(--ink);padding:0;-webkit-appearance:none;appearance:none}.ef:focus{outline:none;border-bottom-color:var(--ink)}.et{font-variant-numeric:tabular-nums}.et::-webkit-date-and-time-value{text-align:left}
+.ep{display:flex;width:100%;align-items:center;gap:10px;height:44px;border-bottom:1px solid var(--line);text-align:left;font-size:.86rem}.ep span{color:var(--sub);width:30px}.ep b{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ep i{font-style:normal;color:var(--sub)}
+.es{display:flex;gap:10px;align-items:center}.es button{font-size:.82rem;font-weight:700;color:var(--or);flex:none}
+.ea{display:flex;gap:18px;margin-top:12px;font-size:.8rem;font-weight:600}.ea button{color:var(--sub)}.ea .dl{margin-left:auto;color:#b3402a}
+.eadd{grid-template-columns:52px 1fr;margin-top:6px}.eadd .th{background:none;border:1.5px dashed var(--line);font-size:1.2rem;color:var(--sub)}.eadd .tt{color:var(--sub)}
+.erst{display:block;margin:14px auto 0;font-size:.76rem;color:var(--sub)}
 .stp{list-style:none;margin:10px 0 2px;padding:0;display:grid;gap:5px}.stp li{display:flex;align-items:center;gap:8px;font-size:.74rem;color:var(--ink)}.stp b{flex:none;min-width:22px;padding:2px 7px;border-radius:7px;background:#e9e2d9;color:var(--sub);font-size:.68rem;text-align:center}.stp i{margin-left:auto;font-style:normal;color:var(--sub)}
 .row .sb{display:block;font-size:.7rem;color:var(--sub);font-weight:500;margin-top:2px}
 .row svg{width:16px;height:16px;color:#b9ada1}
@@ -699,29 +706,33 @@ function editSheet(h, bd) {
   h.textContent = `${x.getMonth()+1}월 ${x.getDate()}일 일정 고치기`;
   const rows = day()[3].map((it, i) => ({it: JSON.parse(JSON.stringify(it)), o: i}));
   const kind = it => isLeg(it) ? "이동" : isFly(it) ? "항공" : "";
+  let open = -1;
   const draw = () => {
-    bd.innerHTML = rows.map((r, j) => { const it = r.it, kd = kind(it);
-      return `<div class="er" data-j="${j}"><div class="r1"><input class="fld" type="time" data-f="0" value="${esc(it[0] || "")}"><input class="fld" data-f="1" placeholder="무엇을 하나요" value="${esc(it[1] || "")}"></div>
-        <input class="fld" data-f="4" placeholder="메모 (선택)" value="${esc(it[4] || "")}" style="margin-top:8px">
-        <div class="r2">${kd ? `<span class="k">${kd}</span><span class="pl">위치는 그대로 둬요</span>` : `<span class="pl">${it[2] ? `<b>${esc(it[6] || "위치 있음")}</b>` : "위치 없음"}</span><button class="sm" data-a="find">장소 찾기</button>`}
-        <button class="sm" data-a="up" aria-label="위로">↑</button><button class="sm" data-a="dn" aria-label="아래로">↓</button><button class="sm x" data-a="del">삭제</button></div><div class="srch"></div></div>`; }).join("") +
-      `<button class="btn l" id="add" style="width:100%">일정 추가</button>
-      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="save" style="flex:1">저장</button></div>
-      ${BKO["day:" + date] ? `<button class="sm" id="reset" style="margin-top:12px;background:none;color:var(--sub)">처음 일정으로 되돌리기</button>` : ""}
-      <p class="note" style="margin-top:10px">저장하면 두 사람 폰에 같이 바뀌어요.</p>`;
+    bd.innerHTML = `<ul class="ev-l">` + rows.map((r, j) => { const it = r.it, kd = kind(it), on = j === open;
+      const sub = kd ? kd : it[2] ? (it[6] || it[4] || "") : (it[4] || "");
+      return `<li class="ev${on ? " on" : ""}" data-j="${j}"><button class="row eh" data-a="open"><span class="th">${esc(it[0] || "–")}${kd ? `<small>${kd}</small>` : ""}</span><span><span class="tt">${esc(it[1] || "새 일정")}</span>${sub ? `<span class="sb">${esc(sub)}</span>` : ""}</span><span class="cv">${on ? "−" : "+"}</span></button>
+        ${on ? `<div class="eb"><div class="eg"><input class="ef et" type="time" data-f="0" value="${esc(it[0] || "")}"><input class="ef" data-f="1" placeholder="일정 이름" value="${esc(it[1] || "")}"></div>
+        <input class="ef" data-f="4" placeholder="메모" value="${esc(it[4] || "")}">
+        ${kd ? "" : `<button class="ep" data-a="find"><span>장소</span><b>${it[2] ? esc(it[6] || "지도에 있음") : "정하기"}</b><i>›</i></button><div class="srch"></div>`}
+        <div class="ea"><button data-a="up">위로</button><button data-a="dn">아래로</button><button data-a="del" class="dl">삭제</button></div></div>` : ""}</li>`; }).join("") + `</ul>
+      <button class="row eadd" id="add"><span class="th">+</span><span class="tt">일정 추가</span></button>
+      <button class="btn" id="save" style="width:100%;margin-top:14px">저장</button>
+      ${BKO["day:" + date] ? `<button id="reset" class="erst">처음 일정으로 되돌리기</button>` : ""}`;
   };
   draw();
   bd.oninput = e => { const f = e.target.dataset.f, er = e.target.closest("[data-j]"); if (f == null || !er) return; rows[+er.dataset.j].it[+f] = e.target.value; };
   bd.onclick = async e => {
     const b = e.target.closest("button"); if (!b) return;
     const er = b.closest("[data-j]"), j = er ? +er.dataset.j : -1;
-    if (b.id === "add") { rows.push({it: ["", "", 0, 0, ""], o: null}); draw(); bd.querySelector(`[data-j="${rows.length-1}"] [data-f="1"]`).focus(); return; }
-    if (b.dataset.a === "up" && j > 0) { [rows[j-1], rows[j]] = [rows[j], rows[j-1]]; return draw(); }
-    if (b.dataset.a === "dn" && j < rows.length - 1) { [rows[j+1], rows[j]] = [rows[j], rows[j+1]]; return draw(); }
-    if (b.dataset.a === "del") { rows.splice(j, 1); return draw(); }
+    if (b.dataset.a === "open") { open = open === j ? -1 : j; draw(); bd.querySelector(`[data-j="${j}"]`)?.scrollIntoView({block: "nearest", behavior: "smooth"}); return; }
+    if (b.id === "add") { rows.push({it: ["", "", 0, 0, ""], o: null}); open = rows.length - 1; draw(); bd.querySelector(`[data-j="${open}"] [data-f="1"]`).focus(); return; }
+    if (b.dataset.a === "up") { if (j > 0) { [rows[j-1], rows[j]] = [rows[j], rows[j-1]]; open = j - 1; } return draw(); }
+    if (b.dataset.a === "dn") { if (j < rows.length - 1) { [rows[j+1], rows[j]] = [rows[j], rows[j+1]]; open = j + 1; } return draw(); }
+    if (b.dataset.a === "del") { rows.splice(j, 1); open = -1; return draw(); }
     if (b.dataset.a === "find") {
       const box = er.querySelector(".srch");
-      box.innerHTML = `<div style="display:flex;gap:6px"><input class="fld" placeholder="장소 이름이나 주소" value="${esc(rows[j].it[1] || "")}" style="height:40px;font-size:15px"><button class="sm" data-a="go">검색</button></div><div class="res"></div>`;
+      box.innerHTML = `<div class="es"><input class="ef" placeholder="장소 이름이나 주소" value="${esc(rows[j].it[1] || "")}" enterkeyhint="search"><button data-a="go">검색</button></div><div class="res"></div>`;
+      box.querySelector("input").onkeydown = ev => { if (ev.key === "Enter") box.querySelector('[data-a="go"]').click(); };
       box.querySelector("input").focus(); return;
     }
     if (b.dataset.a === "go") {
@@ -856,7 +867,7 @@ async function drawPhotos() {
   if (!map || !M3 || !SB || !ME) return;
   const [date, , , items] = day();
   const by = {}; MEM.filter(m => m.day === date && m.item != null && items[m.item] && items[m.item][2] && !isLeg(items[m.item])).forEach(m => (by[m.item] = by[m.item] || []).push(m));
-  markers.forEach(m => { if (m._i == null || m._i < 0 || isFly(items[m._i] || [])) return; if (by[m._i]) { if (m.isConnected) m.remove(); } else if (!m.isConnected) map.append(m); });
+  markers.forEach(m => { if (m._i == null || m._i < 0) return; if (by[m._i]) { if (m.isConnected) m.remove(); } else if (!m.isConnected) map.append(m); });
   const nn = N();
   for (const k of Object.keys(by)) {
     const L = by[k], it = items[k];

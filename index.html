@@ -37,7 +37,7 @@ gmp-map-3d{width:100%;height:100%}
 .logo{width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;color:var(--ink);flex:none}
 .logo svg{width:26px;height:26px}
 .hi h1,.pass h2,.fc h3,.sh .ph h2,.wx .deg{font-family:"Instrument Serif","MaruBuri","Maru Buri",serif;font-synthesis:none}
-.hi .logo{cursor:pointer}.lg.acc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hi h1{margin:0;font-size:1.42rem;font-weight:600;letter-spacing:-.01em;line-height:1.15}
+.hi .logo{cursor:pointer}.eds{display:flex;gap:14px}.fms{margin:12px 0 0;padding-left:20px;font-size:.88rem;line-height:1.8}.ef.nmi{width:150px;text-align:right;padding:6px 0}.who .wt{margin:0;color:var(--sub);font-size:.84rem}.who .wd{margin:6px 0 0;font-size:1rem}.btn2{height:44px;border-radius:14px;background:var(--tile);color:var(--ink);font-weight:600}.lg.acc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hi h1{margin:0;font-size:1.42rem;font-weight:600;letter-spacing:-.01em;line-height:1.15}
 .hi p{margin:2px 0 0;font-size:.8rem;color:var(--sub);font-weight:500}
 
 /* left rail */
@@ -227,9 +227,15 @@ const DOW = ["일","월","화","수","목","금","토"];
 let LANG = localStorage.getItem("lang") || (/^ko/i.test(navigator.language || "ko") ? "ko" : "en");
 const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], WK = {"일":"Sun","월":"Mon","화":"Tue","수":"Wed","목":"Thu","금":"Fri","토":"Sat"};
 const CITYEN = {"뉴욕":"New York","워싱턴 DC":"Washington, DC","토론토":"Toronto","서울":"Seoul"};
-const EN = {"오늘":"Today","일정":"Plan","사진":"Photos","예약":"Bookings","고치기":"Edit","오늘 일정":"Today's plan","전체 동선":"Whole route","길찾기":"Directions","이동":"Transfer","항공":"Flight","숙소":"Stay","오늘 밤":"Tonight","오늘 장소":"Places","첫 일정":"First","오늘 밤 숙소":"Tonight's stay","이날 동선":"Day route","정해진 일정 없음":"Nothing planned","위치 미정":"No location","해 뜸":"Sunrise","해 짐":"Sunset","낮":"Day","밤":"Night","예보":"Forecast","전체 일정":"Full plan","로그인":"Log in","설정":"Settings","로그아웃":"Log out","로그인 안 됨":"Not logged in","이메일":"Email","비밀번호":"Password","사진 올리기":"Upload photos","이날 올린 사진이 없어요.":"No photos for this day yet.","목록":"Back","삭제":"Delete","저장":"Save","취소":"Cancel","수정":"Edit","복사":"Copy","일정 추가":"Add item","일정 이름":"Item name","메모":"Note","장소":"Place","정하기":"Set","지도에 있음":"On map","장소 이름이나 주소":"Place name or address","검색":"Search","찾는 중":"Searching","못 찾았어요":"Nothing found","검색이 안 돼요":"Search isn't working","위로":"Up","아래로":"Down","새 일정":"New item","처음 일정으로 되돌리기":"Restore original plan","한 번 더 누르면 되돌려요":"Tap again to restore","저장했어요":"Saved","저장 못 했어요":"Couldn't save","올렸어요":"Uploaded","올리지 못한 사진이 있어요":"Some photos didn't upload","로그인했어요":"Logged in","이메일이나 비밀번호가 맞지 않아요":"Wrong email or password","등록된 이메일이 아니에요":"This email isn't on the trip","연결 안 됨":"Not connected","저장 공간에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.":"Couldn't reach storage. Check your connection and try again.","사진, 다녀온 곳 체크, 예약 메모는 두 사람 계정으로만 열려요.":"Photos, check-offs and booking notes open only for the two trip accounts.","여권번호·카드번호·비밀번호는 넣지 마세요.":"Don't enter passport, card or password numbers.","길찾기할 장소가 없어요":"No place to route to","위치 권한을 허용해 주세요":"Please allow location access","이 폰에서는 위치를 쓸 수 없어요":"Location isn't available on this phone","우리 위치":"Our location","복사했어요":"Copied","확정":"Confirmed","할 일":"To do","체크아웃":"Check-out","도보":"Walk","언어":"Language","내 캐릭터":"My character","여행 링크를 붙여넣어 주세요":"Paste your trip link","열기":"Open","English":"English","한국어":"한국어","복사됨":"Copied","이름":"Name","출발":"From","도착":"To","도착일이 출발일보다 빨라요":"End date is before start date","로그인하면 두 사람 폰에 같이 바뀌어요":"Log in to sync to both phones"};
+const EN = {"오늘":"Today","일정":"Plan","사진":"Photos","예약":"Bookings","고치기":"Edit","오늘 일정":"Today's plan","전체 동선":"Whole route","길찾기":"Directions","이동":"Transfer","항공":"Flight","숙소":"Stay","오늘 밤":"Tonight","오늘 장소":"Places","첫 일정":"First","오늘 밤 숙소":"Tonight's stay","이날 동선":"Day route","정해진 일정 없음":"Nothing planned","위치 미정":"No location","해 뜸":"Sunrise","해 짐":"Sunset","낮":"Day","밤":"Night","예보":"Forecast","전체 일정":"Full plan","로그인":"Log in","내 이름":"My name","나의 찾기로 위치 공유":"Share location with Find My","나의 찾기 열기":"Open Find My","이미 했어요":"Already done","잠가도 위치 공유":"Share while locked","나의 찾기":"Find My","아래 버튼으로 나의 찾기 열기":"Open Find My with the button below","사람 → + → 위치 공유":"People → + → Share My Location","상대를 고르고 '무기한 공유'":"Pick your partner, then Share Indefinitely","이 앱은 화면이 켜져 있을 때만 위치를 보내요. 폰을 잠가도 서로 위치가 보이게 하려면 나의 찾기에서 한 번만 공유해 두세요.":"This app sends your location only while the screen is on. To keep seeing each other when phones are locked, share once in Find My.","만나러 가기":"Go meet","지도에서 보기":"Show on map","설정":"Settings","로그아웃":"Log out","로그인 안 됨":"Not logged in","이메일":"Email","비밀번호":"Password","사진 올리기":"Upload photos","이날 올린 사진이 없어요.":"No photos for this day yet.","목록":"Back","삭제":"Delete","저장":"Save","취소":"Cancel","수정":"Edit","복사":"Copy","일정 추가":"Add item","일정 이름":"Item name","메모":"Note","장소":"Place","정하기":"Set","지도에 있음":"On map","장소 이름이나 주소":"Place name or address","검색":"Search","찾는 중":"Searching","못 찾았어요":"Nothing found","검색이 안 돼요":"Search isn't working","위로":"Up","아래로":"Down","새 일정":"New item","처음 일정으로 되돌리기":"Restore original plan","한 번 더 누르면 되돌려요":"Tap again to restore","저장했어요":"Saved","저장 못 했어요":"Couldn't save","올렸어요":"Uploaded","올리지 못한 사진이 있어요":"Some photos didn't upload","로그인했어요":"Logged in","이메일이나 비밀번호가 맞지 않아요":"Wrong email or password","등록된 이메일이 아니에요":"This email isn't on the trip","연결 안 됨":"Not connected","저장 공간에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.":"Couldn't reach storage. Check your connection and try again.","사진, 다녀온 곳 체크, 예약 메모는 두 사람 계정으로만 열려요.":"Photos, check-offs and booking notes open only for the two trip accounts.","여권번호·카드번호·비밀번호는 넣지 마세요.":"Don't enter passport, card or password numbers.","길찾기할 장소가 없어요":"No place to route to","위치 권한을 허용해 주세요":"Please allow location access","이 폰에서는 위치를 쓸 수 없어요":"Location isn't available on this phone","우리 위치":"Our location","복사했어요":"Copied","확정":"Confirmed","할 일":"To do","체크아웃":"Check-out","도보":"Walk","언어":"Language","내 캐릭터":"My character","여행 링크를 붙여넣어 주세요":"Paste your trip link","열기":"Open","English":"English","한국어":"한국어","복사됨":"Copied","이름":"Name","출발":"From","도착":"To","도착일이 출발일보다 빨라요":"End date is before start date","로그인하면 두 사람 폰에 같이 바뀌어요":"Log in to sync to both phones"};
 const RX = [
   [/^(\d+)월 (\d+)일 (.)요일(.*)$/, (m, a, b, w, r) => `${WK[w]}, ${MON[a-1]} ${b}${trS(r)}`],
+  [/^마지막 위치 (.+)$/, (m, a) => `Last seen ${a}`],
+  [/^ · 걸어서 (\d+)분$/, (m, n) => ` · ${n} min walk`],
+  [/^걸은 길 ([\d.]+)km$/, (m, n) => `Walked ${n} km`],
+  [/^([\d.]+)km 걸었어요$/, (m, n) => `You walked ${n} km`],
+  [/^도착 · (.+)$/, (m, a) => `Arrived · ${a}`],
+  [/^(.+)님을 만났어요$/, (m, a) => `You met ${a}`],
   [/^(\d+)월 (\d+)일$/, (m, a, b) => `${MON[a-1]} ${b}`],
   [/^(.)요일 · (.+)$/, (m, w, c) => `${WK[w]} · ${CITYEN[c] || c}`],
   [/^(\d+)월 (\d+)일 사진$/, (m, a, b) => `Photos · ${MON[a-1]} ${b}`],
@@ -369,6 +375,7 @@ const N = () => { let c = 0; return day()[3].map(it => it[2] && !isLeg(it) && !i
   (g=>{var h,a,k,p="The Google Maps JavaScript API",c="google",l="importLibrary",q="__ib__",m=document,b=window;b=b[c]||(b[c]={});var d=b.maps||(b.maps={}),r=new Set,e=new URLSearchParams,u=()=>h||(h=new Promise(async(f,n)=>{await (a=m.createElement("script"));e.set("libraries",[...r]+"");for(k in g)e.set(k.replace(/[A-Z]/g,t=>"_"+t[0].toLowerCase()),g[k]);e.set("callback",c+".maps."+q);a.src=`https://maps.${c}apis.com/maps/api/js?`+e;d[q]=f;a.onerror=()=>h=n(Error(p+" could not load."));a.nonce=m.querySelector("script[nonce]")?.nonce||"";m.head.append(a)}));d[l]?console.warn(p+" only loads once. Ignoring:",g):d[l]=(f,...n)=>r.add(f)&&u().then(()=>d[l](f,...n))})({key: KEY, v: "beta", language: "ko", region: "US"});
   render();
   start();
+  if (/iPhone|iPad/.test(navigator.userAgent) && !localStorage.getItem("fmShown")) setTimeout(() => openSheet("fm"), 4000);
   sb().catch(() => {});
 })();
 
@@ -534,37 +541,159 @@ function personIcon(bg) {
   g.moveTo(44, 34); g.lineTo(34, 42); g.moveTo(44, 34); g.lineTo(54, 41); g.stroke();
   const o = document.createElement("canvas"); o.width = o.height = 60; o.getContext("2d").drawImage(c, 0, 0, 60, 60); return o.toDataURL("image/png");
 }
-/* 걷는 3D 사람: 프레임 4장(models/me0~3.glb)을 번갈아 보여서 걷는 모습. 멀리서 보면 동그란 아이콘 */
+/* 3D 사람: 동작마다 프레임 glb를 번갈아 보여서 움직이게 함. walk 걷기, i 숨쉬기, w 손 흔들기, p 사진, k 마시기, h 환호 */
 const FIG_H0 = 180;
-const figScale = () => Math.max(1.6, Math.min(40, (map ? map.range : 600) / 30));
+const POSE = {walk: [6, 200, ""], i: [4, 480, "i"], w: [6, 260, "w"], p: [6, 380, "p"], k: [6, 380, "k"], h: [6, 300, "h"]};
+const figScale = () => Math.max(1.6, Math.min(60, (map ? map.range : 600) / 18));
 const bearing = (a, b) => { const r = Math.PI / 180, y = Math.sin((b[1]-a[1])*r) * Math.cos(b[0]*r), x = Math.cos(a[0]*r)*Math.sin(b[0]*r) - Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r); return (Math.atan2(y, x) / r + 360) % 360; };
-function figPose(m, lat, lng) {
-  const near = map.range < 2500, sc = near ? figScale() : 0.0001;
-  m.mk.position = {lat, lng, altitude: 30};
-  if (near ? m.mk.isConnected : !m.mk.isConnected) near ? m.mk.remove() : map.append(m.mk);
-  m.fig.forEach((f, i) => { f.position = {lat, lng, altitude: 0}; f.orientation = {heading: (m.hd + FIG_H0) % 360, tilt: 270, roll: 0}; f.scale = i === m.fr ? sc : 0.0001; });
+const distM = (a, b) => Math.hypot(a[0] - b[0], (a[1] - b[1]) * Math.cos(a[0] * Math.PI / 180)) * 111000;
+const tY = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`; };
+const myName = () => localStorage.getItem("nm") || (ME ? ME.split("@")[0] : "나");
+const agoTxt = t => { const n = Math.floor((Date.now() - t) / 60000); return LANG === "en" ? (n < 1 ? "now" : `${n} min ago`) : (n < 1 ? "지금" : `${n}분 전`); };
+function poseEls(m, p) {
+  if (m.els[p]) return m.els[p];
+  const [n, , c] = POSE[p];
+  return m.els[p] = [...Array(n)].map((_, i) => { const f = new M3.Model3DElement({src: `models/p/${m.av}${c}${i}.glb`, position: {lat: m.cur[0], lng: m.cur[1], altitude: 0}, altitudeMode: "RELATIVE_TO_MESH", scale: 0.0001, orientation: {heading: 0, tilt: 270, roll: 0}}); f._s = 0.0001; map.append(f); return f; });
 }
-function figRescale() { Object.values(LOC.mk).forEach(m => m.fig && figPose(m, m.cur[0], m.cur[1])); if (LOC.follow) follow(); }
-function placePerson(key, lat, lng, bg, av) {
+const setS = (f, s) => { if (f._s !== s) { f._s = s; f.scale = s; } };
+function figPose(m) {
+  if (!map) return;
+  const [lat, lng] = m.cur, near = map.range < 2500 && !m.hide, now = performance.now();
+  const showIcon = !near && !m.hide && !m.noIcon;
+  if (m.mk) { if (showIcon) m.mk.position = {lat, lng, altitude: 30}; if (showIcon !== m.mk.isConnected) showIcon ? map.append(m.mk) : m.mk.remove(); }
+  const sc = figScale();
+  if (m.tag) { const tg = near; if (tg) m.tag.position = {lat, lng, altitude: sc * 1.95}; if (tg !== m.tag.isConnected) tg ? map.append(m.tag) : m.tag.remove(); }
+  const p = !near ? null : m.moving ? "walk" : m.act && Date.now() < m.actUntil ? m.act : "i";
+  if (p !== m.pose) { m.pose = p; m.t0 = now; }
+  for (const k in m.els) if (k !== p) m.els[k].forEach(f => setS(f, 0.0001));
+  if (!p) return;
+  const els = poseEls(m, p), [n, ms] = POSE[p], fr = Math.floor((now - m.t0) / ms) % n, o = {heading: (m.hd + FIG_H0) % 360, tilt: 270, roll: 0};
+  els.forEach((f, i) => { f.position = {lat, lng, altitude: 0}; f.orientation = o; setS(f, i === fr ? sc : 0.0001); });
+}
+function figRescale() { Object.values(LOC.mk).forEach(figPose); if (LOC.follow) follow(); }
+function dropPerson(key) { const m = LOC.mk[key]; if (!m) return; Object.values(m.els).flat().forEach(f => f.remove()); m.mk && m.mk.remove(); m.tag && m.tag.remove(); delete LOC.mk[key]; }
+function tagImg(txt, stale) {
+  const c = document.createElement("canvas"), g = c.getContext("2d"), F = '600 26px "Pretendard Variable", Pretendard, -apple-system, sans-serif';
+  g.font = F; const w = Math.ceil(g.measureText(txt).width) + 40; c.width = w; c.height = 52; g.font = F;
+  g.fillStyle = "rgba(18,18,20,.74)"; g.beginPath(); g.roundRect(1, 1, w - 2, 50, 25); g.fill(); g.strokeStyle = "rgba(255,255,255,.22)"; g.lineWidth = 2; g.stroke();
+  g.fillStyle = stale ? "rgba(244,238,230,.5)" : "#f4eee6"; g.textBaseline = "middle"; g.fillText(txt, 20, 27);
+  return [c.toDataURL("image/png"), w];
+}
+function updTag(m) {
+  if (!m.tag) return;
+  const stale = Date.now() - m.t > 3 * 60000, txt = stale ? `${m.name} · ${agoTxt(m.t)}` : m.name, k = txt + stale;
+  if (m._tk === k) return; m._tk = k;
+  m.tag.querySelectorAll("template").forEach(t => t.remove());
+  const [src, w] = tagImg(txt, stale), t = document.createElement("template"), im = document.createElement("img"); im.src = src; im.width = Math.round(w / 2); im.height = 26; t.content.append(im); m.tag.append(t);
+}
+function placePerson(key, lat, lng, bg, av, info) {
   av = key === "me" ? AV : (av || "d");
-  if (LOC.mk[key] && LOC.mk[key].av !== av) { LOC.mk[key].fig.forEach(f => f.remove()); LOC.mk[key].mk.remove(); delete LOC.mk[key]; }
+  if (LOC.mk[key] && LOC.mk[key].av !== av) dropPerson(key);
   if (!map || !M3) return;
   let m = LOC.mk[key];
   if (!m) {
     const mk = new M3.Marker3DInteractiveElement({position: {lat, lng, altitude: 30}, altitudeMode: "RELATIVE_TO_MESH", extruded: true, drawsWhenOccluded: true});
     const t = document.createElement("template"), im = document.createElement("img"); im.src = personIcon(bg); t.content.append(im); mk.append(t);
-    const fig = [0, 1, 2, 3, 4, 5].map(i => { const f = new M3.Model3DElement({src: `models/p/${av}${i}.glb`, position: {lat, lng, altitude: 0}, altitudeMode: "RELATIVE_TO_MESH", scale: 0.0001, orientation: {heading: 0, tilt: 270, roll: 0}}); map.append(f); return f; });
-    m = LOC.mk[key] = {mk, fig, av, lat, lng, cur: [lat, lng], hd: 0, fr: 0};
-    figPose(m, lat, lng); return;
+    m = LOC.mk[key] = {key, mk, els: {}, av, cur: [lat, lng], hd: 0, t: Date.now(), name: ""};
+    if (key !== "me") {
+      m.tag = new M3.Marker3DInteractiveElement({position: {lat, lng, altitude: 6}, altitudeMode: "RELATIVE_TO_MESH", drawsWhenOccluded: true});
+      const go = () => { LOC.who = key; openSheet("who"); }; mk.addEventListener("gmp-click", go); m.tag.addEventListener("gmp-click", go);
+    }
+    if (!LOC.tick) LOC.tick = setInterval(() => { Object.values(LOC.mk).forEach(figPose); }, 100);
+    if (!LOC.tagT) LOC.tagT = setInterval(() => Object.values(LOC.mk).forEach(updTag), 30000);
   }
-  const a = [...m.cur], d = Math.hypot(lat - a[0], (lng - a[1]) * Math.cos(lat * Math.PI / 180)) * 111000;
-  m.lat = lat; m.lng = lng; if (d < 1.5) return;
-  m.hd = bearing(a, [lat, lng]);
-  const t0 = performance.now(), D = Math.min(4000, Math.max(1600, d * 120)), tok = m.tok = (m.tok || 0) + 1;
+  if (info) Object.assign(m, info);
+  updTag(m);
+  const a = [...m.cur], d = distM(a, [lat, lng]);
+  if (d < 1.5) return;
+  m.hd = bearing(a, [lat, lng]); m.moving = true;
+  const t0 = performance.now(), D = Math.min(5000, Math.max(1600, d * 120)), tok = m.tok = (m.tok || 0) + 1;
   const step = now => { if (tok !== m.tok) return; const k = Math.min(1, (now - t0) / D);
-    m.cur = [a[0] + (lat - a[0]) * k, a[1] + (lng - a[1]) * k]; m.fr = k < 1 ? Math.floor((now - t0) / 200) % 6 : 0;
-    figPose(m, m.cur[0], m.cur[1]); if (key === "me" && LOC.follow) follow(); if (k < 1) requestAnimationFrame(step); };
+    m.cur = [a[0] + (lat - a[0]) * k, a[1] + (lng - a[1]) * k]; if (key === "me" && LOC.follow) follow();
+    if (k < 1) requestAnimationFrame(step); else m.moving = false; };
   requestAnimationFrame(step);
+}
+/* 서로 50m 안으로 만나면 둘 다 손 흔들기 */
+function meetCheck() {
+  const me = LOC.mk.me; if (!me) return;
+  for (const k in LOC.mk) {
+    if (k === "me" || k === "rp") continue; const o = LOC.mk[k];
+    if (Date.now() - o.t > 3 * 60000) continue;
+    const d = distM(me.cur, o.cur);
+    if (d < 50) { if (o.apart === true) { const u = Date.now() + 9000; me.act = o.act = "w"; me.actUntil = o.actUntil = u; me.hd = bearing(me.cur, o.cur); o.hd = bearing(o.cur, me.cur); toast(`${o.name}님을 만났어요`); } o.apart = false; }
+    else if (d > 80) o.apart = true;
+  }
+}
+/* 일정 장소 70m 안에 오면 자동 체크 + 장소에 맞는 동작 */
+const actFor = t => /카페|커피|cafe|coffee|점심|저녁|아침|브런치|식사|먹|마켓|맛집|베이글|피자|버거|와인|술/i.test(t) ? "k" : /전망|락|탑|브리지|다리|사진|스퀘어|벽|뷰|공원|여신상|타워|빌딩|박물관|미술관|센터/.test(t) ? "p" : "h";
+function arriveCheck() {
+  if (!LOC.me) return; const D = DAYS.find(d => sd(d[0]) === tY()); if (!D) return;
+  LOC.arr = LOC.arr || {};
+  D[3].forEach((it, i) => {
+    if (!it[2] || isLeg(it) || isFly(it)) return; const id = `${D[0]}#${i}`;
+    if (CHK[id] || LOC.arr[id] || distM(LOC.me, [it[2], it[3]]) > 70) return;
+    LOC.arr[id] = 1; if (ME) toggleCheck(id);
+    const m = LOC.mk.me; if (m) { m.act = actFor(it[1]); m.actUntil = Date.now() + 20000; }
+    LOC.last = 0; shareLoc(); toast(`도착 · ${it[1]}`);
+  });
+}
+/* 내가 걸은 길 기록(이 폰에만) */
+const trk = ymd => { try { return JSON.parse(localStorage.getItem("trk:" + ymd) || "[]"); } catch (e) { return []; } };
+function trackPush(p) {
+  const k = "trk:" + tY(), a = trk(tY()), L = a[a.length - 1];
+  if (L && distM(L, p) < 12) return;
+  a.push([+p[0].toFixed(6), +p[1].toFixed(6), Date.now()]); try { localStorage.setItem(k, JSON.stringify(a)); } catch (e) {}
+}
+const walkKm = pts => { let s = 0; for (let i = 1; i < pts.length; i++) { const d = distM(pts[i-1], pts[i]), dt = (pts[i][2] - pts[i-1][2]) / 1000; if (dt > 0 && d / dt < 3) s += d; } return s / 1000; };
+async function replay(di) {
+  const pts = trk(sd(DAYS[di][0])); if (pts.length < 2 || !map) return;
+  closeSheet(); stopFollow(); if (LOC.rp) LOC.rp.stop();
+  S.di = di; S.sel = -2; render(); await drawDay(false);
+  Object.values(LOC.mk).forEach(m => m.hide = true);
+  const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i-1] + distM(pts[i-1], pts[i]));
+  const total = cum[cum.length - 1], dur = Math.min(45000, Math.max(15000, total * 5));
+  const m = LOC.mk.rp = {key: "rp", els: {}, av: AV, cur: [pts[0][0], pts[0][1]], hd: bearing(pts[0], pts[1]), noIcon: true, moving: true, t: Date.now()};
+  if (!LOC.tick) LOC.tick = setInterval(() => { Object.values(LOC.mk).forEach(figPose); }, 100);
+  map.flyCameraTo({endCamera: {center: {lat: pts[0][0], lng: pts[0][1], altitude: 0}, range: 300, tilt: 62, heading: m.hd}, durationMillis: 1500});
+  await new Promise(r => setTimeout(r, 1700));
+  let stop = false, i = 0; const t0 = performance.now();
+  const end = () => {
+    m.moving = false; m.act = "h"; m.actUntil = Date.now() + 4000; LOC.rp = null;
+    toast(`${walkKm(pts).toFixed(1)}km 걸었어요`);
+    setTimeout(() => { dropPerson("rp"); Object.values(LOC.mk).forEach(x => x.hide = false); }, 4000);
+  };
+  LOC.rp = {stop: () => { stop = true; }};
+  const step = now => {
+    if (stop) return end();
+    const s = Math.min(1, (now - t0) / dur) * total;
+    while (i < cum.length - 2 && cum[i + 1] < s) i++;
+    const seg = cum[i + 1] - cum[i] || 1, f = Math.min(1, (s - cum[i]) / seg), A = pts[i], B = pts[i + 1];
+    m.cur = [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f];
+    const want = bearing(A, B); m.hd = (m.hd + (((want - m.hd + 540) % 360) - 180) * 0.08 + 360) % 360;
+    map.center = {lat: m.cur[0], lng: m.cur[1], altitude: map.center?.altitude || 0}; map.heading = m.hd;
+    if (s < total) requestAnimationFrame(step); else end();
+  };
+  requestAnimationFrame(step);
+}
+/* 안전용: 아이폰 '나의 찾기' 위치 공유 안내 (잠가도 계속 공유됨) */
+function fmSheet(h, bd) {
+  h.textContent = "나의 찾기로 위치 공유";
+  bd.innerHTML = `<div class="who"><p class="wt">이 앱은 화면이 켜져 있을 때만 위치를 보내요. 폰을 잠가도 서로 위치가 보이게 하려면 나의 찾기에서 한 번만 공유해 두세요.</p>
+    <ol class="fms"><li>아래 버튼으로 나의 찾기 열기</li><li>사람 → + → 위치 공유</li><li>상대를 고르고 '무기한 공유'</li></ol>
+    <button class="btn" id="fmo" style="width:100%;margin-top:14px">나의 찾기 열기</button><button class="btn2" id="fmd" style="width:100%;margin-top:8px">이미 했어요</button></div>`;
+  localStorage.setItem("fmShown", "1");
+  bd.querySelector("#fmo").onclick = () => { location.href = "findmy://"; };
+  bd.querySelector("#fmd").onclick = () => closeSheet();
+}
+/* 상대 캐릭터 눌렀을 때 */
+function whoSheet(h, bd) {
+  const o = LOC.mk[LOC.who]; if (!o) return closeSheet();
+  h.textContent = o.name || "";
+  const d = LOC.me ? distM(LOC.me, o.cur) : null, ds = d == null ? "" : d < 1000 ? `${Math.round(d)}m` : `${(d / 1000).toFixed(1)}km`;
+  bd.innerHTML = `<div class="who"><p class="wt">마지막 위치 ${agoTxt(o.t)}</p>${d != null ? `<p class="wd"><b class="raw">${ds}</b> · 걸어서 ${Math.max(1, Math.round(d / 80))}분</p>` : ""}
+    <button class="btn" id="wgo" style="width:100%;margin-top:14px">만나러 가기</button><button class="btn2" id="wsee" style="width:100%;margin-top:8px">지도에서 보기</button></div>`;
+  bd.querySelector("#wgo").onclick = () => open(`https://www.google.com/maps/dir/?api=1&destination=${o.cur[0]},${o.cur[1]}&travelmode=walking`, "_blank", "noopener");
+  bd.querySelector("#wsee").onclick = () => { closeSheet(); stopFollow(); map.flyCameraTo({endCamera: {center: {lat: o.cur[0], lng: o.cur[1], altitude: 0}, range: 360, tilt: 62, heading: map.heading || 0}, durationMillis: 1800}); };
 }
 /* 따라가기: 내 사람 등 뒤에서 낮게 */
 function follow() { const m = LOC.mk.me; if (!m || !map) return; map.center = {lat: m.cur[0], lng: m.cur[1], altitude: map.center?.altitude || 0}; map.heading = m.hd; map.range = 320; map.tilt = 62; }
@@ -576,20 +705,22 @@ function startFollow() {
 function stopFollow() { if (!LOC.follow) return; LOC.follow = false; $("#me")?.classList.remove("fl"); }
 async function shareLoc() {
   if (!SB || !ME || !LOC.me || Date.now() - LOC.last < 20000) return; LOC.last = Date.now();
-  await SB.from("bookings").upsert({id: "loc:" + ME, st: "loc", codes: {lat: LOC.me[0], lng: LOC.me[1], t: Date.now(), av: AV}, memo: "", by: ME});
+  await SB.from("bookings").upsert({id: "loc:" + ME, st: "loc", codes: {lat: LOC.me[0], lng: LOC.me[1], t: Date.now(), av: AV, nm: myName(), act: LOC.mk.me?.act || null, au: LOC.mk.me?.actUntil || 0}, memo: "", by: ME});
 }
 async function pollLoc() {
   if (!SB || !ME) return;
   const {data} = await SB.from("bookings").select("*").like("id", "loc:%");
-  (data || []).forEach(r => { if (r.id === "loc:" + ME || !r.codes || Date.now() - r.codes.t > 30*60000) return; placePerson(r.id, r.codes.lat, r.codes.lng, "#2b2724", r.codes.av || "d"); });
+  (data || []).forEach(r => { if (r.id === "loc:" + ME || !r.codes || Date.now() - r.codes.t > 30*60000) return; placePerson(r.id, r.codes.lat, r.codes.lng, "#2b2724", r.codes.av || "d", {name: r.codes.nm || r.id.slice(4).split("@")[0], t: r.codes.t, ...(r.codes.act && r.codes.au > Date.now() ? {act: r.codes.act, actUntil: r.codes.au} : {})}); });
+  meetCheck();
 }
 function toggleMe() {
   const btn = $("#me");
+  if (LOC.rp) return LOC.rp.stop();
   if (LOC.on) { if (!LOC.me || !map) return; if (LOC.follow) { stopFollow(); map.flyCameraTo({endCamera: {center: {lat: LOC.me[0], lng: LOC.me[1], altitude: 0}, range: innerWidth < 761 ? 900 : 700, tilt: 55, heading: map.heading || 20}, durationMillis: 1800}); } else startFollow(); return; }
   if (!navigator.geolocation) return toast("이 폰에서는 위치를 쓸 수 없어요");
   LOC.on = true; btn.classList.add("on"); localStorage.setItem("tripLoc", "1");
   LOC.watch = navigator.geolocation.watchPosition(p => {
-    LOC.me = [p.coords.latitude, p.coords.longitude]; placePerson("me", LOC.me[0], LOC.me[1], "#d4692e"); shareLoc();
+    LOC.me = [p.coords.latitude, p.coords.longitude]; placePerson("me", LOC.me[0], LOC.me[1], "#d4692e"); trackPush(LOC.me); arriveCheck(); meetCheck(); shareLoc();
     if (LOC.first) { LOC.first = false; map && map.flyCameraTo({endCamera: {center: {lat: LOC.me[0], lng: LOC.me[1], altitude: 0}, range: innerWidth < 761 ? 900 : 700, tilt: 55, heading: 20}, durationMillis: 2400}); }
   }, err => { if (err.code !== 1) return; toast("위치 권한을 허용해 주세요"); LOC.on = false; btn.classList.remove("on"); localStorage.removeItem("tripLoc"); }, {enableHighAccuracy: true, maximumAge: 5000});
   pollLoc(); LOC.poll = setInterval(pollLoc, 20000);
@@ -599,7 +730,7 @@ function meButton() {
   const b = document.createElement("button"); b.id = "me"; b.setAttribute("aria-label", "우리 위치");
   b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7"/></svg>';
   b.onclick = toggleMe; document.body.append(b);
-  if (localStorage.getItem("tripLoc")) { LOC.first = false; toggleMe(); }
+  if (localStorage.getItem("tripLoc") || !localStorage.getItem("locAsked")) { localStorage.setItem("locAsked", "1"); LOC.first = false; toggleMe(); }
 }
 function goNav() {
   const [, , stay, items] = day(), it = S.sel >= 0 ? items[S.sel] : null;
@@ -823,6 +954,8 @@ async function openSheet(kind) {
   const el = sheetEl(), h = el.querySelector("h2"), bd = el.querySelector(".bd");
   el.classList.add("on");
   if (kind === "plan" || kind === "set") return planSheet(h, bd, kind === "set");
+  if (kind === "who") return whoSheet(h, bd);
+  if (kind === "fm") return fmSheet(h, bd);
   try { await sb(); } catch (e) { SB = null; }
   if (!SB) { h.textContent = "연결 안 됨"; bd.innerHTML = '<p class="note">저장 공간에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.</p>'; return; }
   if (!ME || kind === "login") return loginSheet(h, bd, kind === "login" ? "" : kind);
@@ -848,18 +981,19 @@ function planSheet(h, bd, set) {
   h.textContent = set ? "설정" : "전체 일정";
   if (set) {
     bd.innerHTML = `<div class="tm"><input class="ef" id="tn" placeholder="이름" value="${esc(TRIPN || H.trip.n)}">
-    <div class="tr"><label><span>출발</span><input class="ef et" id="ts" type="date" value="${sd(DAYS[0][0])}"></label><i>–</i><label><span>도착</span><input class="ef et" id="te" type="date" value="${sd(DAYS[DAYS.length-1][0])}"></label><button id="tsv" style="display:none">저장</button></div></div><div class="lg av"><span>내 캐릭터</span>${["a","b","c","d"].map(k => `<button data-av="${k}" class="${AV === k ? "on" : ""}"><img src="models/p/${k}.jpg" alt=""></button>`).join("")}</div><div class="lg"><span>언어</span><button data-lang="ko" class="${LANG === "ko" ? "on" : ""}">한국어</button><button data-lang="en" class="${LANG === "en" ? "on" : ""}">English</button></div><div class="lg acc"><span>${ME ? esc(ME) : "로그인 안 됨"}</span><button id="acc">${ME ? "로그아웃" : "로그인"}</button></div>`;
-    bd.onclick = async e => { if (e.target.id === "tsv") { await saveMeta(bd); return bd._saved && bd._saved(); } if (e.target.id === "acc") { if (!ME) return openSheet("login"); try { await SB.auth.signOut(); } catch (x) {} ME = null; return location.reload(); } const lg = e.target.closest("[data-lang]"); if (lg) return setLang(lg.dataset.lang); const av = e.target.closest("[data-av]"); if (av) { AV = av.dataset.av; localStorage.setItem("av", AV); bd.querySelectorAll("[data-av]").forEach(b => b.classList.toggle("on", b === av)); if (LOC.me) { placePerson("me", LOC.me[0], LOC.me[1]); LOC.last = 0; shareLoc(); } } };
+    <div class="tr"><label><span>출발</span><input class="ef et" id="ts" type="date" value="${sd(DAYS[0][0])}"></label><i>–</i><label><span>도착</span><input class="ef et" id="te" type="date" value="${sd(DAYS[DAYS.length-1][0])}"></label><button id="tsv" style="display:none">저장</button></div></div><div class="lg"><span>내 이름</span><input class="ef nmi" id="nm" value="${esc(myName())}"></div><div class="lg av"><span>내 캐릭터</span>${["a","b","c","d"].map(k => `<button data-av="${k}" class="${AV === k ? "on" : ""}"><img src="models/p/${k}.jpg" alt=""></button>`).join("")}</div><div class="lg"><span>언어</span><button data-lang="ko" class="${LANG === "ko" ? "on" : ""}">한국어</button><button data-lang="en" class="${LANG === "en" ? "on" : ""}">English</button></div><div class="lg"><span>잠가도 위치 공유</span><button data-fm>나의 찾기</button></div><div class="lg acc"><span>${ME ? esc(ME) : "로그인 안 됨"}</span><button id="acc">${ME ? "로그아웃" : "로그인"}</button></div>`;
+    bd.onclick = async e => { if (e.target.id === "tsv") { await saveMeta(bd); return bd._saved && bd._saved(); } if (e.target.closest("[data-fm]")) return openSheet("fm"); if (e.target.id === "acc") { if (!ME) return openSheet("login"); try { await SB.auth.signOut(); } catch (x) {} ME = null; return location.reload(); } const lg = e.target.closest("[data-lang]"); if (lg) return setLang(lg.dataset.lang); const av = e.target.closest("[data-av]"); if (av) { AV = av.dataset.av; localStorage.setItem("av", AV); bd.querySelectorAll("[data-av]").forEach(b => b.classList.toggle("on", b === av)); if (LOC.me) { placePerson("me", LOC.me[0], LOC.me[1]); LOC.last = 0; shareLoc(); } } };
+    bd.querySelector("#nm").onchange = e => { localStorage.setItem("nm", e.target.value.trim()); LOC.last = 0; shareLoc(); toast("저장했어요"); };
     const tv = () => ["#tn", "#ts", "#te"].map(q => bd.querySelector(q).value).join("|"); let t0 = tv();
     bd.querySelector(".tm").oninput = () => { bd.querySelector("#tsv").style.display = tv() === t0 ? "none" : ""; };
     bd._saved = () => { t0 = tv(); bd.querySelector("#tsv").style.display = "none"; };
     bd.scrollTop = 0; return;
   }
   bd.innerHTML = DAYS.map((d, k) => { const x = pd(d[0]);
-    return `<div class="grp"><b>${x.getMonth()+1}월 ${x.getDate()}일<small>${DOW[x.getDay()]}요일 · ${CITY[d[1]][0]}</small></b><button class="ed" data-ed="${k}">고치기</button></div>` +
+    return `<div class="grp"><b>${x.getMonth()+1}월 ${x.getDate()}일<small>${DOW[x.getDay()]}요일 · ${CITY[d[1]][0]}</small></b><span class="eds">${(() => { const P = trk(sd(d[0])); return P.length > 2 ? `<button class="ed" data-rp="${k}">걸은 길 ${walkKm(P).toFixed(1)}km</button>` : ""; })()}<button class="ed" data-ed="${k}">고치기</button></span></div>` +
       (d[3].length ? d[3].map((it, i) => `<button class="pr${CHK[`${d[0]}#${i}`] ? " done" : ""}" data-go="${k}:${i}"><span>${it[0] || "–"}</span><span class="t">${esc(it[1])}</span></button>`).join("") : `<button class="pr" data-go="${k}:-2"><span>–</span><span class="t" style="color:var(--sub)">정해진 일정 없음</span></button>`);
   }).join("");
-  bd.onclick = async e => { const ed = e.target.closest("[data-ed]"); if (ed) { S.di = +ed.dataset.ed; S.sel = -2; render(); drawDay(false); return openSheet("edit"); } const b = e.target.closest("[data-go]"); if (!b) return; const [k, i] = b.dataset.go.split(":").map(Number); closeSheet(); S.di = k; S.sel = i; render(); drawDay(true); };
+  bd.onclick = async e => { const rp = e.target.closest("[data-rp]"); if (rp) return replay(+rp.dataset.rp); const ed = e.target.closest("[data-ed]"); if (ed) { S.di = +ed.dataset.ed; S.sel = -2; render(); drawDay(false); return openSheet("edit"); } const b = e.target.closest("[data-go]"); if (!b) return; const [k, i] = b.dataset.go.split(":").map(Number); closeSheet(); S.di = k; S.sel = i; render(); drawDay(true); };
   bd.scrollTop = 0;
 }
 

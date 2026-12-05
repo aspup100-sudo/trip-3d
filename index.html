@@ -89,7 +89,7 @@ gmp-map-3d{width:100%;height:100%}
 .top .hd span{font-size:.72rem;color:var(--or);font-weight:600}
 .top ul{list-style:none;margin:0;padding:0;overflow:auto;scrollbar-width:none}
 .top ul::-webkit-scrollbar{display:none}
-.row{display:grid;grid-template-columns:52px 1fr 30px;gap:12px;align-items:center;width:100%;text-align:left;padding:7px 6px;border-radius:14px}
+.row{display:grid;grid-template-columns:52px 1fr auto auto;gap:12px;align-items:center;width:100%;text-align:left;padding:7px 6px;border-radius:14px}
 .row .th{width:52px;height:52px;border-radius:13px;background:var(--tile);display:grid;place-items:center;align-content:center;font-size:.76rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
 .row .th small{font-size:.6rem;color:var(--sub);font-weight:600}
 .row .tt{font-size:.82rem;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -144,7 +144,7 @@ gmp-map-3d{width:100%;height:100%}
   .days{top:calc(80px + env(safe-area-inset-top))}
   .car{display:flex;position:absolute;left:0;right:0;bottom:calc(92px + env(safe-area-inset-bottom));gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 16px 8px;scrollbar-width:none}
   .car::-webkit-scrollbar{display:none}
-  .cd{flex:0 0 calc(100% - 40px);scroll-snap-align:center;display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--card);border-radius:18px;padding:10px 14px 10px 10px;box-shadow:var(--sh)}
+  .cd{flex:0 0 calc(100% - 40px);scroll-snap-align:center;display:grid;grid-template-columns:52px 1fr auto auto;gap:12px;align-items:center;text-align:left;background:var(--card);border-radius:18px;padding:10px 14px 10px 10px;box-shadow:var(--sh)}
   .cd .th{width:52px;height:52px;border-radius:13px;background:var(--tile);display:grid;place-items:center;align-content:center;font-size:.76rem;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
   .cd .th small{font-size:.6rem;color:var(--sub);font-weight:600}
   .cd .tt{display:block;font-size:.9rem;font-weight:700;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -190,6 +190,7 @@ textarea.fld{height:auto;min-height:88px;padding:12px 14px;line-height:1.5;resiz
 .cd2 button{font-size:.74rem;font-weight:700;color:var(--or)}
 .bk p{margin:8px 0 0;font-size:.8rem;color:var(--sub);line-height:1.55}
 .bk .ed{margin-top:8px;font-size:.78rem;font-weight:700;color:var(--or)}
+.cam{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--sub);margin-right:2px}.cam svg{width:19px;height:19px}
 .chk{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:transparent}
 .chk.on{background:#3c6b3a;border-color:#3c6b3a;color:#fff}
 .chk svg{width:15px;height:15px}
@@ -325,11 +326,11 @@ function render() {
   ${stay ? `<section class="stay c"><div class="k">오늘 밤 숙소</div><div class="o">${esc(stay[0])}</div><p>${esc(stay[3]||"")}${stay[4] ? `<br>${md(stay[4])} 체크아웃` : ""}</p></section>` : ""}
 
   <section class="top c"><div class="hd">오늘 일정${items.length ? `<span>${items.length}개</span>` : ""}</div>
-    <ul id="list">${items.map((it, k) => `<li><button class="row" data-i="${k}"><span class="th">${it[0] || "–"}${n[k] ? `<small>${n[k]}번</small>` : isLeg(it) ? "<small>이동</small>" : isFly(it) ? "<small>항공</small>" : ""}</span><span><span class="tt">${esc(it[1])}</span>${legSub(it) ? `<span class="sb">${esc(legSub(it))}</span>` : ""}</span><span class="chk" data-ck="${date}#${k}">${CHECK}</span></button></li>`).join("")}
+    <ul id="list">${items.map((it, k) => `<li><button class="row" data-i="${k}"><span class="th">${it[0] || "–"}${n[k] ? `<small>${n[k]}번</small>` : isLeg(it) ? "<small>이동</small>" : isFly(it) ? "<small>항공</small>" : ""}</span><span><span class="tt">${esc(it[1])}</span>${legSub(it) ? `<span class="sb">${esc(legSub(it))}</span>` : ""}</span>${it[2] && !isLeg(it) ? `<span class="cam" data-cam="${k}">${CAM}</span>` : ""}<span class="chk" data-ck="${date}#${k}">${CHECK}</span></button></li>`).join("")}
     ${stay ? `<li><button class="row" data-i="-1"><span class="th" style="background:var(--dark);color:#fff">숙소</span><span><span class="tt">${esc(stay[0])}</span></span>${I.chev}</button></li>` : ""}</ul>
   </section>
 
-  <div class="car" id="car">${items.map((it, k) => `<button class="cd" data-i="${k}"><span class="th">${it[0] || "–"}${n[k] ? `<small>${n[k]}번</small>` : isLeg(it) ? "<small>이동</small>" : isFly(it) ? "<small>항공</small>" : ""}</span><span class="tx"><span class="tt">${esc(it[1])}</span>${legSub(it) ? `<span class="sb">${esc(legSub(it))}</span>` : ""}</span><span class="chk" data-ck="${date}#${k}">${CHECK}</span></button>`).join("")}${stay ? `<button class="cd" data-i="-1"><span class="th" style="background:var(--dark);color:#fff">숙소</span><span class="tx"><span class="tt">${esc(stay[0])}</span><span class="sb">${esc(stay[3]||"")}</span></span></button>` : ""}</div>
+  <div class="car" id="car">${items.map((it, k) => `<button class="cd" data-i="${k}"><span class="th">${it[0] || "–"}${n[k] ? `<small>${n[k]}번</small>` : isLeg(it) ? "<small>이동</small>" : isFly(it) ? "<small>항공</small>" : ""}</span><span class="tx"><span class="tt">${esc(it[1])}</span>${legSub(it) ? `<span class="sb">${esc(legSub(it))}</span>` : ""}</span>${it[2] && !isLeg(it) ? `<span class="cam" data-cam="${k}">${CAM}</span>` : ""}<span class="chk" data-ck="${date}#${k}">${CHECK}</span></button>`).join("")}${stay ? `<button class="cd" data-i="-1"><span class="th" style="background:var(--dark);color:#fff">숙소</span><span class="tx"><span class="tt">${esc(stay[0])}</span><span class="sb">${esc(stay[3]||"")}</span></span></button>` : ""}</div>
 
   <nav class="nav">
     <a class="on" data-sheet="">${I.home}오늘</a><a data-sheet="plan">${I.cal}일정</a>
@@ -338,10 +339,10 @@ function render() {
   </nav>`;
 
   $("#days").onclick = e => { const b = e.target.closest("[data-d]"); if (!b) return; S.di = +b.dataset.d; S.sel = -2; render(); drawDay(true); };
-  $("#list").onclick = e => { const c = e.target.closest("[data-ck]"); if (c) return toggleCheck(c.dataset.ck); const b = e.target.closest("[data-i]"); if (b) select(+b.dataset.i); };
+  $("#list").onclick = e => { const cm = e.target.closest("[data-cam]"); if (cm) return pickPhoto(+cm.dataset.cam); const c = e.target.closest("[data-ck]"); if (c) return toggleCheck(c.dataset.ck); const b = e.target.closest("[data-i]"); if (b) select(+b.dataset.i); };
   $("#orbit").onclick = orbit;
   const car = $("#car");
-  car.onclick = e => { const c = e.target.closest("[data-ck]"); if (c) return toggleCheck(c.dataset.ck); const b = e.target.closest("[data-i]"); if (b) { select(+b.dataset.i); b.scrollIntoView({inline: "center", block: "nearest", behavior: "smooth"}); } };
+  car.onclick = e => { const cm = e.target.closest("[data-cam]"); if (cm) return pickPhoto(+cm.dataset.cam); const c = e.target.closest("[data-ck]"); if (c) return toggleCheck(c.dataset.ck); const b = e.target.closest("[data-i]"); if (b) { select(+b.dataset.i); b.scrollIntoView({inline: "center", block: "nearest", behavior: "smooth"}); } };
   let ct; car.onscroll = () => { clearTimeout(ct); ct = setTimeout(() => {
     const mid = car.scrollLeft + car.clientWidth/2; let best = null, bd = 1e9;
     car.querySelectorAll(".cd").forEach(c => { const d = Math.abs(c.offsetLeft + c.offsetWidth/2 - mid); if (d < bd) { bd = d; best = c; } });
@@ -384,6 +385,7 @@ function overview() {
   const P = items.filter(i => i[2]).map(i => ({lat: i[2], lng: i[3]}));
   items.forEach(i => { if (isLeg(i)) P.push({lat: i[5], lng: i[6]}); });
   if (stay) P.push({lat: stay[1], lng: stay[2]});
+  for (let j = P.length - 1; j >= 0; j--) if (Math.abs(P[j].lat - CITY[city][2]) > 2 || Math.abs(P[j].lng - CITY[city][3]) > 2) P.splice(j, 1);
   if (!P.length) return {center: {lat: CITY[city][2], lng: CITY[city][3], altitude: 0}, range: 6000, tilt: 50, heading: 15};
   const la = P.reduce((a,p) => a+p.lat, 0)/P.length, ln = P.reduce((a,p) => a+p.lng, 0)/P.length;
   const far = Math.max(...P.map(p => Math.hypot((p.lat-la)*111000, (p.lng-ln)*111000*Math.cos(la*Math.PI/180))));
@@ -417,7 +419,7 @@ function orbit() { if (map) map.flyCameraAround({camera: selCam(), durationMilli
 
 async function drawDay(animate) {
   if (!M3) return;
-  markers.forEach(m => m.remove()); markers = []; if (line) { line.remove(); line = null; } clearLeg();
+  markers.forEach(m => m.remove()); markers = []; if (line) { line.remove(); line = null; } clearLeg(); dayLayer.forEach(e => e.remove()); dayLayer = []; dayTok++;
   const {Marker3DInteractiveElement, Polyline3DElement} = M3;
   const {PinElement} = await google.maps.importLibrary("marker");
   const [, , stay, items] = day(), n = N();
@@ -430,16 +432,52 @@ async function drawDay(animate) {
   items.forEach((it, k) => { if (isFly(it) && !items.slice(0, k).some(o => isFly(o) && o[2] === it[2])) add(it[2], it[3], "#2b2724", "✈", k); });
   if (stay) add(stay[1], stay[2], "#2b2724", "H", -1);
   const P = items.filter(i => i[2] && !isLeg(i) && !isFly(i));
-  if (P.length > 1) {
-    line = new Polyline3DElement({path: P.map(p => ({lat: p[2], lng: p[3], altitude: 6})), altitudeMode: "RELATIVE_TO_GROUND", strokeColor: "#d4692e", outerColor: "#fbf8f4", outerWidth: .3, strokeWidth: 8, drawsOccludedSegments: true});
-    map.append(line);
-  }
+  if (P.length > 1) dayRoute(P, day()[0], Polyline3DElement);
   if (S.sel >= 0 && isLeg(items[S.sel])) await showLeg();
+  drawPhotos();
   if (animate) fly();
 }
 
 /* 이동 일정: 고른 때만 실제 대중교통 경로 */
-let legLayer = [], legPts = null, legTok = 0;
+let legLayer = [], legPts = null, legTok = 0, dayLayer = [], dayTok = 0;
+/* 장소 사이: 가까우면 걷는 길, 멀면 대중교통 실제 경로 */
+async function pairRoute(a, b, date) {
+  const ck = "pr1:" + [date, a[0], a[2], a[3], b[2], b[3]].join(",");
+  try { const c = JSON.parse(localStorage.getItem(ck)); if (c) return c; } catch (e) {}
+  const {Route} = await google.maps.importLibrary("routes");
+  const dist = Math.hypot((a[2]-b[2])*111000, (a[3]-b[3])*111000*Math.cos(a[2]*Math.PI/180));
+  const o = {lat: a[2], lng: a[3]}, d = {lat: b[2], lng: b[3]};
+  const dep = new Date(`${date}T${a[0] || "12:00"}:00-05:00`);
+  const tries = dist < 1600 ? [{travelMode: "WALKING"}] : [{travelMode: "TRANSIT", ...(dep > new Date() ? {departureTime: dep} : {})}, {travelMode: "TRANSIT"}, {travelMode: "WALKING"}];
+  for (const t of tries) {
+    try {
+      const {routes} = await Route.computeRoutes({origin: o, destination: d, ...t, fields: ["path", "legs"]});
+      const r = routes && routes[0]; if (!r) continue;
+      const segs = [];
+      for (const st of r.legs[0].steps) {
+        const p = (st.path || []).map(llOf).map(([x, y]) => [+x.toFixed(5), +y.toFixed(5)]); if (!p.length) continue;
+        const ln = st.transitDetails && st.transitDetails.transitLine;
+        const g = ln ? {w: 0, c: ln.color && ln.color !== "#000000" ? ln.color : "#2b2724", p} : {w: 1, p};
+        const last = segs[segs.length - 1];
+        if (g.w && last && last.w) last.p.push(...p); else segs.push(g);
+      }
+      if (!segs.length) continue;
+      try { localStorage.setItem(ck, JSON.stringify(segs)); } catch (e) {}
+      return segs;
+    } catch (e) { console.warn("pair", e.message); }
+  }
+  return null;
+}
+async function dayRoute(P, date, Polyline3DElement) {
+  const tok = ++dayTok;
+  const res = await Promise.all(P.slice(1).map((b, j) => pairRoute(P[j], b, date).catch(() => null)));
+  if (tok !== dayTok) return;
+  res.forEach((segs, j) => {
+    const a = P[j], b = P[j+1];
+    const parts = segs || [{w: 1, p: [[a[2], a[3]], [b[2], b[3]]]}];
+    parts.forEach(g => { const e = new Polyline3DElement({path: g.p.map(([lat, lng]) => ({lat, lng, altitude: 5})), altitudeMode: "RELATIVE_TO_GROUND", strokeColor: g.w ? "#d4692e" : g.c, outerColor: "#fbf8f4", outerWidth: .35, strokeWidth: g.w ? 7 : 10, drawsOccludedSegments: true}); map.append(e); dayLayer.push(e); });
+  });
+}
 function clearLeg() { legLayer.forEach(e => e.remove()); legLayer = []; legPts = null; }
 const nz = s => String(s || "").toLowerCase().replace(/^line\s*/, "").replace(/[^a-z0-9가-힣]/g, "");
 function lineHit(label, t) {
@@ -526,6 +564,7 @@ async function start() {
 /* ───────── shared storage (Supabase): photos, check-offs, booking notes ───────── */
 const SB_URL = "https://vlnuuowhjuybovbnlhli.supabase.co", SB_KEY = "sb_publishable_U8wB-a_Wwt2QWwyreCeSIQ_g7IALd_g";
 let SB = null, ME = null, CHK = {}, BKO = {}, MEM = [];
+const CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2000); }
 async function sb() {
@@ -542,7 +581,7 @@ async function loadAll() {
   CHK = {}; (c.data || []).forEach(r => { if (r.done) CHK[r.id] = r; });
   BKO = {}; (b.data || []).forEach(r => BKO[r.id] = r);
   MEM = m.data || [];
-  markChecks();
+  markChecks(); drawPhotos();
 }
 const ckey = k => `${day()[0]}#${k}`;
 function markChecks() { document.querySelectorAll("[data-ck]").forEach(b => b.classList.toggle("on", !!CHK[b.dataset.ck])); }
@@ -623,14 +662,62 @@ async function photoSheet(h, bd) {
         if (error) throw error; MEM.push(data);
       } catch (err) { toast("올리지 못한 사진이 있어요"); }
     }
-    photoSheet(h, bd);
+    photoSheet(h, bd); drawPhotos();
   };
   bd.querySelectorAll("[data-ph]").forEach(b => b.onclick = async () => {
     const m = MEM.find(z => z.id === b.dataset.ph);
     bd.innerHTML = `<img class="big" alt="" src="${await photoUrl(m.path)}"><div style="display:flex;gap:8px;margin-top:12px"><button class="btn l" id="bk" style="flex:1">목록</button><button class="btn l" id="del" style="flex:1;color:#b3402a">삭제</button></div>`;
     bd.querySelector("#bk").onclick = () => photoSheet(h, bd);
-    bd.querySelector("#del").onclick = async () => { await SB.storage.from("photos").remove([m.path]); await SB.from("memories").delete().eq("id", m.id); MEM = MEM.filter(z => z.id !== m.id); photoSheet(h, bd); };
+    bd.querySelector("#del").onclick = async () => { await SB.storage.from("photos").remove([m.path]); await SB.from("memories").delete().eq("id", m.id); MEM = MEM.filter(z => z.id !== m.id); photoSheet(h, bd); drawPhotos(); };
   });
+}
+let photoLayer = [], photoTok = 0;
+function pickPhoto(k) {
+  if (!ME) return openSheet("login");
+  let inp = $("#camup");
+  if (!inp) { inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.multiple = true; inp.id = "camup"; inp.hidden = true; document.body.append(inp); }
+  inp.value = ""; inp.dataset.k = k; inp.dataset.d = day()[0];
+  inp.onchange = async () => {
+    const files = [...inp.files], kk = +inp.dataset.k, date = inp.dataset.d; if (!files.length) return;
+    toast(`${files.length}장 올리는 중`); let bad = 0;
+    for (const f of files) {
+      try {
+        const blob = await shrink(f), path = `${date}/${crypto.randomUUID()}.jpg`;
+        const up = await SB.storage.from("photos").upload(path, blob, {contentType: "image/jpeg"}); if (up.error) throw up.error;
+        const {data, error} = await SB.from("memories").insert({day: date, item: kk, path, by: ME}).select().single(); if (error) throw error; MEM.push(data);
+      } catch (e) { bad++; }
+    }
+    toast(bad ? "올리지 못한 사진이 있어요" : "올렸어요"); drawPhotos();
+  };
+  inp.click();
+}
+async function bubble(url, n) {
+  const img = new Image(); img.crossOrigin = "anonymous";
+  await new Promise((r, j) => { img.onload = r; img.onerror = j; img.src = url; });
+  const c = document.createElement("canvas"); c.width = c.height = 168; const g = c.getContext("2d");
+  g.beginPath(); g.arc(84, 84, 80, 0, 7); g.fillStyle = "#fbf8f4"; g.fill();
+  g.save(); g.beginPath(); g.arc(84, 84, 72, 0, 7); g.clip();
+  const k = Math.max(144 / img.width, 144 / img.height), w = img.width * k, h = img.height * k; g.drawImage(img, 84 - w/2, 84 - h/2, w, h); g.restore();
+  if (n > 1) { g.beginPath(); g.arc(138, 30, 24, 0, 7); g.fillStyle = "#d4692e"; g.fill(); g.lineWidth = 5; g.strokeStyle = "#fbf8f4"; g.stroke(); g.fillStyle = "#fff"; g.font = "700 24px -apple-system,system-ui,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(n), 138, 31); }
+  const o = document.createElement("canvas"); o.width = o.height = 104; o.getContext("2d").drawImage(c, 0, 0, 104, 104);
+  return o.toDataURL("image/png");
+}
+async function drawPhotos() {
+  photoLayer.forEach(e => e.remove()); photoLayer = []; const tok = ++photoTok;
+  if (!map || !M3 || !SB || !ME) return;
+  const [date, , , items] = day();
+  const by = {}; MEM.filter(m => m.day === date && m.item != null && items[m.item] && items[m.item][2] && !isLeg(items[m.item])).forEach(m => (by[m.item] = by[m.item] || []).push(m));
+  for (const k of Object.keys(by)) {
+    const L = by[k], it = items[k];
+    try {
+      const src = await bubble(await photoUrl(L[L.length - 1].path), L.length);
+      if (tok !== photoTok) return;
+      const mk = new M3.Marker3DInteractiveElement({position: {lat: it[2], lng: it[3], altitude: 110}, altitudeMode: "RELATIVE_TO_MESH", extruded: true, drawsWhenOccluded: true, sizePreserved: true});
+      const t = document.createElement("template"), im = document.createElement("img"); im.src = src; im.width = im.height = 64; t.content.append(im); mk.append(t);
+      mk.addEventListener("gmp-click", () => { S.sel = +k; focusCard(); openSheet("photos"); });
+      map.append(mk); photoLayer.push(mk);
+    } catch (e) { console.warn("photo", e); }
+  }
 }
 function shrink(file) {
   return new Promise((res, rej) => { const img = new Image(); img.onload = () => {

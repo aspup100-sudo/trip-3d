@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>3D로 보기</title>
+<style>
+:root{color-scheme:light dark;--acc:#cf5f33}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0d0f12;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased}
+#map{position:fixed;inset:0}
+gmp-map-3d{width:100%;height:100%}
+.card{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:420px;margin:0 auto;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:22px;padding:16px 18px;color:#2a2420;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;transform:translateY(14px);transition:.5s}
+.card.on{opacity:1;transform:none}
+.card .t{font-size:.78rem;font-weight:700;color:var(--acc)}
+.card h1{margin:2px 0 10px;font-size:1.3rem;letter-spacing:-.02em}
+.row{display:flex;gap:8px}
+.row a,.row button{flex:1;display:flex;align-items:center;justify-content:center;height:42px;border-radius:12px;font:inherit;font-size:.9rem;font-weight:600;text-decoration:none;border:0;cursor:pointer}
+.pri{background:#2a2420;color:#fff}.sec{background:#efe7dc;color:#2a2420}
+.top{position:fixed;top:calc(12px + env(safe-area-inset-top));left:12px;display:flex;gap:8px}
+.top a,.top button{height:38px;padding:0 14px;border-radius:999px;border:0;background:rgba(255,255,255,.92);color:#2a2420;font:inherit;font-size:.85rem;font-weight:600;display:flex;align-items:center;text-decoration:none;cursor:pointer}
+.msg{position:fixed;inset:0;display:grid;place-items:center;color:#ddd;padding:24px;text-align:center;line-height:1.6}
+@media(prefers-color-scheme:dark){.card{background:rgba(30,27,25,.92);color:#f3ebe0}.sec{background:#3a332d;color:#f3ebe0}.pri{background:#f3ebe0;color:#2a2420}}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="top"><button id="back" type="button">← 앱으로</button><button id="again" type="button">다시 날기</button></div>
+<div class="card" id="card"><div class="t" id="city"></div><h1 id="name"></h1>
+  <div class="row"><button class="sec" id="orbit" type="button">한 바퀴 돌기</button><a class="pri" id="gm" target="_blank" rel="noopener">구글 지도</a></div></div>
+<script>
+const KEY = "YOUR_GOOGLE_MAPS_API_KEY";
+const CITY = {nyc:["뉴욕",40.7350,-73.9950],dc:["워싱턴 DC",38.8960,-77.0280],tor:["토론토",43.6510,-79.3830]};
+const q = new URLSearchParams(location.search);
+const $ = id => document.getElementById(id);
+$("back").onclick = () => history.length > 1 ? history.back() : window.close();
+
+if (!KEY || KEY.startsWith("YOUR_")) {
+  document.body.insertAdjacentHTML("beforeend", '<div class="msg">구글 지도 API 키가 아직 없어요.</div>');
+} else {
+  (g=>{var h,a,k,p="The Google Maps JavaScript API",c="google",l="importLibrary",q="__ib__",m=document,b=window;b=b[c]||(b[c]={});var d=b.maps||(b.maps={}),r=new Set,e=new URLSearchParams,u=()=>h||(h=new Promise(async(f,n)=>{await (a=m.createElement("script"));e.set("libraries",[...r]+"");for(k in g)e.set(k.replace(/[A-Z]/g,t=>"_"+t[0].toLowerCase()),g[k]);e.set("callback",c+".maps."+q);a.src=`https://maps.${c}apis.com/maps/api/js?`+e;d[q]=f;a.onerror=()=>h=n(Error(p+" could not load."));a.nonce=m.querySelector("script[nonce]")?.nonce||"";m.head.append(a)}));d[l]?console.warn(p+" only loads once. Ignoring:",g):d[l]=(f,...n)=>r.add(f)&&u().then(()=>d[l](f,...n))})({key: KEY, v: "beta", language: "ko", region: "US"});
+  start();
+}
+
+async function start() {
+  const places = await fetch("places.json").then(r => r.json());
+  let pl = places[q.get("id")];
+  if (!pl && q.get("lat")) pl = [q.get("n") || "", q.get("c") || "nyc", +q.get("lat"), +q.get("lng")];
+  if (!pl) pl = ["", "nyc", ...CITY.nyc.slice(1)];
+  const [name, city, lat, lng] = pl;
+  const from = places[q.get("from")];
+  const c0 = from ? {lat: from[2], lng: from[3], altitude: 0} : {lat: CITY[city][1], lng: CITY[city][2], altitude: 0};
+  const target = {center: {lat, lng, altitude: 40}, range: 520, tilt: 67, heading: 28};
+
+  const {Map3DElement, Marker3DElement} = await google.maps.importLibrary("maps3d");
+  const map = new Map3DElement({center: c0, range: from ? 2600 : 9000, tilt: from ? 45 : 20, heading: 0, mode: "SATELLITE", defaultUIHidden: true});
+  $("map").append(map);
+  if (name) {
+    const mk = new Marker3DElement({position: {lat, lng, altitude: 60}, altitudeMode: "RELATIVE_TO_GROUND", extruded: true});
+    map.append(mk);
+  }
+  $("city").textContent = CITY[city]?.[0] || "";
+  $("name").textContent = name || "도시 한 바퀴";
+  $("gm").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(lat + "," + lng);
+
+  const fly = () => {
+    $("card").classList.remove("on");
+    map.flyCameraTo({endCamera: target, durationMillis: 5200});
+  };
+  map.addEventListener("gmp-animationend", () => $("card").classList.add("on"));
+  $("again").onclick = () => { map.center = c0; map.range = 9000; map.tilt = 20; setTimeout(fly, 300); };
+  $("orbit").onclick = () => map.flyCameraAround({camera: target, durationMillis: 14000, repeatCount: 1});
+  setTimeout(fly, 1400);
+}
+</script>
+</body>
+</html>

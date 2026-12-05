@@ -176,7 +176,7 @@ gmp-map-3d{width:100%;height:100%}
 .sh .ph h2{margin:0;font-size:1.32rem;font-weight:600;letter-spacing:-.01em}
 .sh .x{width:36px;height:36px;border-radius:50%;background:var(--tile);display:grid;place-items:center;font-size:1.1rem;color:var(--sub)}
 .sh .bd{overflow:auto;padding:4px 20px 20px}
-#me{position:fixed;z-index:5;left:20px;bottom:calc(64px + env(safe-area-inset-bottom));width:48px;height:48px;border-radius:50%;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;color:var(--ink)}#me svg{width:22px;height:22px}#me.on{background:var(--sand);color:#120f0d}#me.fl{background:#f4eee6;color:#120f0d}
+#me{position:fixed;z-index:5;left:20px;bottom:calc(64px + env(safe-area-inset-bottom));width:48px;height:48px;border-radius:50%;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;color:var(--ink)}#me svg{width:22px;height:22px}#me .m1{display:none}#me.on{background:var(--sand);color:#120f0d}#me.fl{background:#1f6fe5;color:#fff}#me.fl .m0{display:none}#me.fl .m1{display:block}
 @media(max-width:760px){#me{left:auto;right:16px;bottom:calc(186px + env(safe-area-inset-bottom));width:44px;height:44px}}
 .ed{font-size:.74rem;font-weight:700;color:var(--or);padding:2px 0}
 .er{border:1px solid var(--line);border-radius:16px;padding:10px;margin:0 0 10px;background:#fff}.er .r1{display:grid;grid-template-columns:96px 1fr;gap:8px}.er .fld{height:40px;font-size:15px;padding:0 10px}.er .r2{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}.er .pl{flex:1;min-width:120px;font-size:.74rem;color:var(--sub)}.er .pl b{color:var(--ink);font-weight:600}.er .k{font-size:.66rem;font-weight:700;color:var(--sub);background:var(--tile);border-radius:6px;padding:2px 6px}.sm{white-space:nowrap;height:32px;padding:0 10px;border-radius:10px;background:var(--tile);font-size:.76rem;font-weight:700;color:var(--ink)}.sm.x{color:#b3402a}.srch{margin-top:8px}.srch button.it{display:block;width:100%;text-align:left;padding:8px 4px;border-bottom:1px solid var(--line);font-size:.82rem}.srch button.it small{display:block;color:var(--sub);font-size:.7rem}
@@ -802,7 +802,7 @@ function toggleMe() {
 function meButton() {
   if ($("#me")) return;
   const b = document.createElement("button"); b.id = "me"; b.setAttribute("aria-label", "우리 위치");
-  b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7"/></svg>';
+  b.innerHTML = '<svg class="m0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7"/></svg><svg class="m1" viewBox="0 0 24 24"><path d="M20.5 3.5L3.6 10.6c-.8.3-.7 1.5.1 1.7l6.6 1.5 1.5 6.6c.2.8 1.4.9 1.7.1z" fill="currentColor"/></svg>';
   b.onclick = toggleMe; document.body.append(b);
   if (localStorage.getItem("tripLoc") || !localStorage.getItem("locAsked")) { localStorage.setItem("locAsked", "1"); LOC.first = false; toggleMe(); }
 }

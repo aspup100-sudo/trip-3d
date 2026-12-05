@@ -492,7 +492,7 @@ async function drawDay(animate) {
   const add = (lat, lng, bg, glyph, i) => {
     const mk = new Marker3DInteractiveElement({position: {lat, lng, altitude: 35}, altitudeMode: "RELATIVE_TO_MESH", extruded: true, drawsWhenOccluded: true});
     mk.append(new PinElement({background: bg, borderColor: "#fbf8f4", glyphColor: "#fbf8f4", glyph, scale: 1.15}));
-    mk.addEventListener("gmp-click", () => select(i)); map.append(mk); markers.push(mk);
+    mk._i = i; mk.addEventListener("gmp-click", () => select(i)); map.append(mk); markers.push(mk);
   };
   items.forEach((it, k) => { if (it[2] && !isLeg(it) && !isFly(it)) add(it[2], it[3], "#d4692e", String(n[k]), k); });
   items.forEach((it, k) => { if (isFly(it) && !items.slice(0, k).some(o => isFly(o) && o[2] === it[2])) add(it[2], it[3], "#2b2724", "✈", k); });
@@ -620,6 +620,7 @@ async function start() {
   const [, city] = day();
   map = new M3.Map3DElement({center: {lat: CITY[city][2], lng: CITY[city][3], altitude: 0}, range: 26000, tilt: 0, heading: 0, mode: "SATELLITE", defaultUIHidden: true});
   $("#map").append(map); meButton();
+  let rt = 0; map.addEventListener("gmp-rangechange", () => { clearTimeout(rt); rt = setTimeout(phResize, 120); });
   await drawDay(false);
   setTimeout(() => {
     map.flyCameraTo({endCamera: overview(), durationMillis: 3400});
@@ -832,7 +833,7 @@ function pickPhoto(k) {
   };
   inp.click();
 }
-async function bubble(url, n) {
+async function bubble(url, n, num) {
   const img = new Image(); img.crossOrigin = "anonymous";
   await new Promise((r, j) => { img.onload = r; img.onerror = j; img.src = url; });
   const c = document.createElement("canvas"); c.width = c.height = 168; const g = c.getContext("2d");
@@ -840,21 +841,29 @@ async function bubble(url, n) {
   g.save(); g.beginPath(); g.arc(84, 84, 72, 0, 7); g.clip();
   const k = Math.max(144 / img.width, 144 / img.height), w = img.width * k, h = img.height * k; g.drawImage(img, 84 - w/2, 84 - h/2, w, h); g.restore();
   if (n > 1) { g.beginPath(); g.arc(138, 30, 24, 0, 7); g.fillStyle = "#d4692e"; g.fill(); g.lineWidth = 5; g.strokeStyle = "#fbf8f4"; g.stroke(); g.fillStyle = "#fff"; g.font = "700 24px -apple-system,system-ui,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(n), 138, 31); }
-  const o = document.createElement("canvas"); o.width = o.height = 104; o.getContext("2d").drawImage(c, 0, 0, 104, 104);
-  return o.toDataURL("image/png");
+  if (num) { g.beginPath(); g.arc(30, 138, 24, 0, 7); g.fillStyle = "#d4692e"; g.fill(); g.lineWidth = 5; g.strokeStyle = "#fbf8f4"; g.stroke(); g.fillStyle = "#fff"; g.font = "700 25px -apple-system,system-ui,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(num), 30, 139); }
+  return c;
 }
+const PHB = [[600, 76], [1500, 62], [4000, 50], [10000, 42], [1e9, 36]];
+const phSize = () => { const r = map ? map.range : 3000; return PHB.find(([m]) => r <= m)[1]; };
+let phPx = 0;
+function phImg(c, px) { const o = document.createElement("canvas"); o.width = o.height = px; o.getContext("2d").drawImage(c, 0, 0, px, px); return o.toDataURL("image/png"); }
+function phSet(mk, c, px) { mk.querySelectorAll("template").forEach(t => t.remove()); const t = document.createElement("template"), im = document.createElement("img"); im.src = phImg(c, px); t.content.append(im); mk.append(t); }
+function phResize() { const px = phSize(); if (px === phPx) return; phPx = px; photoLayer.forEach(mk => mk._c && phSet(mk, mk._c, px)); }
 async function drawPhotos() {
   photoLayer.forEach(e => e.remove()); photoLayer = []; const tok = ++photoTok;
   if (!map || !M3 || !SB || !ME) return;
   const [date, , , items] = day();
   const by = {}; MEM.filter(m => m.day === date && m.item != null && items[m.item] && items[m.item][2] && !isLeg(items[m.item])).forEach(m => (by[m.item] = by[m.item] || []).push(m));
+  markers.forEach(m => { if (m._i == null || m._i < 0 || isFly(items[m._i] || [])) return; if (by[m._i]) { if (m.isConnected) m.remove(); } else if (!m.isConnected) map.append(m); });
+  const nn = N();
   for (const k of Object.keys(by)) {
     const L = by[k], it = items[k];
     try {
-      const src = await bubble(await photoUrl(L[L.length - 1].path), L.length);
+      const cv = await bubble(await photoUrl(L[L.length - 1].path), L.length, nn[k]);
       if (tok !== photoTok) return;
-      const mk = new M3.Marker3DInteractiveElement({position: {lat: it[2], lng: it[3], altitude: 110}, altitudeMode: "RELATIVE_TO_MESH", extruded: true, drawsWhenOccluded: true, sizePreserved: true});
-      const t = document.createElement("template"), im = document.createElement("img"); im.src = src; im.width = im.height = 64; t.content.append(im); mk.append(t);
+      const mk = new M3.Marker3DInteractiveElement({position: {lat: it[2], lng: it[3], altitude: 40}, altitudeMode: "RELATIVE_TO_MESH", extruded: true, drawsWhenOccluded: true, sizePreserved: true});
+      mk._c = cv; phPx = phSize(); phSet(mk, cv, phPx);
       mk.addEventListener("gmp-click", () => { S.sel = +k; focusCard(); openSheet("photos"); });
       map.append(mk); photoLayer.push(mk);
     } catch (e) { console.warn("photo", e); }

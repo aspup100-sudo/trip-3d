@@ -727,7 +727,7 @@ async function showLeg() {
   let r = null; try { r = await legRoute(it, date); } catch (e) {}
   if (tok !== legTok) return;
   const pl = (path, color, w) => { const e = new Polyline3DElement({path: path.map(([lat, lng]) => ({lat, lng, altitude: 5})), altitudeMode: "RELATIVE_TO_GROUND", strokeColor: color, outerColor: "#fbf8f4", outerWidth: .35, strokeWidth: w, drawsOccludedSegments: true}); map.append(e); legLayer.push(e); };
-  const pin = (lat, lng, bg, glyph, sc) => { const mk = new Marker3DInteractiveElement({position: {lat, lng, altitude: 25}, altitudeMode: "RELATIVE_TO_MESH", extruded: true, drawsWhenOccluded: true}); mk.append(new PinElement({background: bg, borderColor: "#fbf8f4", glyphColor: "#fbf8f4", glyph, scale: sc})); map.append(mk); legLayer.push(mk); };
+  const pin = (lat, lng, bg, glyph, sc) => { if (photoSpots().some(q => Math.hypot(q[0] - lat, (q[1] - lng) * Math.cos(lat * Math.PI / 180)) * 111000 < 900)) return; const mk = new Marker3DInteractiveElement({position: {lat, lng, altitude: 25}, altitudeMode: "RELATIVE_TO_MESH", extruded: true, drawsWhenOccluded: true}); mk.append(new PinElement({background: bg, borderColor: "#fbf8f4", glyphColor: "#fbf8f4", glyph, scale: sc})); map.append(mk); legLayer.push(mk); };
   const near = (a, b) => Math.abs(a[0]-b[0]) < 2e-3 && Math.abs(a[1]-b[1]) < 2e-3;
   if (!(stay && near([stay[1], stay[2]], [it[5], it[6]])) && !items.some(o => isFly(o) && near([o[2], o[3]], [it[5], it[6]]))) pin(it[5], it[6], "#6f655c", "", 1);
   if (r) {
@@ -995,6 +995,7 @@ let phPx = 0;
 function phImg(c, px) { const o = document.createElement("canvas"); o.width = o.height = px; o.getContext("2d").drawImage(c, 0, 0, px, px); return o.toDataURL("image/png"); }
 function phSet(mk, c, px) { mk.querySelectorAll("template").forEach(t => t.remove()); const t = document.createElement("template"), im = document.createElement("img"); im.src = phImg(c, px); t.content.append(im); mk.append(t); }
 function phResize() { const px = phSize(); if (px === phPx) return; phPx = px; photoLayer.forEach(mk => mk._c && phSet(mk, mk._c, px)); }
+function photoSpots() { if (typeof MEM === "undefined" || !MEM) return []; const [date, , , items] = day(); return MEM.filter(m => m.day === date && m.item != null && items[m.item] && items[m.item][2] && !isLeg(items[m.item])).map(m => [items[m.item][2], items[m.item][3]]); }
 async function drawPhotos() {
   photoLayer.forEach(e => e.remove()); photoLayer = []; const tok = ++photoTok;
   if (!map || !M3 || !SB || !ME) return;

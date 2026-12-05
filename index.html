@@ -212,7 +212,7 @@ textarea.fld{height:auto;min-height:88px;padding:12px 14px;line-height:1.5;resiz
 .chk.on{background:var(--sand);border-color:var(--sand);color:#120f0d}
 .chk svg{width:15px;height:15px}
 .toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:var(--sand);color:#120f0d;font-weight:600;padding:10px 16px;border-radius:999px;font-size:.84rem;z-index:30}
-.msg{position:fixed;inset:0;display:grid;place-items:center;color:#ddd;padding:24px;text-align:center;line-height:1.6}#kf div{width:min(340px,100%)}#kf p{margin:0 0 14px;font-size:15px}#kf input{width:100%;box-sizing:border-box;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#f4eee6;font-size:16px}#kf button{margin-top:10px;width:100%;padding:14px;border:0;border-radius:14px;background:#cdb494;color:#1d1915;font-size:16px;font-weight:600}
+.msg{position:fixed;inset:0;display:grid;place-items:center;color:#ddd;padding:24px;text-align:center;line-height:1.6}#kf div,#gate div{width:min(340px,100%)}#kf p{margin:0 0 14px;font-size:15px}#gate h2{margin:0 0 22px;font-family:"Instrument Serif","MaruBuri","Maru Buri",serif;font-synthesis:none;font-weight:400;font-size:2rem;color:#f4eee6}#gate input+input{margin-top:8px}#kf input,#gate input{width:100%;box-sizing:border-box;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#f4eee6;font-size:16px}#kf button,#gate button{margin-top:10px;width:100%;padding:14px;border:0;border-radius:14px;background:#cdb494;color:#1d1915;font-size:16px;font-weight:600}
 </style>
 </head>
 <body>
@@ -365,6 +365,7 @@ const N = () => { let c = 0; return day()[3].map(it => it[2] && !isLeg(it) && !i
   try { applyMeta(JSON.parse(localStorage.getItem("tripMeta") || "{}")); } catch (e) { applyMeta(null); }
   S.di = Math.max(0, DAYS.findIndex(d => (H.d ? d[0] === H.d : sd(d[0]) === ts)));
   S.sel = H.i;
+  await gate();
   (g=>{var h,a,k,p="The Google Maps JavaScript API",c="google",l="importLibrary",q="__ib__",m=document,b=window;b=b[c]||(b[c]={});var d=b.maps||(b.maps={}),r=new Set,e=new URLSearchParams,u=()=>h||(h=new Promise(async(f,n)=>{await (a=m.createElement("script"));e.set("libraries",[...r]+"");for(k in g)e.set(k.replace(/[A-Z]/g,t=>"_"+t[0].toLowerCase()),g[k]);e.set("callback",c+".maps."+q);a.src=`https://maps.${c}apis.com/maps/api/js?`+e;d[q]=f;a.onerror=()=>h=n(Error(p+" could not load."));a.nonce=m.querySelector("script[nonce]")?.nonce||"";m.head.append(a)}));d[l]?console.warn(p+" only loads once. Ignoring:",g):d[l]=(f,...n)=>r.add(f)&&u().then(()=>d[l](f,...n))})({key: KEY, v: "beta", language: "ko", region: "US"});
   render();
   start();
@@ -763,6 +764,22 @@ let SB = null, ME = null, CHK = {}, BKO = {}, MEM = [], ORIG = {};
 const CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2000); }
+async function gate() {
+  try { await Promise.race([sb(), new Promise((_, r) => setTimeout(r, 8000))]); } catch (e) { return; }
+  if (!SB || ME) return;
+  return new Promise(res => {
+    document.body.insertAdjacentHTML("beforeend", `<form class="msg" id="gate"><div><h2>${esc(TRIPN || H.trip.n)}</h2><input id="gem" type="email" inputmode="email" autocomplete="username" placeholder="이메일" value="${esc(localStorage.getItem("tripEmail") || "")}"><input id="gpw" type="password" autocomplete="current-password" placeholder="비밀번호"><button>로그인</button></div></form>`);
+    $("#gate").onsubmit = async e => {
+      e.preventDefault(); const email = $("#gem").value.trim(), password = $("#gpw").value; if (!email || !password) return;
+      localStorage.setItem("tripEmail", email);
+      const {data, error} = await SB.auth.signInWithPassword({email, password});
+      if (error) return toast("이메일이나 비밀번호가 맞지 않아요");
+      const {data: mem} = await SB.from("members").select("email");
+      if (!mem || !mem.length) { toast("등록된 이메일이 아니에요"); await SB.auth.signOut(); return; }
+      ME = data.user.email; await loadAll(); $("#gate").remove(); res();
+    };
+  });
+}
 async function sb() {
   if (SB || SB_KEY.startsWith("SB_KEY")) return SB;
   const {createClient} = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
@@ -832,7 +849,7 @@ function planSheet(h, bd, set) {
   if (set) {
     bd.innerHTML = `<div class="tm"><input class="ef" id="tn" placeholder="이름" value="${esc(TRIPN || H.trip.n)}">
     <div class="tr"><label><span>출발</span><input class="ef et" id="ts" type="date" value="${sd(DAYS[0][0])}"></label><i>–</i><label><span>도착</span><input class="ef et" id="te" type="date" value="${sd(DAYS[DAYS.length-1][0])}"></label><button id="tsv" style="display:none">저장</button></div></div><div class="lg av"><span>내 캐릭터</span>${["a","b","c","d"].map(k => `<button data-av="${k}" class="${AV === k ? "on" : ""}"><img src="models/p/${k}.jpg" alt=""></button>`).join("")}</div><div class="lg"><span>언어</span><button data-lang="ko" class="${LANG === "ko" ? "on" : ""}">한국어</button><button data-lang="en" class="${LANG === "en" ? "on" : ""}">English</button></div><div class="lg acc"><span>${ME ? esc(ME) : "로그인 안 됨"}</span><button id="acc">${ME ? "로그아웃" : "로그인"}</button></div>`;
-    bd.onclick = async e => { if (e.target.id === "tsv") { await saveMeta(bd); return bd._saved && bd._saved(); } if (e.target.id === "acc") { if (!ME) return openSheet("login"); try { await SB.auth.signOut(); } catch (x) {} ME = null; return openSheet("set"); } const lg = e.target.closest("[data-lang]"); if (lg) return setLang(lg.dataset.lang); const av = e.target.closest("[data-av]"); if (av) { AV = av.dataset.av; localStorage.setItem("av", AV); bd.querySelectorAll("[data-av]").forEach(b => b.classList.toggle("on", b === av)); if (LOC.me) { placePerson("me", LOC.me[0], LOC.me[1]); LOC.last = 0; shareLoc(); } } };
+    bd.onclick = async e => { if (e.target.id === "tsv") { await saveMeta(bd); return bd._saved && bd._saved(); } if (e.target.id === "acc") { if (!ME) return openSheet("login"); try { await SB.auth.signOut(); } catch (x) {} ME = null; return location.reload(); } const lg = e.target.closest("[data-lang]"); if (lg) return setLang(lg.dataset.lang); const av = e.target.closest("[data-av]"); if (av) { AV = av.dataset.av; localStorage.setItem("av", AV); bd.querySelectorAll("[data-av]").forEach(b => b.classList.toggle("on", b === av)); if (LOC.me) { placePerson("me", LOC.me[0], LOC.me[1]); LOC.last = 0; shareLoc(); } } };
     const tv = () => ["#tn", "#ts", "#te"].map(q => bd.querySelector(q).value).join("|"); let t0 = tv();
     bd.querySelector(".tm").oninput = () => { bd.querySelector("#tsv").style.display = tv() === t0 ? "none" : ""; };
     bd._saved = () => { t0 = tv(); bd.querySelector("#tsv").style.display = "none"; };

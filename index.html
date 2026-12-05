@@ -980,9 +980,14 @@ function sheetEl() {
   el.onclick = e => { if (e.target === el || e.target.closest(".x")) closeSheet(); };
   document.body.append(el); return el;
 }
+/* '오늘' 버튼: 실제 오늘 날짜로(여행 전이면 첫날) 이동 */
+function goToday() {
+  let i = DAYS.findIndex(d => sd(d[0]) === tY()); if (i < 0) i = tY() < sd(DAYS[0][0]) ? 0 : DAYS.length - 1;
+  if (i === S.di && S.sel === -2) return; S.di = i; S.sel = -2; render(); drawDay(true);
+}
 function closeSheet() { $("#sh")?.classList.remove("on"); document.querySelectorAll("[data-sheet]").forEach(a => a.classList.toggle("on", a.dataset.sheet === "")); }
 async function openSheet(kind) {
-  if (!kind) return closeSheet();
+  if (!kind) { closeSheet(); goToday(); return; }
   document.querySelectorAll("[data-sheet]").forEach(a => a.classList.toggle("on", a.dataset.sheet === kind));
   const el = sheetEl(), h = el.querySelector("h2"), bd = el.querySelector(".bd");
   el.classList.add("on");

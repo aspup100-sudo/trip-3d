@@ -37,7 +37,7 @@ gmp-map-3d{width:100%;height:100%}
 .logo{width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;color:var(--ink);flex:none}
 .logo svg{width:26px;height:26px}.logo{overflow:hidden;border:1.5px solid rgba(255,255,255,.3)}.logo img{width:100%;height:100%;object-fit:cover}.ini{width:100%;height:100%;display:block;background:linear-gradient(#8e8d92,#6b6a70)}.ini svg{width:100%;height:100%;fill:rgba(255,255,255,.92);display:block}
 .hi h1,.pass h2,.fc h3,.sh .ph h2,.wx .deg{font-family:"Instrument Serif","MaruBuri","Maru Buri",serif;font-synthesis:none}
-.hi .logo{cursor:pointer}.usr{display:flex;align-items:center;gap:12px;padding:8px 0}.usr i{width:40px;height:40px;border-radius:50%;overflow:hidden;flex:none;border:1.5px solid rgba(255,255,255,.35)}.usr img{width:100%;height:100%;object-fit:cover}.usr div{flex:1;display:grid}.usr b{font-weight:600}.usr small{color:var(--sub);font-size:.76rem}.eds{display:flex;gap:14px}.fms{margin:12px 0 0;padding-left:20px;font-size:.88rem;line-height:1.8}.ef.nmi{width:150px;text-align:right;padding:6px 0}.who .wt{margin:0;color:var(--sub);font-size:.84rem}.who .wd{margin:6px 0 0;font-size:1rem}.btn2{height:44px;border-radius:14px;background:var(--tile);color:var(--ink);font-weight:600}.lg.acc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hi h1{margin:0;font-size:1.42rem;font-weight:600;letter-spacing:-.01em;line-height:1.15}
+.hi .logo{cursor:pointer}.usr{display:flex;align-items:center;gap:12px;padding:8px 0;cursor:pointer}.usr i{width:40px;height:40px;border-radius:50%;overflow:hidden;flex:none;border:1.5px solid rgba(255,255,255,.35)}.usr img{width:100%;height:100%;object-fit:cover}.usr div{flex:1;display:grid}.usr b{font-weight:600}.usr small{color:var(--sub);font-size:.76rem}.eds{display:flex;gap:14px}.fms{margin:12px 0 0;padding-left:20px;font-size:.88rem;line-height:1.8}.ef.nmi{width:150px;text-align:right;padding:6px 0}.who .wt{margin:0;color:var(--sub);font-size:.84rem}.who .wd{margin:6px 0 0;font-size:1rem}.btn2{height:44px;border-radius:14px;background:var(--tile);color:var(--ink);font-weight:600}.lg.acc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hi h1{margin:0;font-size:1.42rem;font-weight:600;letter-spacing:-.01em;line-height:1.15}
 .hi p{margin:2px 0 0;font-size:.8rem;color:var(--sub);font-weight:500}
 
 /* left rail */
@@ -736,15 +736,15 @@ function usSheet(h, bd) {
   const P = Object.entries(LOC.mk).filter(([k]) => k !== "rp");
   const me = LOC.mk.me, ti = DAYS.findIndex(d => sd(d[0]) === tY()), tk = ti >= 0 ? trk(tY()) : [];
   const row = ([k, o]) => { const d = k !== "me" && me ? distM(me.cur, o.cur) : null;
-    return `<div class="usr"><i>${avHtml(k === "me" ? myName() : o.name, k === "me")}</i><div><b>${esc(k === "me" ? myName() : o.name || "")}</b><small>${k === "me" ? "내 위치" : agoTxt(o.t)}${d != null ? ` · ${d < 1000 ? Math.round(d) + "m" : (d / 1000).toFixed(1) + "km"}` : ""}</small></div>${k === "me" ? "" : `<button class="ed" data-meet="${esc(k)}">만나러 가기</button>`}</div>`; };
+    return `<div class="usr" data-see="${esc(k)}"><i>${avHtml(k === "me" ? myName() : o.name, k === "me")}</i><div><b>${esc(k === "me" ? myName() : o.name || "")}</b><small>${k === "me" ? "내 위치" : agoTxt(o.t)}${d != null ? ` · ${d < 1000 ? Math.round(d) + "m" : (d / 1000).toFixed(1) + "km"}` : ""}</small></div>${k === "me" ? "" : `<button class="ed" data-meet="${esc(k)}">만나러 가기</button>`}</div>`; };
   bd.innerHTML = `<div class="who">${P.length ? P.map(row).join("") : `<p class="wt">${LOC.on ? "위치를 찾는 중이에요" : "위치 권한을 허용해 주세요"}</p>`}
     ${P.length < 2 ? `<p class="wt" style="margin-top:10px">상대가 자기 폰에서 이 링크를 열고 자기 계정으로 로그인한 뒤 위치를 허용하면 여기에 나타나요.</p>` : ""}
-    <div style="display:flex;gap:8px;margin-top:16px"><button class="btn2" id="ufit" style="flex:1">둘 다 보기</button><button class="btn2" id="ufl" style="flex:1">내 뒤에서</button></div>
+    ${P.length > 1 ? `<button class="btn2" id="ufit" style="width:100%;margin-top:16px">둘 다 보기</button>` : ""}
     ${tk.length > 2 ? `<button class="btn" id="urp" style="width:100%;margin-top:8px">오늘 걸은 길 ${walkKm(tk).toFixed(1)}km</button>` : ""}</div>`;
   bd.onclick = e => {
     const mt = e.target.closest("[data-meet]"); if (mt) { const o = LOC.mk[mt.dataset.meet]; if (o) open(`https://www.google.com/maps/dir/?api=1&destination=${o.cur[0]},${o.cur[1]}&travelmode=walking`, "_blank", "noopener"); return; }
     if (e.target.id === "ufit") { closeSheet(); return fitUs(); }
-    if (e.target.id === "ufl") { closeSheet(); return startFollow(); }
+    const se = e.target.closest("[data-see]"); if (se) { const o = LOC.mk[se.dataset.see]; if (!o) return; closeSheet(); stopFollow(); return map.flyCameraTo({endCamera: {center: {lat: o.cur[0], lng: o.cur[1], altitude: 0}, range: 360, tilt: 62, heading: map.heading || 0}, durationMillis: 1600}); }
     if (e.target.id === "urp") return replay(ti);
   };
 }

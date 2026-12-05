@@ -530,15 +530,20 @@ function fly() { stopFollow(); if (map) { map.stopCameraAnimation?.(); map.flyCa
 /* 우리 위치: 내 폰 위치 + 같이 간 사람 위치(로그인 시 공유) */
 let AV = localStorage.getItem("av") || "a";
 let LOC = {on: false, watch: null, me: null, mk: {}, last: 0, poll: null, first: true};
-function personIcon(bg) {
-  const c = document.createElement("canvas"); c.width = c.height = 88; const g = c.getContext("2d");
-  g.beginPath(); g.arc(44, 44, 40, 0, 7); g.fillStyle = "#fbf8f4"; g.fill();
-  g.beginPath(); g.arc(44, 44, 34, 0, 7); g.fillStyle = bg; g.fill();
-  g.fillStyle = "#fff"; g.beginPath(); g.arc(46, 22, 6.5, 0, 7); g.fill();
-  g.strokeStyle = "#fff"; g.lineWidth = 6; g.lineCap = "round"; g.lineJoin = "round";
-  g.beginPath(); g.moveTo(45, 31); g.lineTo(41, 47); g.lineTo(33, 62); g.moveTo(41, 47); g.lineTo(51, 54); g.lineTo(53, 66);
-  g.moveTo(44, 34); g.lineTo(34, 42); g.moveTo(44, 34); g.lineTo(54, 41); g.stroke();
-  const o = document.createElement("canvas"); o.width = o.height = 60; o.getContext("2d").drawImage(c, 0, 0, 60, 60); return o.toDataURL("image/png");
+/* 멀리서 볼 때 사람 표시: 내 사진(있으면) 또는 이름 첫 글자 동그라미 */
+function setIcon(m) {
+  const me = m.key === "me", nm = me ? myName() : (m.name || ""), ph = me ? localStorage.getItem("pfp") : null, k = nm + "|" + (ph ? ph.length : 0);
+  if (m._ik === k) return; m._ik = k;
+  const draw = img => {
+    const c = document.createElement("canvas"); c.width = c.height = 120; const g = c.getContext("2d");
+    g.shadowColor = "rgba(0,0,0,.35)"; g.shadowBlur = 8; g.beginPath(); g.arc(60, 58, 50, 0, 7); g.fillStyle = "#fbf8f4"; g.fill(); g.shadowBlur = 0;
+    g.save(); g.beginPath(); g.arc(60, 58, 45, 0, 7); g.clip();
+    if (img) g.drawImage(img, 15, 13, 90, 90); else { g.fillStyle = me ? "#cdb494" : "#2b2a2c"; g.fillRect(0, 0, 120, 120); g.fillStyle = me ? "#18171a" : "#f4eee6"; g.font = '44px "Instrument Serif","MaruBuri",Pretendard,serif'; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(Array.from(nm.trim())[0] || "·", 60, 61); }
+    g.restore();
+    m.mk.querySelectorAll("template").forEach(t => t.remove());
+    const t = document.createElement("template"), im = document.createElement("img"); const o = document.createElement("canvas"); o.width = o.height = 54; o.getContext("2d").drawImage(c, 0, 0, 54, 54); im.src = o.toDataURL("image/png"); t.content.append(im); m.mk.append(t);
+  };
+  if (ph) { const i = new Image(); i.onload = () => draw(i); i.onerror = () => draw(null); i.src = ph; } else draw(null);
 }
 /* 3D 사람: 동작마다 프레임 glb를 번갈아 보여서 움직이게 함. walk 걷기, i 숨쉬기, w 손 흔들기, p 사진, k 마시기, h 환호 */
 const FIG_H0 = 180;
@@ -594,7 +599,6 @@ function placePerson(key, lat, lng, bg, av, info) {
   let m = LOC.mk[key];
   if (!m) {
     const mk = new M3.Marker3DInteractiveElement({position: {lat, lng, altitude: 30}, altitudeMode: "RELATIVE_TO_MESH", extruded: true, drawsWhenOccluded: true});
-    const t = document.createElement("template"), im = document.createElement("img"); im.src = personIcon(bg); t.content.append(im); mk.append(t);
     m = LOC.mk[key] = {key, mk, els: {}, av, cur: [lat, lng], hd: 0, t: Date.now(), name: ""};
     if (key !== "me") {
       m.tag = new M3.Marker3DInteractiveElement({position: {lat, lng, altitude: 6}, altitudeMode: "RELATIVE_TO_MESH", drawsWhenOccluded: true});
@@ -604,7 +608,7 @@ function placePerson(key, lat, lng, bg, av, info) {
     if (!LOC.tagT) LOC.tagT = setInterval(() => Object.values(LOC.mk).forEach(updTag), 30000);
   }
   if (info) Object.assign(m, info);
-  updTag(m);
+  setIcon(m); updTag(m);
   const a = [...m.cur], d = distM(a, [lat, lng]);
   if (d < 1.5) return;
   m.hd = bearing(a, [lat, lng]); m.moving = true;

@@ -167,9 +167,9 @@ gmp-map-3d{width:100%;height:100%}
 
 /* sheets */
 .rail a,.nav a{cursor:pointer}
-.sh{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,16,14,.35);opacity:0;pointer-events:none;transition:opacity .2s}
+.sh{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,10,12,.3);opacity:0;pointer-events:none;transition:opacity .2s}
 .sh.on{opacity:1;pointer-events:auto}
-.sh .pn{width:min(560px,100%);max-height:86vh;background:rgba(26,22,19,.86);color:var(--ink);border-radius:24px 24px 0 0;box-shadow:var(--sh);display:flex;flex-direction:column;transform:translateY(30px);transition:transform .25s;padding-bottom:env(safe-area-inset-bottom)}
+.sh .pn{width:min(560px,100%);max-height:86vh;background:rgba(18,18,20,.7);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);color:var(--ink);border-radius:24px 24px 0 0;box-shadow:var(--sh);display:flex;flex-direction:column;transform:translateY(30px);transition:transform .25s;padding-bottom:env(safe-area-inset-bottom)}
 @media(min-width:761px){.sh{align-items:center}.sh .pn{border-radius:24px;max-height:80vh}}
 .sh.on .pn{transform:none}
 .sh .ph{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 10px}
@@ -196,17 +196,15 @@ textarea.fld{height:auto;min-height:88px;padding:12px 14px;line-height:1.5;resiz
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
 .grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:var(--tile);display:block}
 .big{width:100%;border-radius:16px;display:block;margin-top:6px}
-.bk{padding:14px 0;border-bottom:1px solid var(--line)}
-.bk .hd{display:flex;justify-content:space-between;gap:10px;align-items:start}
-.bk h3{margin:0;font-size:.95rem;font-weight:700;line-height:1.35}
-.bk .dt{font-size:.76rem;color:var(--sub);margin-top:2px}
-.st{flex:none;font-size:.7rem;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--tile);color:var(--sub)}
-.st.ok{background:#e4efe3;color:#3c6b3a}.st.todo{background:#fbe6d8;color:#a5541f}
-.cd2{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:9px 12px;border-radius:12px;background:var(--tile);font-size:.8rem}
-.cd2 b{font-variant-numeric:tabular-nums;letter-spacing:.02em}
-.cd2 button{font-size:.74rem;font-weight:700;color:var(--or)}
-.bk p{margin:8px 0 0;font-size:.8rem;color:var(--sub);line-height:1.55}
-.bk .ed{margin-top:8px;font-size:.78rem;font-weight:700;color:var(--or)}
+.bk{padding:0 0 26px}.bk:first-child{padding-top:10px}
+.bk .hd{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.bk h3{margin:0;font-family:"Instrument Serif","MaruBuri","Maru Buri",serif;font-synthesis:none;font-weight:400;font-size:1.28rem;line-height:1.25;letter-spacing:-.01em;color:var(--ink)}
+.bk .dt{font-size:.74rem;color:var(--sub);margin-top:4px;display:flex;gap:8px;align-items:center}
+.st{font-size:.72rem;font-weight:500;color:var(--sub)}.st.todo{color:var(--or);font-weight:700}
+.bk .ed{flex:none;font-size:.72rem;font-weight:500;color:var(--sub)}
+.cd2{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:12px;font-size:.76rem;color:var(--sub);width:100%;text-align:left}
+.cd2 b{font-size:.92rem;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.bk p{margin:10px 0 0;font-size:.78rem;color:var(--sub);line-height:1.6}
 .cam{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--sub);margin-right:2px}.cam svg{width:19px;height:19px}
 .chk{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:transparent}
 .chk.on{background:var(--sand);border-color:var(--sand);color:#120f0d}
@@ -1210,9 +1208,10 @@ function bookSheet(h, bd) {
   h.textContent = "예약";
   const L = (H.trip.bk || []).map(b => ({...b, ...(BKO[b.id] ? {st: BKO[b.id].st, codes: BKO[b.id].codes, memo: BKO[b.id].memo} : {})}));
   const ST = {ok: ["확정", "ok"], todo: ["할 일", "todo"], warn: ["마감", "todo"], idea: ["계획", ""]};
-  bd.innerHTML = L.map(b => `<div class="bk" data-b="${b.id}"><div class="hd"><div><h3>${esc(b.t)}</h3><div class="dt">${esc(b.dt)}</div></div><span class="st ${ST[b.st]?.[1] || ""}">${ST[b.st]?.[0] || ""}</span></div>
-    ${(b.codes || []).map(c => `<div class="cd2"><span>${esc(c[0])}</span><span><b>${esc(c[1])}</b> <button data-copy="${esc(c[1])}">복사</button></span></div>`).join("")}
-    ${b.memo ? `<p>${esc(b.memo)}</p>` : ""}<button class="ed" data-edit="${b.id}">수정</button></div>`).join("");
+  bd.innerHTML = L.map(b => `<div class="bk" data-b="${b.id}"><div class="hd"><h3>${esc(b.t)}</h3><button class="ed" data-edit="${b.id}">수정</button></div>
+    <div class="dt"><span>${esc(b.dt)}</span>${b.st && b.st !== "ok" ? `<span class="st todo">${ST[b.st]?.[0] || ""}</span>` : ""}</div>
+    ${(b.codes || []).map(c => `<button class="cd2" data-copy="${esc(c[1])}"><span>${esc(c[0])}</span><b>${esc(c[1])}</b></button>`).join("")}
+    ${b.memo ? `<p>${esc(b.memo)}</p>` : ""}</div>`).join("");
   bd.onclick = async e => {
     const c = e.target.closest("[data-copy]"); if (c) { try { await navigator.clipboard.writeText(c.dataset.copy); toast("복사했어요"); } catch (x) {} return; }
     const ed = e.target.closest("[data-edit]"); if (!ed) return;

@@ -226,6 +226,7 @@ textarea.fld{height:auto;min-height:88px;padding:12px 14px;line-height:1.5;resiz
 .st{font-size:.72rem;font-weight:500;color:var(--sub)}.st.todo{color:var(--or);font-weight:700}
 .bk .ed{flex:none;font-size:.72rem;font-weight:500;color:var(--sub)}
 .qrb{display:flex;align-items:center;gap:14px;margin-top:14px;width:100%;text-align:left}.qrb img{width:64px;height:64px;border-radius:8px;background:#fff;padding:4px;image-rendering:pixelated}.qrb span{display:grid;gap:2px;font-size:.88rem;font-weight:600;color:var(--ink)}.qrb small{font-size:.74rem;font-weight:400;color:var(--sub)}.qro{position:fixed;inset:0;z-index:99;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#111;text-align:center;padding:24px}.qro img{width:min(78vw,420px);image-rendering:pixelated}.qro b{font-size:1.05rem;margin-top:14px}.qro span{font-size:.9rem;color:#555}.qro small{font-size:.78rem;color:#888;margin-top:18px}
+.inf{list-style:none;margin:4px 0 0;padding:0}.inf li{padding:6px 0;font-size:.92rem;line-height:1.45}.sh .bt{display:flex;gap:8px;margin-top:16px}.sh .bt .pill{background:#1c1a18;color:#fff}
 .cd2{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:12px;font-size:.82rem;color:var(--sub);width:100%;text-align:left}
 .cd2 b{font-size:.92rem;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:.04em}
 .bk p{margin:10px 0 0;font-size:.84rem;color:var(--sub);line-height:1.6}
@@ -375,7 +376,7 @@ const I = {
   moon:'<svg viewBox="0 0 26 26"><path d="M17.5 17.8A7.5 7.5 0 0 1 10.7 5.3a7.5 7.5 0 1 0 9.6 10.6 7.4 7.4 0 0 1-2.8 1.9z" fill="rgba(244,238,230,.55)"/></svg>'
 };
 
-let S = {di: 0, sel: -2}, map, M3, markers = [], line = null, DAYS = [];
+let NOTE = {}, S = {di: 0, sel: -2}, map, M3, markers = [], line = null, DAYS = [];
 const day = () => DAYS[S.di];
 const isLeg = it => typeof it[5] === "number";
 const legSub = it => isLeg(it) && it[8] ? it[8].filter(s => s[0] !== "도보").map(s => s[0]).join(" → ") + (it[4] ? " · " + it[4] : "") : it[4];
@@ -390,7 +391,7 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
     $("#kf").onsubmit = e => { e.preventDefault(); const m = $("#kin").value.match(/k=([A-Za-z0-9_\-+/=]+)/); const k = m ? m[1] : $("#kin").value.trim(); if (!k) return; localStorage.setItem("tripk", k); location.hash = "k=" + k; location.reload(); };
     return;
   }
-  DAYS = H.trip.days; ORIGD = DAYS.slice(); ORIG = Object.fromEntries(DAYS.map(d => [d[0], JSON.stringify(d[3])]));
+  DAYS = H.trip.days; NOTE = {}; DAYS.forEach(d => (d[4] || []).forEach((t, k) => { const it = d[3][k]; if (it && t) NOTE[d[0] + "|" + it[1]] = t; })); ORIGD = DAYS.slice(); ORIG = Object.fromEntries(DAYS.map(d => [d[0], JSON.stringify(d[3])]));
   const today = new Date(), ts = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
   try { applyMeta(JSON.parse(localStorage.getItem("tripMeta") || "{}")); } catch (e) { applyMeta(null); }
   S.di = Math.max(0, DAYS.findIndex(d => (H.d ? d[0] === H.d : sd(d[0]) === ts)));
@@ -479,7 +480,7 @@ function render() {
   $("#list").onclick = e => { const cm = e.target.closest("[data-cam]"); if (cm) return pickPhoto(+cm.dataset.cam); const c = e.target.closest("[data-ck]"); if (c) return toggleCheck(c.dataset.ck); const b = e.target.closest("[data-i]"); if (b) select(+b.dataset.i); };
   $("#orbit").onclick = goNav;
   const car = $("#car");
-  car.onclick = e => { const cm = e.target.closest("[data-cam]"); if (cm) return pickPhoto(+cm.dataset.cam); const c = e.target.closest("[data-ck]"); if (c) return toggleCheck(c.dataset.ck); const b = e.target.closest("[data-i]"); if (b) { select(+b.dataset.i); b.scrollIntoView({inline: "center", block: "nearest", behavior: "smooth"}); } };
+  car.onclick = e => { const cm = e.target.closest("[data-cam]"); if (cm) return pickPhoto(+cm.dataset.cam); const c = e.target.closest("[data-ck]"); if (c) return toggleCheck(c.dataset.ck); const b = e.target.closest("[data-i]"); if (b && +b.dataset.i >= 0 && +b.dataset.i === S.sel) return openSheet("item"); if (b) { select(+b.dataset.i); b.scrollIntoView({inline: "center", block: "nearest", behavior: "smooth"}); } };
   let ct; car.onscroll = () => { clearTimeout(ct); ct = setTimeout(() => {
     const mid = car.scrollLeft + car.clientWidth/2; let best = null, bd = 1e9;
     car.querySelectorAll(".cd").forEach(c => { const d = Math.abs(c.offsetLeft + c.offsetWidth/2 - mid); if (d < bd) { bd = d; best = c; } });
@@ -733,6 +734,14 @@ async function replay(di, ymd) {
     if (s < total) requestAnimationFrame(step); else end();
   };
   requestAnimationFrame(step);
+}
+/* 일정 자세히: 고른 카드를 한 번 더 누르면 메모 전체 */
+function itemSheet(h, bd) {
+  const it = day()[3][S.sel]; if (!it) return closeSheet();
+  const full = NOTE[day()[0] + "|" + it[1]] || (isLeg(it) ? legSub(it) : it[4]) || "";
+  h.textContent = it[1];
+  const ll = it[2] ? [it[2], it[3]] : null;
+  bd.innerHTML = `${it[0] ? `<p class="note"><b>${esc(it[0])}</b></p>` : ""}<ul class="inf">${full.split(" · ").filter(Boolean).map(t => `<li>${esc(t)}</li>`).join("")}</ul>${ll ? `<div class="bt"><a class="pill d" href="https://www.google.com/maps/dir/?api=1${isLeg(it) ? `&origin=${it[5]},${it[6]}` : ""}&destination=${ll[0]},${ll[1]}&travelmode=transit" target="_blank" rel="noopener">길찾기</a></div>` : ""}`;
 }
 /* 잠가도 위치 보내기: OwnTracks 앱에 설정을 한 번에 넣음 */
 function otSheet(h, bd) {
@@ -1072,6 +1081,7 @@ async function openSheet(kind) {
   if (kind === "who") return whoSheet(h, bd);
   if (kind === "us") return usSheet(h, bd);
   if (kind === "ot") return otSheet(h, bd);
+  if (kind === "item") return itemSheet(h, bd);
   try { await sb(); } catch (e) { SB = null; }
   if ((!SB || !navigator.onLine) && kind === "book" && localStorage.getItem("snap")) return bookSheet(h, bd);
   if (!SB) { h.textContent = "연결 안 됨"; bd.innerHTML = '<p class="note">저장 공간에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.</p>'; return; }

@@ -236,6 +236,41 @@ textarea.fld{height:auto;min-height:88px;padding:12px 14px;line-height:1.5;resiz
 .chk svg{width:15px;height:15px}
 .toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:var(--sand);color:#120f0d;font-weight:600;padding:10px 16px;border-radius:999px;font-size:.84rem;z-index:30}
 .msg{position:fixed;inset:0;display:grid;place-items:center;color:#ddd;padding:24px;text-align:center;line-height:1.6}#kf div,#gate div{width:min(340px,100%)}#kf p{margin:0 0 14px;font-size:15px}#gate h2{margin:0 0 22px;font-family:"Instrument Serif","MaruBuri","Maru Buri",serif;font-synthesis:none;font-weight:400;font-size:2rem;color:#f4eee6}#gate input+input{margin-top:8px}#kf input,#gate input{width:100%;box-sizing:border-box;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#f4eee6;font-size:16px}#kf button,#gate button{margin-top:10px;width:100%;padding:14px;border:0;border-radius:14px;background:#f2eee8;color:#1d1915;font-size:16px;font-weight:600}
+/* 컴퓨터 화면 정리: 왼쪽·오른쪽 카드를 세로로 붙이고 접을 수 있게 (폰은 그대로) */
+.lc,.rc{display:contents}
+.lc>*,.rc>*{position:absolute}
+.fold{display:none}
+@media(min-width:761px){
+  .rail{display:none}
+  .lc,.rc{display:flex;flex-direction:column;gap:10px;pointer-events:none}
+  .lc{left:20px;top:calc(96px + env(safe-area-inset-top));width:380px;align-items:flex-start}
+  .rc{right:20px;top:calc(20px + env(safe-area-inset-top));bottom:calc(100px + env(safe-area-inset-bottom));width:290px;align-items:stretch}
+  .lc>*,.rc>*{position:relative;left:auto;right:auto;top:auto;bottom:auto;pointer-events:auto;flex:none}
+  .pass{width:380px;grid-template-columns:1fr 112px}
+  .pass .l{padding:16px 16px 14px 18px}.pass h2{font-size:1.9rem}.pass .st{margin-top:12px}
+  .days{max-width:380px}
+  .stay{left:20px;bottom:calc(128px + env(safe-area-inset-bottom))}
+  .wx{width:auto;cursor:pointer;padding:14px 16px 12px}
+  .wx .hrs{margin-top:10px}
+  .fc{width:auto;padding:14px 16px 12px}
+  .top{width:auto;max-height:none!important;min-height:0;flex:0 1 auto}
+  .fold{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:var(--sub);flex:none;transition:transform .2s}
+  .fold svg{width:16px;height:16px}
+  .fold:hover{color:var(--ink);background:var(--tile)}
+  .hi .fold{margin-left:2px}
+  .fc .hd{justify-content:flex-start;gap:8px}.fc .hd span{margin-left:auto}
+  .top .hd{align-items:center}.top .hr{display:flex;align-items:center;gap:8px}
+  .ui.f-pass .pass{display:none}
+  .ui.f-pass .hi .fold,.ui.f-fc .fc .fold,.ui.f-top .top .fold{transform:rotate(180deg)}
+  .ui.f-wx .wx{align-self:flex-end;padding:8px 16px 8px 12px;border-radius:999px}
+  .ui.f-wx .wx .hrs,.ui.f-wx .wx .now small{display:none}
+  .ui.f-wx .wx .now svg{width:26px;height:26px}.ui.f-wx .wx .deg{font-size:1.6rem}
+  .ui.f-fc .fc{padding:12px 16px}
+  .ui.f-fc .fc>:not(.hd){display:none}
+  .ui.f-top .top{padding:12px 12px 12px}
+  .ui.f-top .top .hd{padding-bottom:0}
+  .ui.f-top .top ul{display:none}
+}
 </style>
 </head>
 <body>
@@ -424,6 +459,11 @@ function cityRun() { // first/last date of this stretch in the same city, and wh
   return {from: DAYS[a][0], to: DAYS[b][0], nth: S.di - a + 1};
 }
 
+/* 컴퓨터 화면: 카드 접기(이 기기에 기억) */
+let FOLDS = new Set((localStorage.getItem("fold") || "").split(",").filter(Boolean));
+function applyFold() { ["pass","wx","fc","top"].forEach(k => $("#ui").classList.toggle("f-" + k, FOLDS.has(k))); }
+function fold(k) { FOLDS.has(k) ? FOLDS.delete(k) : FOLDS.add(k); localStorage.setItem("fold", [...FOLDS].join(",")); applyFold(); }
+
 function render() {
   const [date, city, stay, items] = day(), n = N();
   const dt = pd(date), m = dt.getMonth()+1;
@@ -436,17 +476,13 @@ function render() {
   const img = ["nyc","dc","tor"].includes(city) ? `img/${city}.webp` : "";
 
   $("#ui").innerHTML = `
-  <div class="hi"><button class="logo" data-sheet="set" aria-label="설정">${avHtml(myName(), 1)}</button><div><h1>${esc(TRIPN || H.trip.n)}의 ${CITY[city][0]}</h1><p>${m}월 ${dt.getDate()}일 ${DOW[dt.getDay()]}요일<span class="dk">${first ? ` · 첫 일정 ${first[0]}` : ""}</span><span class="ph"> · ${CITY[city][0]} ${run.nth}일째</span></p></div></div>
+  <div class="hi"><button class="logo" data-sheet="set" aria-label="설정">${avHtml(myName(), 1)}</button><div><h1>${esc(TRIPN || H.trip.n)}의 ${CITY[city][0]}</h1><p>${m}월 ${dt.getDate()}일 ${DOW[dt.getDay()]}요일<span class="dk">${first ? ` · 첫 일정 ${first[0]}` : ""}</span><span class="ph"> · ${CITY[city][0]} ${run.nth}일째</span></p></div><button class="fold" data-fold="pass" aria-label="접기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></button></div>
 
   <nav class="rail">
     <a data-sheet="us">${I.us}우리</a><a data-sheet="plan">${I.cal}일정</a><a data-sheet="photos">${I.pic}사진</a><a data-sheet="book">${I.tic}예약</a>
   </nav>
 
-  <section class="wx">
-    <div class="now">${wxIcon(wc)}<div><div class="deg">${hi}°</div><small>${fc ? "예보" : `${m}월 평년`} · 밤 ${lo}°</small></div></div>
-    <div class="hrs"><div>해 뜸${I.rise}<b>${s.rise}</b></div><div>낮${wxIcon(wc)}<b>${hi}°</b></div><div>해 짐${I.set}<b>${s.set}</b></div><div>밤${I.moon}<b>${lo}°</b></div></div>
-  </section>
-
+  <div class="lc">
   <section class="pass c">
     <div class="l"><div class="k">${CITY[city][0]} ${run.nth}일째</div><h2>${CITY[city][1]}</h2><div class="s">${md(run.from)} – ${md(run.to)}</div>
       <div class="st">
@@ -458,15 +494,23 @@ function render() {
   </section>
 
   <div class="days" id="days">${DAYS.map((d, k) => { const x = pd(d[0]); return `<button class="${k===S.di?"on":""}" data-d="${k}">${x.getDate()===1||k===0?`${x.getMonth()+1}월 `:""}${DOW[x.getDay()]}<b>${x.getDate()}</b></button>`; }).join("")}</div>
-
-  <section class="fc c" id="fc"></section>
+  </div>
 
   ${stay ? `<section class="stay c"><div class="k">오늘 밤 숙소</div><div class="o">${esc(stay[0])}</div><p>${esc(stay[3]||"")}${stay[4] ? `<br>${md(stay[4])} 체크아웃` : ""}</p></section>` : ""}
 
-  <section class="top c"><div class="hd">오늘 일정<button class="ed" data-sheet="edit">고치기</button></div>
+  <div class="rc">
+  <section class="wx">
+    <div class="now">${wxIcon(wc)}<div><div class="deg">${hi}°</div><small>${fc ? "예보" : `${m}월 평년`} · 밤 ${lo}°</small></div></div>
+    <div class="hrs"><div>해 뜸${I.rise}<b>${s.rise}</b></div><div>낮${wxIcon(wc)}<b>${hi}°</b></div><div>해 짐${I.set}<b>${s.set}</b></div><div>밤${I.moon}<b>${lo}°</b></div></div>
+  </section>
+
+  <section class="fc c" id="fc"></section>
+
+  <section class="top c"><div class="hd">오늘 일정<span class="hr"><button class="ed" data-sheet="edit">고치기</button><button class="fold" data-fold="top" aria-label="접기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></button></span></div>
     <ul id="list">${items.map((it, k) => `<li><button class="row" data-i="${k}"><span class="th">${it[0] || "–"}${n[k] ? `<small>${n[k]}번</small>` : isLeg(it) ? "<small>이동</small>" : isFly(it) ? "<small>항공</small>" : ""}</span><span><span class="tt">${esc(it[1])}</span>${legSub(it) ? `<span class="sb">${esc(legSub(it))}</span>` : ""}</span>${it[2] && !isLeg(it) ? `<span class="cam" data-cam="${k}">${CAM}</span>` : ""}<span class="chk" data-ck="${date}#${k}">${CHECK}</span></button></li>`).join("")}
     ${stay ? `<li><button class="row" data-i="-1"><span class="th" style="background:rgba(0,0,0,.35);color:var(--ink)">숙소</span><span><span class="tt">${esc(stay[0])}</span></span>${I.chev}</button></li>` : ""}</ul>
   </section>
+  </div>
 
   <div class="car" id="car">${items.map((it, k) => `<button class="cd" data-i="${k}"><span class="th">${it[0] || "–"}${n[k] ? `<small>${n[k]}번</small>` : isLeg(it) ? "<small>이동</small>" : isFly(it) ? "<small>항공</small>" : ""}</span><span class="tx"><span class="tt">${esc(it[1])}</span>${legSub(it) ? `<span class="sb">${esc(legSub(it))}</span>` : ""}</span>${it[2] && !isLeg(it) ? `<span class="cam" data-cam="${k}">${CAM}</span>` : ""}<span class="chk" data-ck="${date}#${k}">${CHECK}</span></button>`).join("")}${stay ? `<button class="cd" data-i="-1"><span class="th" style="background:rgba(0,0,0,.35);color:var(--ink)">숙소</span><span class="tx"><span class="tt">${esc(stay[0])}</span><span class="sb">${esc(stay[3]||"")}</span></span></button>` : ""}</div>
 
@@ -476,6 +520,9 @@ function render() {
     <a data-sheet="photos">${I.pic}사진</a><a data-sheet="book">${I.tic}예약</a>
   </nav>`;
 
+  applyFold();
+  $("#ui").querySelectorAll(".fold").forEach(b => b.onclick = e => { e.stopPropagation(); fold(b.dataset.fold); });
+  $(".wx").onclick = () => { if (innerWidth > 760) fold("wx"); };
   $("#days").onclick = e => { const b = e.target.closest("[data-d]"); if (!b) return; S.di = +b.dataset.d; S.sel = -2; render(); drawDay(true); };
   $("#list").onclick = e => { const cm = e.target.closest("[data-cam]"); if (cm) return pickPhoto(+cm.dataset.cam); const c = e.target.closest("[data-ck]"); if (c) return toggleCheck(c.dataset.ck); const b = e.target.closest("[data-i]"); if (b) select(+b.dataset.i); };
   $("#orbit").onclick = goNav;
@@ -505,9 +552,8 @@ function focusCard() {
   else if (it) { k = `${n[S.sel] ? n[S.sel]+"번째 장소" : "위치 미정"}`; name = it[1]; meta = it[0] + (it[4] ? " · " + it[4] : ""); ll = it[2] ? [it[2], it[3]] : null; }
   else if (S.sel === -1 && stay) { k = "오늘 밤 숙소"; name = stay[0]; meta = stay[3] || ""; ll = [stay[1], stay[2]]; }
   else { const T = items.filter(i => i[0]).map(i => i[0]); k = "이날 동선"; name = items.length ? `${items.filter(i => i[2]).length}곳` : "정해진 일정 없음"; meta = T.length ? `${T[0]} – ${T[T.length-1]}` : ""; ll = null; }
-  $("#fc").innerHTML = `<div class="hd">${k}<span>${CITY[city][0]}</span></div><h3>${esc(name)}</h3><div class="m">${esc(meta)}</div>${it && isLeg(it) && it[8] ? `<ol class="stp">${it[8].map(s => `<li><b style="${s[1] ? `background:${s[1]};color:${s[4] ? "#2b2724" : "#fff"}` : ""}">${esc(s[0])}</b>${esc(s[2])}${s[3] ? `<i>${s[3]}분</i>` : ""}</li>`).join("")}</ol>` : ""}
+  $("#fc").innerHTML = `<div class="hd">${k}<span>${CITY[city][0]}</span><button class="fold" data-fold="fc" aria-label="접기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></button></div><h3>${esc(name)}</h3><div class="m">${esc(meta)}</div>${it && isLeg(it) && it[8] ? `<ol class="stp">${it[8].map(s => `<li><b style="${s[1] ? `background:${s[1]};color:${s[4] ? "#2b2724" : "#fff"}` : ""}">${esc(s[0])}</b>${esc(s[2])}${s[3] ? `<i>${s[3]}분</i>` : ""}</li>`).join("")}</ol>` : ""}
     <div class="bt">${ll ? `<a class="pill d" href="https://www.google.com/maps/dir/?api=1${it && isLeg(it) ? `&origin=${it[5]},${it[6]}` : ""}&destination=${ll[0]},${ll[1]}&travelmode=transit" target="_blank" rel="noopener">길찾기 ${I.go}</a>` : ""}${S.sel >= -1 ? `<button class="pill l" id="ov">전체 동선</button>` : ""}</div>`;
-  const tp = $(".top"); if (tp && innerWidth > 760) tp.style.maxHeight = Math.max(160, innerHeight - $("#fc").getBoundingClientRect().bottom - 12 - 104) + "px";
   const ov = $("#ov"); if (ov) ov.onclick = () => { S.sel = -2; clearLeg(); legTok++; focusCard(); fly(); };
 }
 

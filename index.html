@@ -399,7 +399,6 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
   (g=>{var h,a,k,p="The Google Maps JavaScript API",c="google",l="importLibrary",q="__ib__",m=document,b=window;b=b[c]||(b[c]={});var d=b.maps||(b.maps={}),r=new Set,e=new URLSearchParams,u=()=>h||(h=new Promise(async(f,n)=>{await (a=m.createElement("script"));e.set("libraries",[...r]+"");for(k in g)e.set(k.replace(/[A-Z]/g,t=>"_"+t[0].toLowerCase()),g[k]);e.set("callback",c+".maps."+q);a.src=`https://maps.${c}apis.com/maps/api/js?`+e;d[q]=f;a.onerror=()=>h=n(Error(p+" could not load."));a.nonce=m.querySelector("script[nonce]")?.nonce||"";m.head.append(a)}));d[l]?console.warn(p+" only loads once. Ignoring:",g):d[l]=(f,...n)=>r.add(f)&&u().then(()=>d[l](f,...n))})({key: KEY, v: "beta", language: "ko", region: "US"});
   render();
   start();
-  if (/iPhone|iPad/.test(navigator.userAgent) && !localStorage.getItem("fmShown")) setTimeout(() => openSheet("fm"), 4000);
   sb().catch(() => {});
 })();
 
@@ -732,16 +731,6 @@ async function replay(di, ymd) {
     if (s < total) requestAnimationFrame(step); else end();
   };
   requestAnimationFrame(step);
-}
-/* 안전용: 아이폰 '나의 찾기' 위치 공유 안내 (잠가도 계속 공유됨) */
-function fmSheet(h, bd) {
-  h.textContent = "나의 찾기로 위치 공유";
-  bd.innerHTML = `<div class="who"><p class="wt">이 앱은 화면이 켜져 있을 때만 위치를 보내요. 폰을 잠가도 서로 위치가 보이게 하려면 나의 찾기에서 한 번만 공유해 두세요.</p>
-    <ol class="fms"><li>아래 버튼으로 나의 찾기 열기</li><li>사람 → + → 위치 공유</li><li>상대를 고르고 '무기한 공유'</li></ol>
-    <button class="btn" id="fmo" style="width:100%;margin-top:14px">나의 찾기 열기</button><button class="btn2" id="fmd" style="width:100%;margin-top:8px">이미 했어요</button></div>`;
-  localStorage.setItem("fmShown", "1");
-  bd.querySelector("#fmo").onclick = () => { location.href = "findmy://"; };
-  bd.querySelector("#fmd").onclick = () => closeSheet();
 }
 /* 잠가도 위치 보내기: OwnTracks 앱에 설정을 한 번에 넣음 */
 function otSheet(h, bd) {
@@ -1079,7 +1068,6 @@ async function openSheet(kind) {
   if (kind === "plan" || kind === "set") return planSheet(h, bd, kind === "set");
   if (kind === "who") return whoSheet(h, bd);
   if (kind === "us") return usSheet(h, bd);
-  if (kind === "fm") return fmSheet(h, bd);
   if (kind === "ot") return otSheet(h, bd);
   try { await sb(); } catch (e) { SB = null; }
   if ((!SB || !navigator.onLine) && kind === "book" && localStorage.getItem("snap")) return bookSheet(h, bd);
@@ -1107,8 +1095,8 @@ function planSheet(h, bd, set) {
   h.textContent = set ? "설정" : "전체 일정";
   if (set) {
     bd.innerHTML = `<div class="tm"><input class="ef" id="tn" placeholder="이름" value="${esc(TRIPN || H.trip.n)}">
-    <div class="tr"><label><span>출발</span><input class="ef et" id="ts" type="date" value="${sd(DAYS[0][0])}"></label><i>–</i><label><span>도착</span><input class="ef et" id="te" type="date" value="${sd(DAYS[DAYS.length-1][0])}"></label><button id="tsv" style="display:none">저장</button></div></div><div class="lg"><span>내 이름</span><input class="ef nmi" id="nm" value="${esc(myName())}"></div><div class="lg"><span>프로필 사진</span><label class="pfb"><input type="file" accept="image/*" id="pf" hidden>${pfOf(ME) ? "바꾸기" : "올리기"}</label>${pfOf(ME) ? `<button id="pfx">지우기</button>` : ""}</div><div class="lg av"><span>내 캐릭터</span>${["a","b","c","d"].map(k => `<button data-av="${k}" class="${AV === k ? "on" : ""}"><img src="models/p/${k}.jpg" alt=""></button>`).join("")}</div><div class="lg"><span>언어</span><button data-lang="ko" class="${LANG === "ko" ? "on" : ""}">한국어</button><button data-lang="en" class="${LANG === "en" ? "on" : ""}">English</button></div><div class="lg"><span>잠가도 위치 공유</span>${ME && H.trip.ot ? `<button data-ot>켜기</button>` : ""}<button data-fm>나의 찾기</button></div><div class="lg acc"><span>${ME ? esc(ME) : "로그인 안 됨"}</span><button id="acc">${ME ? "로그아웃" : "로그인"}</button></div>`;
-    bd.onclick = async e => { if (e.target.id === "tsv") { await saveMeta(bd); return bd._saved && bd._saved(); } if (e.target.id === "pfx") { localStorage.removeItem("pfp"); delete PF[ME]; if (SB && ME) SB.from("bookings").delete().eq("id", "pf:" + ME).then(() => {}); render(); return planSheet(h, bd, true); } if (e.target.closest("[data-fm]")) return openSheet("fm"); if (e.target.closest("[data-ot]")) return openSheet("ot"); if (e.target.id === "acc") { if (!ME) return openSheet("login"); try { await SB.auth.signOut(); } catch (x) {} ME = null; return location.reload(); } const lg = e.target.closest("[data-lang]"); if (lg) return setLang(lg.dataset.lang); const av = e.target.closest("[data-av]"); if (av) { AV = av.dataset.av; localStorage.setItem("av", AV); bd.querySelectorAll("[data-av]").forEach(b => b.classList.toggle("on", b === av)); if (LOC.me) { placePerson("me", LOC.me[0], LOC.me[1]); LOC.last = 0; shareLoc(); } } };
+    <div class="tr"><label><span>출발</span><input class="ef et" id="ts" type="date" value="${sd(DAYS[0][0])}"></label><i>–</i><label><span>도착</span><input class="ef et" id="te" type="date" value="${sd(DAYS[DAYS.length-1][0])}"></label><button id="tsv" style="display:none">저장</button></div></div><div class="lg"><span>내 이름</span><input class="ef nmi" id="nm" value="${esc(myName())}"></div><div class="lg"><span>프로필 사진</span><label class="pfb"><input type="file" accept="image/*" id="pf" hidden>${pfOf(ME) ? "바꾸기" : "올리기"}</label>${pfOf(ME) ? `<button id="pfx">지우기</button>` : ""}</div><div class="lg av"><span>내 캐릭터</span>${["a","b","c","d"].map(k => `<button data-av="${k}" class="${AV === k ? "on" : ""}"><img src="models/p/${k}.jpg" alt=""></button>`).join("")}</div><div class="lg"><span>언어</span><button data-lang="ko" class="${LANG === "ko" ? "on" : ""}">한국어</button><button data-lang="en" class="${LANG === "en" ? "on" : ""}">English</button></div>${ME && H.trip.ot ? `<div class="lg"><span>잠가도 위치 공유</span><button data-ot>켜기</button></div>` : ""}<div class="lg acc"><span>${ME ? esc(ME) : "로그인 안 됨"}</span><button id="acc">${ME ? "로그아웃" : "로그인"}</button></div>`;
+    bd.onclick = async e => { if (e.target.id === "tsv") { await saveMeta(bd); return bd._saved && bd._saved(); } if (e.target.id === "pfx") { localStorage.removeItem("pfp"); delete PF[ME]; if (SB && ME) SB.from("bookings").delete().eq("id", "pf:" + ME).then(() => {}); render(); return planSheet(h, bd, true); } if (e.target.closest("[data-ot]")) return openSheet("ot"); if (e.target.id === "acc") { if (!ME) return openSheet("login"); try { await SB.auth.signOut(); } catch (x) {} ME = null; return location.reload(); } const lg = e.target.closest("[data-lang]"); if (lg) return setLang(lg.dataset.lang); const av = e.target.closest("[data-av]"); if (av) { AV = av.dataset.av; localStorage.setItem("av", AV); bd.querySelectorAll("[data-av]").forEach(b => b.classList.toggle("on", b === av)); if (LOC.me) { placePerson("me", LOC.me[0], LOC.me[1]); LOC.last = 0; shareLoc(); } } };
     bd.querySelector("#nm").onchange = e => { localStorage.setItem("nm", e.target.value.trim()); LOC.last = 0; shareLoc(); render(); toast("저장했어요"); };
     bd.querySelector("#pf").onchange = e => { const f = e.target.files[0]; if (!f) return; const im = new Image(); im.onload = () => { const c = document.createElement("canvas"), z = 192, m = Math.min(im.width, im.height); c.width = c.height = z; c.getContext("2d").drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, z, z); const img = c.toDataURL("image/jpeg", .85); try { localStorage.setItem("pfp", img); } catch (x) {} if (SB && ME) { PF[ME] = img; SB.from("bookings").upsert({id: "pf:" + ME, st: "pf", codes: {img}, memo: "", by: ME}).then(() => {}); } URL.revokeObjectURL(im.src); render(); planSheet(h, bd, true); }; im.src = URL.createObjectURL(f); };
     const tv = () => ["#tn", "#ts", "#te"].map(q => bd.querySelector(q).value).join("|"); let t0 = tv();

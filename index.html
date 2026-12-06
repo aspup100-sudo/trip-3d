@@ -225,6 +225,7 @@ textarea.fld{height:auto;min-height:88px;padding:12px 14px;line-height:1.5;resiz
 .bk .dt{font-size:.8rem;color:var(--sub);margin-top:4px;display:flex;gap:8px;align-items:center}
 .st{font-size:.72rem;font-weight:500;color:var(--sub)}.st.todo{color:var(--or);font-weight:700}
 .bk .ed{flex:none;font-size:.72rem;font-weight:500;color:var(--sub)}
+.qrb{display:flex;align-items:center;gap:14px;margin-top:14px;width:100%;text-align:left}.qrb img{width:64px;height:64px;border-radius:8px;background:#fff;padding:4px;image-rendering:pixelated}.qrb span{display:grid;gap:2px;font-size:.88rem;font-weight:600;color:var(--ink)}.qrb small{font-size:.74rem;font-weight:400;color:var(--sub)}.qro{position:fixed;inset:0;z-index:99;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#111;text-align:center;padding:24px}.qro img{width:min(78vw,420px);image-rendering:pixelated}.qro b{font-size:1.05rem;margin-top:14px}.qro span{font-size:.9rem;color:#555}.qro small{font-size:.78rem;color:#888;margin-top:18px}
 .cd2{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:12px;font-size:.82rem;color:var(--sub);width:100%;text-align:left}
 .cd2 b{font-size:.92rem;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:.04em}
 .bk p{margin:10px 0 0;font-size:.84rem;color:var(--sub);line-height:1.6}
@@ -1309,8 +1310,10 @@ function bookSheet(h, bd) {
   bd.innerHTML = L.map(b => `<div class="bk" data-b="${b.id}"><div class="hd"><h3>${esc(b.t)}</h3><button class="ed" data-edit="${b.id}">수정</button></div>
     <div class="dt"><span>${esc(b.dt)}</span>${b.st && b.st !== "ok" ? `<span class="st todo">${ST[b.st]?.[0] || ""}</span>` : ""}</div>
     ${(b.codes || []).map(c => `<button class="cd2" data-copy="${esc(c[1])}"><span>${esc(c[0])}</span><b>${esc(c[1])}</b></button>`).join("")}
+    ${b.qr ? `<button class="qrb" data-qr="${b.id}"><img src="${b.qr}" alt=""><span>탑승 QR<small>눌러서 크게 보기</small></span></button>` : ""}
     ${b.memo ? `<p>${esc(b.memo)}</p>` : ""}</div>`).join("");
   bd.onclick = async e => {
+    const q = e.target.closest("[data-qr]"); if (q) { const b = L.find(z => z.id === q.dataset.qr); const o = document.createElement("div"); o.className = "qro"; o.innerHTML = `<img src="${b.qr}" alt=""><b>${esc(b.t)}</b><span>${esc(b.dt)}</span><small>화면 밝기를 올리고 보여 주세요 · 눌러서 닫기</small>`; o.onclick = () => o.remove(); document.body.appendChild(o); return; }
     const c = e.target.closest("[data-copy]"); if (c) { try { await navigator.clipboard.writeText(c.dataset.copy); toast("복사했어요"); } catch (x) {} return; }
     const ed = e.target.closest("[data-edit]"); if (!ed) return;
     const b = L.find(z => z.id === ed.dataset.edit), box = bd.querySelector(`[data-b="${b.id}"]`);

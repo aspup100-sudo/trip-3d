@@ -512,6 +512,7 @@ function focusCard() {
 
 function select(i) { S.sel = i; focusCard(); markers.forEach(mk => { const on = mk._i === i, p = mk.position; if (p) mk.position = {lat: p.lat, lng: p.lng, altitude: on ? 90 : 35}; const pe = mk.querySelector("gmp-pin"); if (pe) pe.scale = on ? 1.5 : 1.15; }); const it = day()[3][i]; if (it && isLeg(it)) showLeg(); else { clearLeg(); legTok++; fly(); } }
 
+function kmTo(a, b) { const r = Math.PI/180; return Math.hypot((a[0]-b[0])*111, (a[1]-b[1])*111*Math.cos(a[0]*r)); }
 function camFor(lat, lng, from) {
   const nw = innerWidth < 761; let hd = 20;
   if (from && (from[0] !== lat || from[1] !== lng)) { const r = Math.PI/180, y = Math.sin((lng-from[1])*r)*Math.cos(lat*r), x = Math.cos(from[0]*r)*Math.sin(lat*r)-Math.sin(from[0]*r)*Math.cos(lat*r)*Math.cos((lng-from[1])*r); hd = (Math.atan2(y, x)/r + 360) % 360; }
@@ -549,7 +550,7 @@ function selCam() {
     return {center: {lat: la, lng: ln, altitude: 0}, range: Math.max(d * (innerWidth < 761 ? 2.4 : 1.7), 1500), tilt: 50, heading: hd};
   }
   if (L && isFly(L)) return {center: {lat: L[2], lng: L[3], altitude: 0}, range: innerWidth < 761 ? 4200 : 3200, tilt: 50, heading: 20};
-  if (S.sel >= 0) { try { const c = JSON.parse(localStorage.getItem(`cam:${day()[0]}#${S.sel}`) || "null"); if (c) return c; } catch (e) {} } // 직접 맞춰 둔 시점 기억
+  if (S.sel >= 0 && items[S.sel] && items[S.sel][2]) { try { const c = JSON.parse(localStorage.getItem(`cam:${day()[0]}#${S.sel}`) || "null"); if (c && c.center && kmTo([c.center.lat, c.center.lng], [items[S.sel][2], items[S.sel][3]]) < 2 && c.range < 5000) return c; } catch (e) {} } // 직접 맞춰 둔 시점 기억
   if (S.sel >= 0 && items[S.sel] && items[S.sel][2]) { const prev = items.slice(0, S.sel).reverse().find(i => i[2]); return camFor(items[S.sel][2], items[S.sel][3], prev ? [prev[2], prev[3]] : stay ? [stay[1], stay[2]] : null); }
   if (S.sel === -1 && stay) return camFor(stay[1], stay[2]);
   return overview();
@@ -782,6 +783,7 @@ function whoSheet(h, bd) {
 function follow() { const m = LOC.mk.me; if (!m || !map) return; map.center = {lat: m.cur[0], lng: m.cur[1], altitude: map.center?.altitude || 0}; map.heading = m.hd; map.range = 320; map.tilt = 62; }
 function startFollow() {
   const m = LOC.mk.me; if (!m) return;
+  const cc = CITY[day()[1]]; if (cc && kmTo(m.cur, [cc[2], cc[3]]) > 100) { map.flyCameraTo({endCamera: {center: {lat: m.cur[0], lng: m.cur[1], altitude: 0}, range: 3000, tilt: 45, heading: 0}, durationMillis: 2400}); return toast("지금은 여행 도시 밖이라 따라가기는 꺼 둘게요"); }
   LOC.follow = true; $("#me")?.classList.add("fl");
   map.flyCameraTo({endCamera: {center: {lat: m.cur[0], lng: m.cur[1], altitude: 0}, range: 320, tilt: 62, heading: m.hd}, durationMillis: 1800});
 }
@@ -808,7 +810,7 @@ function toggleMe() {
   LOC.on = true; btn.classList.add("on"); localStorage.setItem("tripLoc", "1");
   LOC.watch = navigator.geolocation.watchPosition(p => {
     LOC.me = [p.coords.latitude, p.coords.longitude]; placePerson("me", LOC.me[0], LOC.me[1], "#d4692e"); trackPush(LOC.me); arriveCheck(); meetCheck(); shareLoc();
-    if (LOC.first) { LOC.first = false; map && map.flyCameraTo({endCamera: {center: {lat: LOC.me[0], lng: LOC.me[1], altitude: 0}, range: innerWidth < 761 ? 900 : 700, tilt: 55, heading: 20}, durationMillis: 2400}); }
+    if (LOC.first) { LOC.first = false; const cc = CITY[day()[1]]; if (cc && kmTo(LOC.me, [cc[2], cc[3]]) > 100) return; map && map.flyCameraTo({endCamera: {center: {lat: LOC.me[0], lng: LOC.me[1], altitude: 0}, range: innerWidth < 761 ? 900 : 700, tilt: 55, heading: 20}, durationMillis: 2400}); }
   }, err => { if (err.code !== 1) return; toast("위치 권한을 허용해 주세요"); LOC.on = false; btn.classList.remove("on"); localStorage.removeItem("tripLoc"); }, {enableHighAccuracy: true, maximumAge: 5000});
   pollLoc(); LOC.poll = setInterval(pollLoc, 20000);
 }
@@ -973,7 +975,7 @@ async function start() {
   ["pointerdown", "touchstart", "wheel"].forEach(ev => map.addEventListener(ev, () => { LOC.touchT = Date.now(); }, {passive: true}));
   map.addEventListener("gmp-steadychange", e => {
     if (!e.isSteady || !(Date.now() - (LOC.touchT || 0) < 6000) || S.sel < 0 || LOC.follow || LOC.rp) return;
-    const it = day()[3][S.sel]; if (!it || isLeg(it)) return; const c = map.center; if (!c) return;
+    const it = day()[3][S.sel]; if (!it || isLeg(it) || !it[2]) return; const c = map.center; if (!c || kmTo([c.lat, c.lng], [it[2], it[3]]) > 2 || map.range > 5000) return;
     try { localStorage.setItem(`cam:${day()[0]}#${S.sel}`, JSON.stringify({center: {lat: c.lat, lng: c.lng, altitude: c.altitude || 0}, range: map.range, tilt: map.tilt, heading: map.heading})); } catch (x) {}
   });
   let rt = 0; map.addEventListener("gmp-rangechange", () => { clearTimeout(rt); rt = setTimeout(() => { phResize(); figRescale(); }, 120); });

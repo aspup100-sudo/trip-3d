@@ -433,7 +433,7 @@ body[data-v=home] .hv{opacity:1;pointer-events:auto}
   .tlh p{margin:4px 0 0;font-size:.7rem;color:var(--sub)}
   .tlh button{flex:none;height:32px;padding:0 13px;border-radius:16px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.16);font-size:.78rem;font-weight:500;color:var(--ink)}
   body.lt .tlh button{background:rgba(0,0,0,.06)}
-  .tll{list-style:none;margin:12px 0 0;padding:0 0 calc(104px + env(safe-area-inset-bottom));overflow:auto;flex:1;position:relative;scrollbar-width:none;transition:opacity .2s;overscroll-behavior:contain}
+  .tll{list-style:none;margin:12px -10px 0;padding:0 10px calc(104px + env(safe-area-inset-bottom));overflow-x:hidden;overflow-y:auto;flex:1;position:relative;scrollbar-width:none;transition:opacity .2s;overscroll-behavior:contain}
   .tll::-webkit-scrollbar{display:none}
 }
 .tll li{position:relative}
@@ -461,9 +461,36 @@ body.lt .tr2.on{background:rgba(0,0,0,.05)}
 .tr2.emp .nm{color:var(--sub)}
 
 /* 일정 편집기 */
-.edv{position:fixed;inset:0;z-index:15;background:var(--scr);color:var(--ink);display:none;flex-direction:column}
+.edv{position:fixed;inset:0;z-index:15;background:#15120f;--gl:#25211d;--glb:none;color:var(--ink);display:none;flex-direction:column}
 body[data-v=edit] .edv{display:flex}
-body[data-v=edit] #ui,body[data-v=edit] #me,body[data-v=home] #ui,body[data-v=home] #me{visibility:hidden}
+body.lt .edv{background:#efe9e1;--gl:#fbf8f4}
+body[data-v=edit] #ui,body[data-v=edit] #me,body[data-v=home] #ui,body[data-v=home] #me,body[data-v=us] #ui,body[data-v=us] #me{visibility:hidden}
+body[data-v=us] #ui *{pointer-events:none!important}
+.uvt{position:fixed;z-index:11;left:16px;top:max(54px,calc(10px + env(safe-area-inset-top)));height:44px;padding:0 18px;border-radius:22px;display:none;align-items:center;font-size:1.15rem;font-weight:600;color:var(--ink)}
+body[data-v=us] .uvt{display:flex}
+.uvw{position:fixed;z-index:10;left:0;right:0;top:40vh;bottom:0;display:none;overflow:auto;background:#15120f;color:var(--ink);border-radius:28px 28px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.25);-webkit-overflow-scrolling:touch}
+body.lt .uvw{background:#efe9e1}
+body[data-v=us] .uvw{display:block}
+.uvi{max-width:520px;margin:0 auto;padding:18px 16px calc(120px + env(safe-area-inset-bottom))}
+.umeet{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:20px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.1)}
+body.lt .umeet,body.lt .ucard{background:#fbf8f4;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.08)}
+.umeet b{display:block;font-size:1.5rem;font-weight:600;letter-spacing:-.02em}.umeet small{display:block;font-size:.74rem;color:var(--sub);margin-top:2px}
+.umeet button,.uinv button{flex:none;height:36px;padding:0 15px;border-radius:18px;background:var(--pri);color:var(--prt);font-size:.82rem;font-weight:600}
+.uh{display:flex;justify-content:space-between;align-items:baseline;margin:22px 2px 8px}.uh h3{margin:0;font-size:.86rem;font-weight:600}.uh span{font-size:.72rem;color:var(--sub)}
+.ucard{border-radius:20px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.1);padding:4px 14px}
+.up{display:flex;align-items:center;gap:12px;padding:10px 0;width:100%;text-align:left;color:var(--ink)}.up+.up{border-top:.5px solid var(--line)}
+.up i{width:38px;height:38px;border-radius:50%;overflow:hidden;flex:none;display:grid;place-items:center}.up i img{width:100%;height:100%;object-fit:cover}
+.up div{flex:1;min-width:0}.up b{display:block;font-size:.92rem;font-weight:600}.up small{display:block;font-size:.72rem;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.up .dot{width:8px;height:8px;border-radius:50%;background:var(--hot);flex:none}.up .dot.off{background:var(--sub);opacity:.5}
+.useg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:16px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.1)}
+body.lt .useg{background:rgba(0,0,0,.05)}
+.useg button{height:38px;border-radius:12px;font-size:.82rem;color:var(--sub)}.useg button.on{background:var(--pri);color:var(--prt);font-weight:600}
+.unote{font-size:.72rem;color:var(--sub);line-height:1.5;margin:8px 2px 0}
+.uinv{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 12px 12px 16px;border-radius:18px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.1)}
+body.lt .uinv{background:#fbf8f4}
+.uinv span{font-size:.8rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.urp{width:100%;margin-top:10px;height:44px;border-radius:16px;background:rgba(255,255,255,.08);font-size:.84rem;color:var(--ink)}
+
 body[data-v=home] #ui *,body[data-v=edit] #ui *{pointer-events:none!important}
 .evw{width:100%;max-width:560px;margin:0 auto;flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
 .ehd{padding:max(54px,calc(10px + env(safe-area-inset-top))) 16px 0;display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -501,6 +528,7 @@ body[data-v=home] #ui *,body[data-v=edit] #ui *{pointer-events:none!important}
 .epb div{flex:1;min-width:0}
 .epb b{display:block;font-size:.86rem;font-weight:600}
 .epb small{display:block;font-size:.72rem;color:var(--sub);margin-top:2px}
+.epb{flex-wrap:wrap}.epb>div:first-child{flex:1;min-width:0}.epbb{display:flex;gap:8px;width:100%}.epbb button{flex:1}.epb .ph{background:rgba(255,255,255,.12);color:var(--ink);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.18)}body.lt .epb .ph{background:rgba(0,0,0,.06);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.1)}
 .epb button{flex:none;height:34px;padding:0 14px;border-radius:17px;background:var(--pri);color:var(--prt);font-size:.8rem;font-weight:600}
 .elist{flex:1;min-height:0;overflow:auto;padding:4px 16px 20px;position:relative;scrollbar-width:none}
 .elist::-webkit-scrollbar{display:none}
@@ -872,6 +900,7 @@ function overview() {
   const P = items.filter(i => i[2]).map(i => ({lat: i[2], lng: i[3]}));
   items.forEach(i => { if (isLeg(i)) P.push({lat: i[5], lng: i[6]}); });
   if (stay) P.push({lat: stay[1], lng: stay[2]});
+  for (let j = P.length - 1; j >= 0; j--) if (!isFinite(P[j].lat) || !isFinite(P[j].lng) || (!P[j].lat && !P[j].lng)) P.splice(j, 1);
   for (let j = P.length - 1; j >= 0; j--) if (Math.abs(P[j].lat - CITY[city][2]) > 2 || Math.abs(P[j].lng - CITY[city][3]) > 2) P.splice(j, 1);
   if (!P.length) return {center: {lat: CITY[city][2], lng: CITY[city][3], altitude: 0}, range: 6000, tilt: 50, heading: 15};
   const la = P.reduce((a,p) => a+p.lat, 0)/P.length, ln = P.reduce((a,p) => a+p.lng, 0)/P.length;
@@ -1813,6 +1842,42 @@ function bookSheet(h, bd) {
 }
 
 
+/* ── 동행: 위 지도에 둘, 아래에 사람·위치 보내기·주소 ── */
+function shareMode() { return LOC.on ? (localStorage.getItem("share") === "always" ? "always" : "app") : "off"; }
+function shareOff() { if (LOC.watch != null) navigator.geolocation.clearWatch(LOC.watch); LOC.watch = null; LOC.on = false; $("#me")?.classList.remove("on"); localStorage.removeItem("tripLoc"); dropPerson("me"); LOC.me = null; }
+function renderUs() {
+  const uv = $("#uv"); if (!uv) return;
+  const me = LOC.mk.me, others = Object.entries(LOC.mk).filter(([k]) => k !== "me" && k !== "rp"), md = shareMode();
+  const o1 = others[0] && others[0][1], d = o1 && me ? distM(me.cur, o1.cur) : null, ds = d == null ? "" : d < 1000 ? `${Math.round(d)}m` : `${(d / 1000).toFixed(1)}km`;
+  const tk = trk(tY()), sub = {off: "위치 안 보내는 중", app: "공유 중 · 앱을 볼 때만", always: "공유 중 · 폰을 잠가도 보내요"}[md];
+  const row = (k, o, mine) => `<button class="up" data-see="${esc(k)}"><i>${avHtml(mine ? myName() : o.name, mine, k.slice(4))}</i><div><b>${esc(mine ? myName() : o.name || "")}${mine ? " (나)" : ""}</b><small>${mine ? sub : `${agoTxt(o.t)}${me ? ` · ${(() => { const x = distM(me.cur, o.cur); return x < 1000 ? Math.round(x) + "m" : (x / 1000).toFixed(1) + "km"; })()} 떨어짐` : ""}`}</small></div><span class="dot${(mine ? md !== "off" : Date.now() - o.t < 600000) ? "" : " off"}"></span></button>`;
+  uv.innerHTML = `<div class="uvi">
+    ${o1 && d != null ? `<div class="umeet"><div><b class="raw">${ds}</b><small>${esc(o1.name || "")}까지 걸어서 ${Math.max(1, Math.round(d / 80))}분</small></div><button data-meet="${esc(others[0][0])}">만나러 가기</button></div>`
+      : `<div class="umeet"><div><b style="font-size:1rem">${others.length ? "내 위치를 켜면 거리가 보여요" : "아직 같이 보이는 사람이 없어요"}</b><small>${others.length ? "아래에서 '앱 볼 때만'이나 '항상'을 고르세요" : "상대가 자기 폰에서 앱을 열고 위치를 켜면 여기에 나타나요"}</small></div></div>`}
+    <div class="uh"><h3>이 여행의 사람들</h3>${others.length && me ? `<span data-a="fit">둘 다 보기</span>` : ""}</div>
+    <div class="ucard">${row("me", me, true)}${others.map(([k, o]) => row(k, o, false)).join("")}</div>
+    <div class="uh"><h3>내 위치 보내기</h3></div>
+    <div class="useg"><button data-sm="off" class="${md === "off" ? "on" : ""}">끄기</button><button data-sm="app" class="${md === "app" ? "on" : ""}">앱 볼 때만</button><button data-sm="always" class="${md === "always" ? "on" : ""}">항상</button></div>
+    <p class="unote">${md === "always" ? "폰을 잠가도 OwnTracks 앱이 위치를 보내요. 여행이 끝나면 그 앱에서 꺼 주세요. 걸은 길은 3D 다시 보기에 쓰여요." : md === "app" ? "앱을 열어 둔 동안만 보내요. 잠가도 보내려면 '항상'을 고르세요." : "지금은 내 위치를 보내지 않아요. 상대 위치는 계속 볼 수 있어요."}</p>
+    ${tk.length > 2 ? `<button class="urp" data-a="rp">오늘 걸은 길 ${walkKm(tk).toFixed(1)}km 다시 보기</button>` : ""}
+    <div class="uh"><h3>같이 쓰기</h3></div>
+    <div class="uinv"><span>${esc(location.host + location.pathname)}</span><button data-a="cp">주소 복사</button></div>
+    <p class="unote">상대 폰에서 이 주소를 열고 같은 여행으로 들어오면 서로의 위치와 일정이 함께 보여요.</p></div>`;
+}
+function usClick(e) {
+  const sm = e.target.closest("[data-sm]");
+  if (sm) { const v = sm.dataset.sm;
+    if (v === "off") { shareOff(); localStorage.removeItem("share"); }
+    else { if (!LOC.on) toggleMe(); localStorage.setItem("share", v); if (v === "always") openSheet("ot"); }
+    return renderUs(); }
+  const mt = e.target.closest("[data-meet]"); if (mt) { const o = LOC.mk[mt.dataset.meet]; if (o) open(`https://www.google.com/maps/dir/?api=1&destination=${o.cur[0]},${o.cur[1]}&travelmode=walking`, "_blank", "noopener"); return; }
+  const a = e.target.closest("[data-a]"); const act = a && a.dataset.a;
+  if (act === "fit") return fitUs();
+  if (act === "rp") { const ti = DAYS.findIndex(x => sd(x[0]) === tY()); go("map"); return replay(ti, tY()); }
+  if (act === "cp") { const u = location.origin + location.pathname; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast("주소를 복사했어요"), () => toast(u)); return; }
+  const se = e.target.closest("[data-see]"); if (se) { const o = LOC.mk[se.dataset.see]; if (!o || !o.cur || !map) return; stopFollow(); map.flyCameraTo({endCamera: {center: {lat: o.cur[0], lng: o.cur[1], altitude: 0}, range: 600, tilt: 55, heading: map.heading || 0}, durationMillis: 1600}); }
+}
+
 /* 여행 도시에서 먼 곳(출발 공항 등)은 3D 사진이 흐려서 높이서 보기 */
 const _selCam = selCam;
 selCam = function () { const c = _selCam(), cc = CITY[day()[1]];
@@ -1865,13 +1930,16 @@ function initViews() {
   const hv = document.createElement("div"); hv.id = "hv"; hv.className = "hv"; document.body.append(hv);
   hv.onclick = homeClick;
   const ev = document.createElement("div"); ev.id = "ev"; ev.className = "edv"; document.body.append(ev);
+  const ut = document.createElement("div"); ut.className = "uvt gl"; ut.textContent = "동행"; document.body.append(ut);
+  const uv = document.createElement("div"); uv.id = "uv"; uv.className = "uvw"; document.body.append(uv); uv.onclick = usClick;
+  setInterval(() => { if (VIEW === "us") renderUs(); }, 15000);
   ev.addEventListener("pointerdown", e => { if (VIEW === "edit" && ED) edDragStart(e); });
   markTabs();
   if (VIEW === "home") renderHome();
 }
 function markTabs() { document.querySelectorAll("#tabs [data-go]").forEach(b => b.classList.toggle("on", b.dataset.go === VIEW)); }
 function go(v, k) {
-  if (v === "us") return openSheet("us");
+  if (v === "us") { closeSheet(); if (LOC.rp) LOC.rp.stop(); if (VIEW !== "edit") PREV = VIEW; VIEW = "us"; document.body.dataset.v = "us"; markTabs(); renderUs(); if (LOC.on) setTimeout(fitUs, 200); return; }
   if (v === "edit") return openEditor(k != null ? k : S.di);
   closeSheet();
   if (VIEW !== "edit") PREV = VIEW;
@@ -1946,7 +2014,7 @@ function mapChrome(date, city, stay, items, hi, wc, run) {
   <div class="dbar">
     <div class="dp gl"><button data-dd="-1" aria-label="전날"${S.di ? "" : " disabled"}>${I.prev}</button><button class="dc" data-sheet="plan"><small>${CITY[city][0]} ${run.nth}일째</small><b class="sf">${x.getMonth()+1}월 ${x.getDate()}일 ${DOW[x.getDay()]}요일</b></button><button data-dd="1" aria-label="다음날"${S.di < DAYS.length - 1 ? "" : " disabled"}>${I.next}</button></div>
     <div class="tp gl sf">${wxIcon(wc)}${hi}°</div></div>
-  <div class="rbtn"><button class="pl" id="play" aria-label="동선 재생">${I.play}</button><button class="gl" id="orbit" aria-label="길찾기">${I.go}</button></div>
+  <div class="rbtn">${P.length > 2 ? `<button class="pl" id="play" aria-label="걸은 길 다시 보기">${I.play}</button>` : ""}<button class="gl" id="orbit" aria-label="길찾기">${I.go}</button></div>
   <section class="tl gl" id="tl"><button class="hdl" aria-label="시간표 펼치기"></button>
     <div class="tlh"><div><h2>${esc(dayTitle(day()))}</h2><p class="tn">${meta}</p></div></div>
     <ol class="tll" id="tll">${items.length ? items.map(row).join("") : `<li><button class="tr2 emp" data-go="edit"><span class="t2">–</span><span class="dt nl"></span><span class="tx"><span class="nm">정해진 일정 없음</span><span class="sb">편집에서 장소를 넣어 보세요</span></span></button></li>`}${stay ? `<li><button class="tr2" data-i="-1"><span class="t2">숙소</span><span class="dt"></span><span class="tx"><span class="nm">${esc(stay[0])}</span>${stay[4] ? `<span class="sb">${md(stay[4])} 체크아웃</span>` : ""}</span></button></li>` : ""}</ol>
@@ -1955,11 +2023,11 @@ function mapChrome(date, city, stay, items, hi, wc, run) {
 function wireMap() {
   const ui = $("#ui");
   $("#orbit").onclick = goNav;
-  $("#play").onclick = () => { const P = trk(sd(day()[0])); if (P.length > 2) replay(S.di); else replay(S.di, null, true); };
+  const pb = $("#play"); if (pb) pb.onclick = () => replay(S.di);
   ui.querySelectorAll("[data-go]").forEach(b => b.onclick = e => { e.stopPropagation(); go(b.dataset.go); });
   ui.querySelectorAll("[data-dd]").forEach(b => b.onclick = () => { const k = S.di + +b.dataset.dd; if (k < 0 || k >= DAYS.length) return; S.di = k; S.sel = -2; render(); drawDay(true); });
   const tl = $("#tll");
-  if (tl) tl.onclick = e => { const c = e.target.closest("[data-ck]"); if (c) { e.stopPropagation(); return toggleCheck(c.dataset.ck); } const b = e.target.closest("[data-i]"); if (!b) return; const i = +b.dataset.i; if (i >= 0 && i === S.sel) return openSheet("item"); select(i); };
+  if (tl) tl.onclick = e => { const c = e.target.closest("[data-ck]"); if (c) { e.stopPropagation(); return toggleCheck(c.dataset.ck); } const b = e.target.closest("[data-i]"); if (!b) return; const i = +b.dataset.i; if (i >= 0 && i === S.sel) return openSheet("item"); document.body.classList.remove("tlo"); document.body.classList.add("tlp"); select(i); setTimeout(markTl, 360); };
   // 시간표: 손잡이를 잡고 위아래로 자유롭게 끌기, 놓으면 가까운 높이(접힘·중간·펼침)에 멈춤
   const tlEl = $("#tl"), B = document.body;
   const snaps = () => { const H = innerHeight, sb = parseFloat(getComputedStyle(tlEl).paddingBottom) || 0, db = $(".dbar"), top = db ? db.getBoundingClientRect().bottom + 12 : 64;
@@ -1993,7 +2061,9 @@ function wireMap() {
 }
 function markTl() {
   document.querySelectorAll("#tll .tr2[data-i]").forEach(b => b.classList.toggle("on", +b.dataset.i === S.sel));
-  const on = document.querySelector("#tll .tr2.on"); if (on) on.scrollIntoView({block: "nearest", behavior: "smooth"});
+  const tl = $("#tll"), on = tl && tl.querySelector(".tr2.on"); if (!tl) return; tl.scrollLeft = 0; if (!on) return;
+  const tr = tl.getBoundingClientRect(), r = on.getBoundingClientRect(), vb = tr.bottom - 96;
+  if (r.top < tr.top) tl.scrollTop += r.top - tr.top - 6; else if (r.bottom > vb) tl.scrollTop += r.bottom - vb + 6;
 }
 
 /* ── 일정 편집기 ── */
@@ -2046,7 +2116,7 @@ function edDraw(first) {
     <div class="ehd"><button class="cx${ED.sure ? " sure" : ""}" data-a="cancel">${ED.sure ? "한 번 더 누르면 버려요" : "취소"}</button><h1 class="sf">일정 편집</h1><button class="sv" data-a="save"${ED.dirty.size || JSON.stringify(ED.box) !== ED.box0 ? "" : " disabled"}>저장</button></div>
     <div class="dchs">${DAYS.map((d, k) => `<button class="dch${k === ED.k ? " on" : " gl"}" data-dc="${k}">${ED.dirty.has(d[0]) ? `<span class="dot"></span>` : ""}<b class="tn">${md2(d[0])}</b><small>${DOW[pd(d[0]).getDay()]}</small></button>`).join("")}</div>
     <div class="esc"><div class="esq gl">${I.srch}<input id="eq" placeholder="장소 이름, 주소, 지도 링크" enterkeyhint="search" autocomplete="off"><span class="tn">${md2(date)}</span></div><div class="sres gl"></div></div>
-    <div class="epb gl"><div><b>예약 메일이나 메모를 붙여 넣으세요</b><small>날짜·시간이 있는 줄을 그날 일정으로 넣어요</small></div><button data-a="paste">붙여넣기</button></div>
+    <div class="epb gl"><div><b>예약 메일·메모·캡처를 넣으세요</b><small>날짜·시간이 있는 줄을 그날 일정으로 넣어요</small></div><div class="epbb"><button data-a="photo" class="ph">사진 올리기</button><button data-a="paste">붙여넣기</button></div></div>
     <div class="elist"><div class="edh"><b class="sf">${x.getMonth()+1}월 ${x.getDate()}일 ${DOW[x.getDay()]}요일</b><span class="tn">${meta}</span></div>
       ${rows.length ? list : `<p class="e0">아직 일정이 없어요.<br>위에서 장소를 찾거나 보관함에서 끌어오세요.</p>`}
       <button class="eadd2" data-a="add"><b>+</b>일정 추가</button>
@@ -2056,7 +2126,7 @@ function edDraw(first) {
       <div class="bxs">${ED.box.length ? ED.box.map((b, i) => `<button data-bx="${i}">${I.grip}${esc(b[0])}</button>`).join("") : `<p class="e">가고 싶은 곳을 찾아 ‘보관함’에 담아 두면, 날짜를 정할 때 끌어다 넣을 수 있어요.</p>`}</div></div>
   </div>`;
   if (keep) { ev.querySelector(".elist").scrollTop = keep.l; ev.querySelector(".dchs").scrollLeft = keep.c; ev.querySelector("#eq").value = keep.q; ev.querySelector(".sres").innerHTML = keep.r; }
-  else ev.querySelector(".dch.on")?.scrollIntoView({inline: "center", block: "nearest"});
+  else { const c = ev.querySelector(".dch.on"), p = c && c.parentElement; if (p) { const cr = c.getBoundingClientRect(), pr = p.getBoundingClientRect(); p.scrollLeft += (cr.left + cr.width / 2) - (pr.left + pr.width / 2); } }
   ev.onclick = edClick; ev.oninput = edInput;
   ev.querySelector("#eq").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); edSearch(e.target.value.trim(), ev.querySelector(".sres")); } };
 }
@@ -2095,6 +2165,7 @@ function edClick(e) {
   if (a === "save") return edSave(b);
   if (a === "undo") return edUndo();
   if (a === "paste") return openSheet("edpaste");
+  if (a === "photo") return edPhoto();
   if (a === "more") { ED.open = ED.open === j ? -1 : j; return edDraw(); }
   if (a === "close") { ED.open = -1; return edDraw(); }
   if (a === "add") { edSnap(); rows.push({it: ["", "", 0, 0, ""], o: null}); ED.open = rows.length - 1; edDirty(date); edDraw(); const inp = $(`#ev .emore [data-f="1"]`); if (inp) { inp.focus(); inp.scrollIntoView?.({block: "nearest"}); } return; }
@@ -2205,6 +2276,24 @@ async function edSave(b) {
   toast("저장했어요"); edClose(true);
 }
 /* 편집기 안에서 붙여 넣기: 저장 누르기 전까지는 초안에만 */
+/* 캡처 사진에서 글자 읽기: 폰 안에서만 읽고(사진은 어디로도 안 보냄) 붙여넣기 창에 채움 */
+let OCRJS = null;
+function edPhoto() {
+  const f = document.createElement("input"); f.type = "file"; f.accept = "image/*";
+  f.onchange = async () => { const file = f.files && f.files[0]; if (!file) return;
+    toast("사진에서 글자를 읽는 중이에요. 처음엔 10초쯤 걸려요");
+    try {
+      if (!OCRJS) OCRJS = new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"; sc.onload = ok; sc.onerror = no; document.head.append(sc); });
+      await OCRJS;
+      const w = await Tesseract.createWorker(["kor", "eng"]);
+      const {data} = await w.recognize(file); await w.terminate();
+      const txt = (data && data.text || "").replace(/[ \t]+\n/g, "\n").trim();
+      if (!txt) return toast("사진에서 글자를 못 찾았어요");
+      await openSheet("edpaste"); const t = $("#pt"); if (t) { t.value = txt; t.dispatchEvent(new Event("input", {bubbles: true})); }
+    } catch (e) { OCRJS = null; toast("사진을 읽지 못했어요. 글자를 복사해서 붙여 넣어 주세요"); }
+  };
+  f.click();
+}
 function edPasteSheet(h, bd) {
   h.textContent = "붙여 넣어서 추가";
   const lab = d => { const x = pd(d); return `${x.getMonth()+1}월 ${x.getDate()}일 ${DOW[x.getDay()]}`; };

@@ -765,11 +765,11 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
   S.di = Math.max(0, DAYS.findIndex(d => (H.d ? d[0] === H.d : sd(d[0]) === ts)));
   S.sel = H.i;
   loadSnap();
-  if (navigator.onLine) await gate();
+  if (navigator.onLine) { if (localStorage.getItem("trip-auth") && localStorage.getItem("snap")) gate().catch(() => {}); else await gate(); }
   (g=>{var h,a,k,p="The Google Maps JavaScript API",c="google",l="importLibrary",q="__ib__",m=document,b=window;b=b[c]||(b[c]={});var d=b.maps||(b.maps={}),r=new Set,e=new URLSearchParams,u=()=>h||(h=new Promise(async(f,n)=>{await (a=m.createElement("script"));e.set("libraries",[...r]+"");for(k in g)e.set(k.replace(/[A-Z]/g,t=>"_"+t[0].toLowerCase()),g[k]);e.set("callback",c+".maps."+q);a.src=`https://maps.${c}apis.com/maps/api/js?`+e;d[q]=f;a.onerror=()=>h=n(Error(p+" could not load."));a.nonce=m.querySelector("script[nonce]")?.nonce||"";m.head.append(a)}));d[l]?console.warn(p+" only loads once. Ignoring:",g):d[l]=(f,...n)=>r.add(f)&&u().then(()=>d[l](f,...n))})({key: KEY, v: "beta", language: "ko", region: "US"});
   initViews();
   render();
-  start();
+  start().catch(offMap);
   sb().catch(() => {});
 })();
 
@@ -1447,7 +1447,7 @@ function markChecks() { document.querySelectorAll("[data-ck]").forEach(b => b.cl
 async function toggleCheck(id) {
   if (!ME) return openSheet("login");
   const on = !CHK[id];
-  if (on) { CHK[id] = {id}; markChecks(); const {error} = await SB.from("checks").upsert({id, done: true, by: ME}); if (error) { delete CHK[id]; markChecks(); toast("저장 못 했어요"); } }
+  if (on) { CHK[id] = {id}; markChecks(); const {error} = await SB.from("checks").upsert({id, done: true, by: ME}); if (error) { delete CHK[id]; markChecks(); toast("저장 못 했어요. 인터넷이 되면 다시 눌러 주세요"); } }
   else { delete CHK[id]; markChecks(); await SB.from("checks").delete().eq("id", id); }
 }
 
@@ -1500,7 +1500,7 @@ async function saveMeta(bd) {
   try { await sb(); } catch (e) {}
   if (!SB || !ME) { openSheet("login"); return toast("로그인하면 두 사람 폰에 같이 바뀌어요"); }
   const {error} = await SB.from("bookings").upsert({id: "trip:meta", st: "meta", codes: m, memo: "", by: ME});
-  if (error) return toast("저장 못 했어요");
+  if (error) return toast("저장 못 했어요. 인터넷이 되면 다시 눌러 주세요");
   BKO["trip:meta"] = {codes: m}; applyMeta(m); render(); toast("저장했어요");
 }
 function planSheet(h, bd, set) {
@@ -1580,7 +1580,7 @@ function editSheet(h, bd) {
       const map2 = {}; rows.filter(r => (r.it[1] || "").trim() || r.o != null).forEach((r, k) => { if (r.o != null) map2[r.o] = k; });
       b.disabled = true;
       const {error} = await SB.from("bookings").upsert({id: "day:" + date, st: "day", codes: items, memo: "", by: ME});
-      if (error) { b.disabled = false; return toast("저장 못 했어요"); }
+      if (error) { b.disabled = false; return toast("저장 못 했어요. 인터넷이 되면 다시 눌러 주세요"); }
       BKO["day:" + date] = {id: "day:" + date, codes: items};
       return applyDay(date, items, map2, h, bd);
     }
@@ -1680,7 +1680,7 @@ function pasteSheet(h, bd) {
       });
       const items = rows.map(r => r.it), map2 = {}; rows.forEach((r, k) => { if (r.o != null) map2[r.o] = k; });
       const {error} = await SB.from("bookings").upsert({id: "day:" + date, st: "day", codes: items, memo: "", by: ME});
-      if (error) { e.target.disabled = false; return toast("저장 못 했어요"); }
+      if (error) { e.target.disabled = false; return toast("저장 못 했어요. 인터넷이 되면 다시 눌러 주세요"); }
       BKO["day:" + date] = {id: "day:" + date, codes: items};
       S.di = DAYS.findIndex(z => z[0] === date); S.sel = -2;
       await applyDay(date, items, map2, h, bd, true);
@@ -1840,12 +1840,19 @@ function bookSheet(h, bd) {
     box.querySelector("#sv").onclick = async () => {
       const codes = box.querySelector("#fcd").value.split("\n").map(l => l.trim()).filter(Boolean).map(l => { const i = l.indexOf(":"); return i > 0 ? [l.slice(0, i).trim(), l.slice(i+1).trim()] : ["번호", l]; });
       const row = {id: b.id, st: box.querySelector("#fst").value, codes, memo: box.querySelector("#fmm").value.trim(), by: ME};
-      const {error} = await SB.from("bookings").upsert(row); if (error) return toast("저장 못 했어요");
+      const {error} = await SB.from("bookings").upsert(row); if (error) return toast("저장 못 했어요. 인터넷이 되면 다시 눌러 주세요");
       BKO[b.id] = row; toast("저장했어요"); bookSheet(h, bd);
     };
   };
 }
 
+/* 신호 없을 때: 지도만 빠지고 일정은 그대로. 신호가 돌아오면 지도를 다시 불러옴 */
+let OFFT = 0;
+function offMap() {
+  if (map) return;
+  if (!OFFT) { OFFT = 1; toast("인터넷이 없어서 지도는 안 보여요. 일정은 그대로 볼 수 있어요"); }
+  window.addEventListener("online", () => { OFFT = 0; if (!map) start().catch(offMap); }, {once: true});
+}
 
 /* ── 동행: 위 지도에 둘, 아래에 사람·위치 보내기·주소 ── */
 function shareMode() { return LOC.on ? (localStorage.getItem("share") === "always" ? "always" : "app") : "off"; }
@@ -2265,7 +2272,7 @@ async function edSave(b) {
     let error = null;
     if (JSON.stringify(items) === ORIG[date]) { ({error} = await SB.from("bookings").delete().eq("id", "day:" + date)); if (!error) delete BKO["day:" + date]; }
     else { ({error} = await SB.from("bookings").upsert({id: "day:" + date, st: "day", codes: items, memo: "", by: ME})); if (!error) BKO["day:" + date] = {id: "day:" + date, codes: items}; }
-    if (error) { b.disabled = false; return toast("저장 못 했어요"); }
+    if (error) { b.disabled = false; return toast("저장 못 했어요. 인터넷이 되면 다시 눌러 주세요"); }
     const d = DAYS.find(z => z[0] === date), old = d[3].length; d[3] = items;
     const ops = [];
     for (let i = 0; i < old; i++) { const id = `${date}#${i}`, nu = map2[i]; if (CHK[id] && nu !== i) { delete CHK[id]; ops.push(SB.from("checks").delete().eq("id", id)); if (nu != null) { CHK[`${date}#${nu}`] = {id: `${date}#${nu}`}; ops.push(SB.from("checks").upsert({id: `${date}#${nu}`, done: true, by: ME})); } } }

@@ -335,8 +335,8 @@ body.lt .row svg{color:rgba(27,26,28,.4)}
 body.lt .logo{border-color:rgba(0,0,0,.12)}
 
 /* ───── 시안 구성: 홈 · 지도 · 편집 ───── */
-:root{--gl:rgba(26,23,20,.44);--glb:blur(26px) saturate(170%);--gls:inset 0 0 0 .5px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.13),0 10px 30px rgba(0,0,0,.22);--pri:#ECE4D8;--prt:#1B1816;--hot:#F26B2A;--hot2:#F39A62;--scr:linear-gradient(180deg,rgba(20,17,15,.50),rgba(20,17,15,.30) 35%,rgba(20,17,15,.72))}
-body.lt{--gl:rgba(250,248,245,.72);--gls:inset 0 0 0 .5px rgba(255,255,255,.6),inset 0 1px 0 rgba(255,255,255,.7),0 10px 30px rgba(0,0,0,.12);--pri:#1b1a1c;--prt:#faf8f5;--hot2:#c4571f;--scr:linear-gradient(180deg,rgba(239,233,225,.55),rgba(239,233,225,.30) 35%,rgba(239,233,225,.78))}
+:root{--gl:rgba(26,23,20,.44);--glb:blur(26px) saturate(170%);--gls:inset 0 0 0 .5px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.13),0 10px 30px rgba(0,0,0,.22);--pri:#ECE4D8;--prt:#1B1816;--hot:#F26B2A;--hot2:#F39A62;--scr:linear-gradient(180deg,rgba(20,17,15,.84),rgba(20,17,15,.70) 30%,rgba(20,17,15,.80) 60%,rgba(20,17,15,.93))}
+body.lt{--gl:rgba(250,248,245,.72);--gls:inset 0 0 0 .5px rgba(255,255,255,.6),inset 0 1px 0 rgba(255,255,255,.7),0 10px 30px rgba(0,0,0,.12);--pri:#1b1a1c;--prt:#faf8f5;--hot2:#c4571f;--scr:linear-gradient(180deg,rgba(239,233,225,.88),rgba(239,233,225,.74) 30%,rgba(239,233,225,.84) 60%,rgba(239,233,225,.95))}
 .gl{background:var(--gl);-webkit-backdrop-filter:var(--glb);backdrop-filter:var(--glb);box-shadow:var(--gls)}
 .sf{font-family:"Instrument Serif","MaruBuri","Maru Buri",serif;font-synthesis:none;font-weight:400;letter-spacing:-.005em}
 .tn{font-variant-numeric:tabular-nums}
@@ -350,7 +350,7 @@ body.lt{--gl:rgba(250,248,245,.72);--gls:inset 0 0 0 .5px rgba(255,255,255,.6),i
 body[data-v=edit] #tabs{display:none}
 
 /* 홈 */
-.hv{position:fixed;inset:0;z-index:10;overflow:auto;background:var(--scr);color:var(--ink);opacity:0;pointer-events:none;transition:opacity .25s;-webkit-overflow-scrolling:touch}
+.hv{position:fixed;inset:0;z-index:10;overflow:auto;background:var(--scr);-webkit-backdrop-filter:blur(10px) saturate(120%);backdrop-filter:blur(10px) saturate(120%);color:var(--ink);opacity:0;pointer-events:none;transition:opacity .25s;-webkit-overflow-scrolling:touch}
 body[data-v=home] .hv{opacity:1;pointer-events:auto}
 .hvi{max-width:520px;margin:0 auto;padding:max(58px,calc(16px + env(safe-area-inset-top))) 16px calc(120px + env(safe-area-inset-bottom))}
 .hbar{display:flex;align-items:center;justify-content:space-between;padding:10px 6px 0}
@@ -1560,7 +1560,8 @@ function segBar(on) { return `<div class="seg"><button data-seg="plan" class="${
 function applyLook() {
   const pref = localStorage.getItem("look") || "auto";
   let lt = pref === "day";
-  if (pref === "auto" && DAYS.length) {
+  if (pref === "auto" && DAYS.length && tripPhase() !== "on") { const h = new Date().getHours(); lt = h >= 7 && h < 18; }
+  else if (pref === "auto" && DAYS.length) {
     const [date, city] = day(), c = CITY[city] || CITY.nyc, off = c[3] > 100 ? 540 : -300;
     const n = new Date(Date.now() + off * 60000), mins = n.getUTCHours() * 60 + n.getUTCMinutes();
     const s = sunTimes(date, c[2], c[3]), tm = v => +v.slice(0, 2) * 60 + +v.slice(3);

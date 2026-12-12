@@ -352,7 +352,7 @@ body[data-v=edit] #tabs{display:none}
 /* 홈 */
 .hv{position:fixed;inset:0;z-index:10;overflow:auto;background:var(--scr);color:var(--ink);opacity:0;pointer-events:none;transition:opacity .25s;-webkit-overflow-scrolling:touch}
 body[data-v=home] .hv{opacity:1;pointer-events:auto}
-.hvi{max-width:520px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(120px + env(safe-area-inset-bottom))}
+.hvi{max-width:520px;margin:0 auto;padding:max(58px,calc(16px + env(safe-area-inset-top))) 16px calc(120px + env(safe-area-inset-bottom))}
 .hbar{display:flex;align-items:center;justify-content:space-between;padding:10px 6px 0}
 .brand{font-size:30px;font-style:italic;display:flex;align-items:baseline;gap:3px}
 .brand i{width:7px;height:7px;border-radius:50%;background:var(--hot);display:inline-block}
@@ -405,9 +405,11 @@ body[data-v=home] .hv{opacity:1;pointer-events:auto}
 .rbtn .pl{background:var(--pri);color:var(--prt);box-shadow:0 8px 20px rgba(0,0,0,.3)}
 @media(max-width:760px){
   .hi,.days,.car,.pass,.top,.fc,.wx,.stay,.rail{display:none!important}
-  body{--tlh:min(46vh,420px)}
-  body.tlo{--tlh:78vh}
-  .dbar{display:flex;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top));align-items:center;gap:8px}
+  body{--tlh:min(54vh,500px)}
+  body.tlo{--tlh:calc(100vh - 128px - env(safe-area-inset-top))}
+  body.tlp{--tlh:250px}
+  body.tldr .tl,body.tldr #me,body.tldr .rbtn{transition:none!important}
+  .dbar{display:flex;left:16px;right:16px;top:max(54px,calc(10px + env(safe-area-inset-top)));align-items:center;gap:8px}
   .dbar .bk{flex:none}
   .dbar .dp{flex:1;min-width:0;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:space-between;padding:0 6px}
   .dbar .dp>button{width:32px;height:32px;display:grid;place-items:center;color:var(--ink)}
@@ -421,9 +423,9 @@ body[data-v=home] .hv{opacity:1;pointer-events:auto}
   body.tlo .rbtn{opacity:0;pointer-events:none}
   #me{right:16px!important;left:auto!important;bottom:calc(var(--tlh) + 16px + env(safe-area-inset-bottom))!important;width:44px!important;height:44px!important;transition:bottom .25s}
   body.tlo #me{opacity:0;pointer-events:none}
-  .tl{display:flex;flex-direction:column;left:0;right:0;bottom:0;height:calc(var(--tlh) + env(safe-area-inset-bottom));border-radius:30px 30px 0 0;padding:10px 20px env(safe-area-inset-bottom);transition:height .25s}
-  .tl .hdl{display:block;width:100%;height:18px;margin:-4px 0 0;position:relative;touch-action:none}
-  .tl .hdl::after{content:"";position:absolute;left:50%;top:5px;width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.22);transform:translateX(-50%)}
+  .tl{display:flex;flex-direction:column;left:0;right:0;bottom:0;height:calc(var(--tlh) + env(safe-area-inset-bottom));border-radius:30px 30px 0 0;padding:10px 20px env(safe-area-inset-bottom);transition:height .32s cubic-bezier(.2,.8,.2,1)}
+  .tl .hdl{display:block;width:calc(100% + 40px);height:26px;margin:-10px -20px 0;position:relative;touch-action:none;cursor:grab}
+  .tl .hdl::after{content:"";position:absolute;left:50%;top:11px;width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.22);transform:translateX(-50%)}
   body.lt .tl .hdl::after{background:rgba(0,0,0,.18)}
   .tlh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:6px;touch-action:none}
   .tlh h2{margin:0;font-size:1.6rem;font-weight:600;letter-spacing:-.03em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -431,7 +433,7 @@ body[data-v=home] .hv{opacity:1;pointer-events:auto}
   .tlh p{margin:4px 0 0;font-size:.7rem;color:var(--sub)}
   .tlh button{flex:none;height:32px;padding:0 13px;border-radius:16px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.16);font-size:.78rem;font-weight:500;color:var(--ink)}
   body.lt .tlh button{background:rgba(0,0,0,.06)}
-  .tll{list-style:none;margin:12px 0 0;padding:0 0 18px;overflow:auto;flex:1;position:relative;scrollbar-width:none}
+  .tll{list-style:none;margin:12px 0 0;padding:0 0 calc(104px + env(safe-area-inset-bottom));overflow:auto;flex:1;position:relative;scrollbar-width:none;transition:opacity .2s;overscroll-behavior:contain}
   .tll::-webkit-scrollbar{display:none}
 }
 .tll li{position:relative}
@@ -461,9 +463,10 @@ body.lt .tr2.on{background:rgba(0,0,0,.05)}
 /* 일정 편집기 */
 .edv{position:fixed;inset:0;z-index:15;background:var(--scr);color:var(--ink);display:none;flex-direction:column}
 body[data-v=edit] .edv{display:flex}
-body[data-v=edit] #ui,body[data-v=edit] #me{visibility:hidden}
+body[data-v=edit] #ui,body[data-v=edit] #me,body[data-v=home] #ui,body[data-v=home] #me{visibility:hidden}
+body[data-v=home] #ui *,body[data-v=edit] #ui *{pointer-events:none!important}
 .evw{width:100%;max-width:560px;margin:0 auto;flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
-.ehd{padding:calc(12px + env(safe-area-inset-top)) 16px 0;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ehd{padding:max(54px,calc(10px + env(safe-area-inset-top))) 16px 0;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .ehd h1{margin:0;font-size:1.32rem}
 .ehd .cx{height:44px;padding:0 6px;font-size:.94rem;color:var(--sub)}
 .ehd .cx.sure{color:#e0704a}
@@ -1065,12 +1068,12 @@ async function replay(di, ymd, plan) {
   if (di >= 0) { S.di = di; S.sel = -2; render(); await drawDay(false); }
   Object.values(LOC.mk).forEach(m => m.hide = true);
   const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i-1] + distM(pts[i-1], pts[i]));
-  const total = cum[cum.length - 1], dur = Math.min(45000, Math.max(15000, total * 5));
+  const total = cum[cum.length - 1], dur = Math.min(70000, Math.max(28000, total * 9));
   const ln = new M3.Polyline3DElement({path: pts.map(q => ({lat: q[0], lng: q[1], altitude: 3})), altitudeMode: "RELATIVE_TO_GROUND", strokeColor: "#f2eee8", outerColor: "#1a1816", outerWidth: .3, strokeWidth: 9, drawsOccludedSegments: true}); map.append(ln);
   const m = LOC.mk.rp = {key: "rp", els: {}, av: AV, cur: [pts[0][0], pts[0][1]], hd: bearing(pts[0], pts[1]), noIcon: true, moving: true, t: Date.now()};
   if (!LOC.tick) LOC.tick = setInterval(() => { Object.values(LOC.mk).forEach(figPose); }, 100);
-  map.flyCameraTo({endCamera: {center: {lat: pts[0][0], lng: pts[0][1], altitude: 0}, range: 300, tilt: 62, heading: m.hd}, durationMillis: 1500});
-  await new Promise(r => setTimeout(r, 1700));
+  map.flyCameraTo({endCamera: rpCam(pts), durationMillis: 2200});
+  await new Promise(r => setTimeout(r, 2400));
   let stop = false, i = 0; const t0 = performance.now();
   const end = () => {
     m.moving = false; m.act = "h"; m.actUntil = Date.now() + 4000; LOC.rp = null;
@@ -1085,7 +1088,7 @@ async function replay(di, ymd, plan) {
     const seg = cum[i + 1] - cum[i] || 1, f = Math.min(1, (s - cum[i]) / seg), A = pts[i], B = pts[i + 1];
     m.cur = [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f];
     const want = bearing(A, B); m.hd = (m.hd + (((want - m.hd + 540) % 360) - 180) * 0.08 + 360) % 360;
-    map.center = {lat: m.cur[0], lng: m.cur[1], altitude: map.center?.altitude || 0}; map.heading = m.hd;
+    if (now - (m.mt || 0) > 400) { m.mt = now; let bk = -9, bd = 90; day()[3].forEach((it, k) => { if (it[2] && !isLeg(it) && !isFly(it)) { const dd = distM(m.cur, [it[2], it[3]]); if (dd < bd) { bd = dd; bk = k; } } }); if (bk > -9) rpMark(bk); }
     if (s < total) requestAnimationFrame(step); else end();
   };
   requestAnimationFrame(step);
@@ -1808,6 +1811,22 @@ function bookSheet(h, bd) {
   };
 }
 
+
+/* 여행 도시에서 먼 곳(출발 공항 등)은 3D 사진이 흐려서 높이서 보기 */
+const _selCam = selCam;
+selCam = function () { const c = _selCam(), cc = CITY[day()[1]];
+  if (c && c.center && cc && kmTo([c.center.lat, c.center.lng], [cc[2], cc[3]]) > 150) return {center: {lat: c.center.lat, lng: c.center.lng, altitude: 0}, range: Math.max(c.range || 0, 30000), tilt: 0, heading: 0};
+  return c; };
+/* 재생: 하루 동선 전체가 보이는 높은 시점에서, 천천히 걷기. 지나는 장소는 시간표에 표시 */
+function rpCam(pts) {
+  const cc = CITY[day()[1]], Q = pts.filter(q => !cc || kmTo(q, [cc[2], cc[3]]) < 150), P = Q.length > 1 ? Q : pts;
+  const A = P.map(q => q[0]), B = P.map(q => q[1]), la = (Math.min(...A) + Math.max(...A)) / 2, ln = (Math.min(...B) + Math.max(...B)) / 2;
+  const d = Math.max((Math.max(...A) - Math.min(...A)) * 111000, (Math.max(...B) - Math.min(...B)) * 111000 * Math.cos(la * Math.PI / 180));
+  const nw = innerWidth < 761, sh = nw ? -.18 * d : 0;
+  return {center: {lat: la + sh / 111000, lng: ln, altitude: 0}, range: Math.min(Math.max(d * (nw ? 2.6 : 1.9), 1400), 40000), tilt: 38, heading: 0};
+}
+function rpMark(i) { if (S.sel === i) return; S.sel = i; markTl();
+  markers.forEach(mk => { const on = mk._i === i, p = mk.position; if (p) mk.position = {lat: p.lat, lng: p.lng, altitude: on ? 90 : 35}; const pe = mk.querySelector("gmp-pin"); if (pe) pe.scale = on ? 1.5 : 1.15; }); }
 /* ───── 시안 구성: 홈 · 지도 · 편집 ───── */
 let VIEW = "map", PREV = "map";
 const SKY = {nyc: "M2 74H118M6 74V58H14V52H20V74M30 74V46H33V40H36V32H38V26H39.2V18H40.8V26H42V32H44V40H47V46H50V74M40 18V8M33 52H47M33 60H47M54 74V40H66V74M55 40Q60 26 65 40M56.5 34Q60 24 63.5 34M58 29Q60 22 62 29M60 23V12M57 48H63M57 56H63M80 74V60L84 22H92L96 60V74M84 22L88 60L92 22M80 60H96M88 22V6M100 74V54H108V62H114V74", dc: "M2 74H118M19 74L20.5 22L22 18L23.5 22L25 74M20.5 22H23.5M44 74V64H100V74M48 64V58H96V64M52 64V58M56 64V58M88 64V58M92 64V58M62 58L72 52L82 58M64 52V44H80V52M67 52V44M70.5 52V44M73.5 52V44M77 52V44M63 44Q63 28 72 26Q81 28 81 44M66 36H78M70.5 26V21H73.5V26M72 21V16M106 74V68H116V74M108 68V64H114V68", tor: "M2 74H118M27 74L28.5 40M33 74L31.5 40M25.5 40Q24 36 26 34H34Q36 36 34.5 40ZM28.5 34L29.3 20M31.5 34L30.7 20M28.5 20H31.5V17H28.5ZM30 17V4M40 74V68Q52 58 64 68V74M46 64V74M52 61.5V74M58 64V74M70 74V40H78V74M80 74V48H86V30H92V74M89 30V24M94 74V56H102V50H108V74M112 74V60H116V74"};
@@ -1837,7 +1856,7 @@ function nowIdx(d) {
 function initViews() {
   const ph = tripPhase();
   VIEW = (ph === "on" || H.d || H.i >= 0) ? "map" : "home";
-  document.body.dataset.v = VIEW;
+  document.body.dataset.v = VIEW; document.body.classList.add("tlp");
   const tb = document.createElement("nav"); tb.id = "tabs"; tb.className = "gl";
   tb.innerHTML = `<button data-go="home">${I.home}<span>홈</span></button><button data-go="map">${I.cube}<span>지도</span></button><button data-go="edit">${I.edit}<span>편집</span></button><button data-go="us">${I.us}<span>동행</span></button>`;
   tb.onclick = e => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go); };
@@ -1923,32 +1942,52 @@ function mapChrome(date, city, stay, items, hi, wc, run) {
     const sub = lg ? (legSub(it) || (isFly(it) ? "항공" : "이동")) : (it[4] || (it[2] ? "" : "장소 미정"));
     return `<li><button class="tr2${k === S.sel ? " on" : ""}${CHK[ck] ? " dn" : ""}" data-i="${k}"><span class="t2 tn">${esc(it[0] || "–")}</span><span class="dt${lg ? " mv" : it[2] ? "" : " nl"}"></span><span class="tx"><span class="nm">${esc(it[1])}</span>${sub ? `<span class="sb">${esc(sub)}</span>` : ""}</span><span class="rt">${k === n ? `<span class="now">지금</span>` : ""}<span class="chk" data-ck="${ck}">${CHECK}</span></span></button></li>`; };
   return `
-  <div class="dbar"><button class="bk gl" data-go="home" aria-label="홈으로">${I.back}</button>
+  <div class="dbar">
     <div class="dp gl"><button data-dd="-1" aria-label="전날"${S.di ? "" : " disabled"}>${I.prev}</button><button class="dc" data-sheet="plan"><small>${CITY[city][0]} ${run.nth}일째</small><b class="sf">${x.getMonth()+1}월 ${x.getDate()}일 ${DOW[x.getDay()]}요일</b></button><button data-dd="1" aria-label="다음날"${S.di < DAYS.length - 1 ? "" : " disabled"}>${I.next}</button></div>
     <div class="tp gl sf">${wxIcon(wc)}${hi}°</div></div>
-  <div class="rbtn"><button class="gl" id="orbit3" aria-label="3D로 돌아보기">3D</button><button class="pl" id="play" aria-label="동선 재생">${I.play}</button><button class="gl" id="orbit" aria-label="길찾기">${I.go}</button></div>
+  <div class="rbtn"><button class="pl" id="play" aria-label="동선 재생">${I.play}</button><button class="gl" id="orbit" aria-label="길찾기">${I.go}</button></div>
   <section class="tl gl" id="tl"><button class="hdl" aria-label="시간표 펼치기"></button>
-    <div class="tlh"><div><h2>${esc(dayTitle(day()))}</h2><p class="tn">${meta}</p></div><button data-go="edit">편집</button></div>
+    <div class="tlh"><div><h2>${esc(dayTitle(day()))}</h2><p class="tn">${meta}</p></div></div>
     <ol class="tll" id="tll">${items.length ? items.map(row).join("") : `<li><button class="tr2 emp" data-go="edit"><span class="t2">–</span><span class="dt nl"></span><span class="tx"><span class="nm">정해진 일정 없음</span><span class="sb">편집에서 장소를 넣어 보세요</span></span></button></li>`}${stay ? `<li><button class="tr2" data-i="-1"><span class="t2">숙소</span><span class="dt"></span><span class="tx"><span class="nm">${esc(stay[0])}</span>${stay[4] ? `<span class="sb">${md(stay[4])} 체크아웃</span>` : ""}</span></button></li>` : ""}</ol>
   </section>`;
 }
 function wireMap() {
   const ui = $("#ui");
   $("#orbit").onclick = goNav;
-  $("#orbit3").onclick = () => orbit();
   $("#play").onclick = () => { const P = trk(sd(day()[0])); if (P.length > 2) replay(S.di); else replay(S.di, null, true); };
   ui.querySelectorAll("[data-go]").forEach(b => b.onclick = e => { e.stopPropagation(); go(b.dataset.go); });
   ui.querySelectorAll("[data-dd]").forEach(b => b.onclick = () => { const k = S.di + +b.dataset.dd; if (k < 0 || k >= DAYS.length) return; S.di = k; S.sel = -2; render(); drawDay(true); });
   const tl = $("#tll");
   if (tl) tl.onclick = e => { const c = e.target.closest("[data-ck]"); if (c) { e.stopPropagation(); return toggleCheck(c.dataset.ck); } const b = e.target.closest("[data-i]"); if (!b) return; const i = +b.dataset.i; if (i >= 0 && i === S.sel) return openSheet("item"); select(i); };
-  // 시간표 펼치고 접기: 손잡이를 누르거나 위아래로 끌기
-  const tg = ui.querySelectorAll(".hdl,.tlh");
-  tg.forEach(el => {
-    let y0 = null;
-    el.addEventListener("pointerdown", e => { if (e.target.closest("button:not(.hdl)")) return; y0 = e.clientY; });
-    el.addEventListener("pointerup", e => { if (y0 == null) return; const dy = e.clientY - y0; y0 = null; if (dy < -24) { document.body.classList.add("tlo"); el._sw = 1; } else if (dy > 24) { document.body.classList.remove("tlo"); el._sw = 1; } });
-    if (el.classList.contains("hdl")) el.addEventListener("click", () => { if (el._sw) { el._sw = 0; return; } document.body.classList.toggle("tlo"); });
-  });
+  // 시간표: 손잡이를 잡고 위아래로 자유롭게 끌기, 놓으면 가까운 높이(접힘·중간·펼침)에 멈춤
+  const tlEl = $("#tl"), B = document.body;
+  const snaps = () => { const H = innerHeight, sb = parseFloat(getComputedStyle(tlEl).paddingBottom) || 0, db = $(".dbar"), top = db ? db.getBoundingClientRect().bottom + 12 : 64;
+    return {sb, p: 250, h: Math.min(H * .54, 500), f: Math.max(H - top - sb, 200)}; };
+  const setLv = lv => { B.classList.toggle("tlp", lv === 0); B.classList.toggle("tlo", lv === 2); };
+  const lvNow = () => B.classList.contains("tlp") ? 0 : B.classList.contains("tlo") ? 2 : 1;
+  let dr = null;
+  const down = e => { if (e.button > 0 || e.target.closest("button:not(.hdl)")) return;
+    const sn = snaps(); dr = {y: e.clientY, t: e.timeStamp, h: tlEl.getBoundingClientRect().height - sn.sb, sn, mv: 0, v: 0, ly: e.clientY, lt: e.timeStamp, id: e.pointerId, el: e.currentTarget};
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {} };
+  const move = e => { if (!dr || e.pointerId !== dr.id) return; const dy = e.clientY - dr.y;
+    if (!dr.mv && Math.abs(dy) < 6) return;
+    if (!dr.mv) { dr.mv = 1; B.classList.add("tldr"); B.classList.remove("tlp"); }
+    const sn = dr.sn, lo = sn.p * .7, hi = sn.f + 24; let h = dr.h - dy;
+    if (h < sn.p) h = sn.p - (sn.p - h) * .35; if (h > sn.f) h = sn.f + (h - sn.f) * .3;
+    h = Math.max(lo, Math.min(hi, h));
+    B.style.setProperty("--tlh", h + "px");
+    const dt = e.timeStamp - dr.lt; if (dt > 0) dr.v = (e.clientY - dr.ly) / dt; dr.ly = e.clientY; dr.lt = e.timeStamp;
+    e.preventDefault(); };
+  const up = e => { if (!dr || e.pointerId !== dr.id) return; const d = dr; dr = null;
+    if (!d.mv) { if (d.el.classList.contains("hdl")) setLv(lvNow() === 2 ? 1 : lvNow() + 1); return; }
+    const sn = d.sn, h = parseFloat(B.style.getPropertyValue("--tlh")) || d.h, hs = [sn.p, sn.h, sn.f];
+    let lv = hs.reduce((bi, x, i) => Math.abs(x - h) < Math.abs(hs[bi] - h) ? i : bi, 0);
+    if (Math.abs(d.v) > .45) { const up_ = d.v < 0; lv = up_ ? hs.findIndex(x => x > h + 4) : hs.map((x, i) => x < h - 4 ? i : -1).filter(i => i >= 0).pop(); if (lv == null || lv < 0) lv = up_ ? 2 : 0; }
+    B.classList.remove("tldr"); B.style.removeProperty("--tlh"); setLv(lv); };
+  ui.querySelectorAll(".hdl,.tlh").forEach(el => { el.addEventListener("pointerdown", down); el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up); });
+  // 목록 맨 위에서 아래로 끌면 시트가 내려가고, 접힌 상태에서 위로 끌면 올라오게
+  if (tl) { let ty = null; tl.addEventListener("touchstart", e => { ty = tl.scrollTop <= 0 ? e.touches[0].clientY : null; }, {passive: true});
+    tl.addEventListener("touchend", e => { if (ty == null) return; const dy = e.changedTouches[0].clientY - ty; ty = null; if (dy > 60 && tl.scrollTop <= 0) setLv(Math.max(0, lvNow() - 1)); }, {passive: true}); }
   markTl();
 }
 function markTl() {

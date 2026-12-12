@@ -466,17 +466,21 @@ body.lt .tr2.on{background:rgba(0,0,0,.05)}
 .tr2.emp .nm{color:var(--sub)}
 
 /* 일정 편집기 */
-.edv{position:fixed;inset:0;z-index:15;background:#15120f;--gl:#25211d;--glb:none;color:var(--ink);display:none;flex-direction:column}
+.edv{position:fixed;inset:0;z-index:15;background:#2b2622;--gl:#3a332d;--glb:none;color:var(--ink);display:none;flex-direction:column}
 body[data-v=edit] .edv{display:flex}
 body.lt .edv{background:#efe9e1;--gl:#fbf8f4}
 body[data-v=edit] #ui,body[data-v=edit] #me,body[data-v=home] #ui,body[data-v=home] #me,body[data-v=us] #ui,body[data-v=us] #me{visibility:hidden}
 body[data-v=us] #ui *{pointer-events:none!important}
 .uvt{position:fixed;z-index:11;left:16px;top:max(54px,calc(10px + env(safe-area-inset-top)));height:44px;padding:0 18px;border-radius:22px;display:none;align-items:center;font-size:1.15rem;font-weight:600;color:var(--ink)}
 body[data-v=us] .uvt{display:flex}
-.uvw{position:fixed;z-index:10;left:0;right:0;top:40vh;bottom:0;display:none;overflow:auto;background:#15120f;color:var(--ink);border-radius:28px 28px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.25);-webkit-overflow-scrolling:touch}
+.uvw{position:fixed;z-index:10;left:0;right:0;top:40vh;bottom:0;display:none;flex-direction:column;overflow:hidden;background:#15120f;color:var(--ink);border-radius:28px 28px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.25);transition:top .3s cubic-bezier(.2,.8,.2,1)}
+.uvw.udr{transition:none}
+.uvh{flex:none;height:28px;position:relative;touch-action:none;cursor:grab}
+.uvh::before{content:"";position:absolute;left:50%;top:10px;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--sub);opacity:.5}
+.uvs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 body.lt .uvw{background:#efe9e1}
-body[data-v=us] .uvw{display:block}
-.uvi{max-width:520px;margin:0 auto;padding:18px 16px calc(120px + env(safe-area-inset-bottom))}
+body[data-v=us] .uvw{display:flex}
+.uvi{max-width:520px;margin:0 auto;padding:4px 16px calc(132px + env(safe-area-inset-bottom))}
 .umeet{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:20px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.1)}
 body.lt .umeet,body.lt .ucard{background:#fbf8f4;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.08)}
 .umeet b{display:block;font-size:1.5rem;font-weight:600;letter-spacing:-.02em}.umeet small{display:block;font-size:.74rem;color:var(--sub);margin-top:2px}
@@ -1943,7 +1947,27 @@ function initViews() {
   hv.onclick = homeClick;
   const ev = document.createElement("div"); ev.id = "ev"; ev.className = "edv"; document.body.append(ev);
   const ut = document.createElement("div"); ut.className = "uvt gl"; ut.textContent = "동행"; document.body.append(ut);
-  const uv = document.createElement("div"); uv.id = "uv"; uv.className = "uvw"; document.body.append(uv); uv.onclick = usClick;
+  const ush = document.createElement("div"); ush.id = "ush"; ush.className = "uvw"; ush.innerHTML = `<div class="uvh"></div><div id="uv" class="uvs"></div>`; document.body.append(ush); ush.onclick = usClick;
+  // 동행 시트: 손잡이를 끌어 올리고 내리기(펼침·중간·접힘), 목록은 안에서 스크롤
+  { const hd = ush.querySelector(".uvh"), sc = ush.querySelector("#uv"); let lv = 1, d = null;
+    const tops = () => { const H = innerHeight, t = ut.getBoundingClientRect(); return [Math.max((t.bottom || 100) + 12, 90), Math.round(H * .4), Math.max(H - 240, Math.round(H * .4))]; };
+    const set = i => { lv = Math.max(0, Math.min(2, i)); ush.style.top = tops()[lv] + "px"; };
+    hd.addEventListener("pointerdown", e => { if (e.button > 0) return; d = {y: e.clientY, t: ush.getBoundingClientRect().top, mv: 0, v: 0, ly: e.clientY, lt: e.timeStamp, id: e.pointerId}; try { hd.setPointerCapture(e.pointerId); } catch (_) {} });
+    hd.addEventListener("pointermove", e => { if (!d || e.pointerId !== d.id) return; const dy = e.clientY - d.y; if (!d.mv && Math.abs(dy) < 5) return;
+      if (!d.mv) { d.mv = 1; ush.classList.add("udr"); }
+      const T = tops(); ush.style.top = Math.max(T[0] - 20, Math.min(innerHeight - 150, d.t + dy)) + "px";
+      const dt = e.timeStamp - d.lt; if (dt > 0) d.v = (e.clientY - d.ly) / dt; d.ly = e.clientY; d.lt = e.timeStamp; e.preventDefault(); });
+    const up = e => { if (!d || e.pointerId !== d.id) return; const x = d; d = null; ush.classList.remove("udr");
+      if (!x.mv) return set(lv === 0 ? 1 : 0);
+      const y = ush.getBoundingClientRect().top, T = tops(); let i = T.reduce((b, v, k) => Math.abs(v - y) < Math.abs(T[b] - y) ? k : b, 0);
+      if (Math.abs(x.v) > .45) i = x.v < 0 ? T.map((v, k) => v < y - 4 ? k : -1).filter(k => k >= 0).pop() ?? 0 : T.findIndex(v => v > y + 4); if (i < 0) i = 2;
+      set(i); };
+    hd.addEventListener("pointerup", up); hd.addEventListener("pointercancel", up);
+    // 목록 맨 위에서 아래로 쓸면 시트가 내려가고, 덜 펼친 상태에서 위로 쓸면 올라오기
+    let ty = null, st = 0; sc.addEventListener("touchstart", e => { ty = e.touches[0].clientY; st = sc.scrollTop; }, {passive: true});
+    sc.addEventListener("touchend", e => { if (ty == null) return; const dy = e.changedTouches[0].clientY - ty; ty = null;
+      if (dy > 60 && st <= 0 && sc.scrollTop <= 0) set(lv + 1); else if (dy < -50 && lv > 0) set(lv - 1); }, {passive: true});
+    addEventListener("resize", () => { if (ush.style.top) set(lv); }); }
   setInterval(() => { if (VIEW === "us") renderUs(); }, 15000);
   ev.addEventListener("pointerdown", e => { if (VIEW === "edit" && ED) edDragStart(e); });
   markTabs();

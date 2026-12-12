@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a1816">
+<meta name="robots" content="noindex">
+<title>[시험판] 내 여행 · 3D 여행 지도</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap">
+<style>
+:root{--ink:#f4eee6;--sub:rgba(244,238,230,.56);--line:rgba(255,255,255,.1);--tile:rgba(255,255,255,.07);--or:#efe4d4;--dark:#120f0d;--r:22px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:radial-gradient(120% 80% at 50% 0%,#2a2622 0%,#151311 70%);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.012em}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;padding:0}
+main{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 28px) 18px calc(env(safe-area-inset-bottom) + 40px)}
+.beta{display:inline-block;font-size:.72rem;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--tile);color:var(--sub);margin-bottom:14px}
+h1{font-family:"Instrument Serif",serif;font-weight:400;font-size:2.6rem;line-height:1;margin:0 0 6px;letter-spacing:-.01em}
+.lead{color:var(--sub);margin:0 0 28px;line-height:1.5}
+.card{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:12px;backdrop-filter:blur(20px)}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:50px;border-radius:16px;font-weight:600}
+.pri{background:var(--or);color:var(--dark)}
+.sec{background:var(--tile);border:1px solid var(--line)}
+.goog{background:#fff;color:#1f1f1f}
+.goog svg{width:20px;height:20px}
+.or{display:flex;align-items:center;gap:10px;color:var(--sub);font-size:.8rem;margin:16px 0}
+.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+label{display:block;font-size:.78rem;color:var(--sub);margin:12px 0 6px}
+input,select{width:100%;height:48px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.25);padding:0 14px;outline:none}
+input:focus,select:focus{border-color:rgba(239,228,212,.5)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.tog{margin-top:14px;text-align:center;color:var(--sub);font-size:.85rem}.tog button{color:var(--or);text-decoration:underline}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.me{color:var(--sub);font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+.link{color:var(--sub);font-size:.82rem;text-decoration:underline}
+h2{font-size:1rem;margin:26px 0 12px;font-weight:650}
+.trip{display:flex;align-items:center;gap:14px;cursor:pointer}
+.trip .ic{width:52px;height:52px;border-radius:16px;background-size:cover;background-position:center;background-color:var(--tile);flex:none}
+.trip .tx{flex:1;min-width:0}
+.trip .nm{font-family:"Instrument Serif","Pretendard Variable",serif;font-size:1.45rem;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trip .dt{color:var(--sub);font-size:.82rem;margin-top:3px}
+.acts{display:flex;gap:8px;margin-top:14px}
+.acts button{flex:1;height:40px;border-radius:12px;background:var(--tile);border:1px solid var(--line);font-size:.85rem;font-weight:600}
+.acts .go{background:var(--or);color:var(--dark);border:0}
+.empty{color:var(--sub);text-align:center;padding:26px 10px;line-height:1.6}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 28px);transform:translateX(-50%);background:rgba(20,18,16,.92);border:1px solid var(--line);padding:11px 18px;border-radius:99px;font-size:.88rem;z-index:9;max-width:90vw}
+.foot{color:rgba(244,238,230,.35);font-size:.72rem;text-align:center;margin-top:34px;line-height:1.6}
+.foot a{color:inherit}
+.hide{display:none}
+.err{color:#ffb4a6;font-size:.82rem;margin-top:10px;min-height:1em}
+</style>
+</head>
+<body>
+<main id="app"><p class="lead">불러오는 중…</p></main>
+<script type="module">
+import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const SB = createClient("https://vlnuuowhjuybovbnlhli.supabase.co", "sb_publishable_U8wB-a_Wwt2QWwyreCeSIQ_g7IALd_g", {auth: {persistSession: true, storageKey: "trip-beta-auth"}});
+const CITY = {nyc: "뉴욕", dc: "워싱턴 DC", tor: "토론토", sel: "서울"};
+const IMG = {nyc: 1, dc: 1, tor: 1};
+const $ = s => document.querySelector(s), app = $("#app");
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast = t => { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2400); };
+const here = () => location.origin + location.pathname;
+const q = new URLSearchParams(location.search);
+if (q.get("join")) sessionStorage.setItem("beta-join", q.get("join"));
+const md = s => { if (!s) return ""; const [y, m, d] = s.split("-").map(Number); return `${m}월 ${d}일`; };
+const ymd = x => `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;
+const G = '<svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+const foot = '<p class="foot">시험판이에요. 지금 쓰는 여행 앱과는 따로 저장돼요.<br>사람 3D 모형: <a href="https://github.com/microsoft/Microsoft-Rocketbox" target="_blank" rel="noopener">Microsoft Rocketbox</a> (MIT 라이선스)</p>';
+
+function signedOut(msg = "") {
+  let mode = "in";
+  const draw = () => {
+    app.innerHTML = `<span class="beta">시험판</span><h1>3D 여행 지도</h1><p class="lead">여행 일정을 실제 3D 지도 위에서 보고, 같이 가는 사람과 함께 고쳐요.</p>
+    <div class="card">
+      <button class="btn goog" id="g">${G}구글로 계속하기</button>
+      <div class="or">또는 이메일</div>
+      <form id="f"><input id="em" type="email" inputmode="email" autocomplete="username" placeholder="이메일" required>
+      <input id="pw" type="password" autocomplete="${mode === "in" ? "current-password" : "new-password"}" placeholder="비밀번호 (8자 이상)" minlength="8" required style="margin-top:10px">
+      <button class="btn pri" style="margin-top:12px">${mode === "in" ? "로그인" : "가입하기"}</button></form>
+      <p class="err" id="er">${esc(msg)}</p>
+      <p class="tog">${mode === "in" ? `처음이에요? <button id="t">이메일로 가입</button>` : `이미 계정이 있어요? <button id="t">로그인</button>`}</p>
+    </div>${foot}`;
+    $("#t").onclick = () => { mode = mode === "in" ? "up" : "in"; msg = ""; draw(); };
+    $("#g").onclick = async () => {
+      const {error} = await SB.auth.signInWithOAuth({provider: "google", options: {redirectTo: here()}});
+      if (error) $("#er").textContent = /provider is not enabled|Unsupported provider/i.test(error.message) ? "구글 로그인은 아직 준비 중이에요. 이메일로 해 주세요." : "구글 로그인을 열지 못했어요.";
+    };
+    $("#f").onsubmit = async e => {
+      e.preventDefault(); const email = $("#em").value.trim(), password = $("#pw").value; $("#er").textContent = "";
+      if (mode === "in") {
+        const {error} = await SB.auth.signInWithPassword({email, password});
+        if (error) $("#er").textContent = /confirm/i.test(error.message) ? "가입 확인 메일의 링크를 먼저 눌러 주세요." : "이메일이나 비밀번호가 맞지 않아요.";
+      } else {
+        const {data, error} = await SB.auth.signUp({email, password, options: {emailRedirectTo: here()}});
+        if (error) $("#er").textContent = /not allowed|disabled/i.test(error.message) ? "지금은 새 가입을 받지 않고 있어요." : /registered|exists/i.test(error.message) ? "이미 가입된 이메일이에요. 로그인해 주세요." : "가입하지 못했어요. 잠시 뒤 다시 해 주세요.";
+        else if (!data.session) $("#er").textContent = "확인 메일을 보냈어요. 메일의 링크를 누르면 바로 들어와요.";
+      }
+    };
+  };
+  draw();
+}
+
+async function joinIfAsked() {
+  const code = sessionStorage.getItem("beta-join"); if (!code) return null;
+  sessionStorage.removeItem("beta-join");
+  if (q.get("join")) history.replaceState(null, "", here());
+  const {data, error} = await SB.rpc("join_trip", {code});
+  if (error) { toast("초대 링크가 맞지 않아요"); return null; }
+  toast("여행에 들어왔어요"); return data;
+}
+
+function daysOf(city, st, en) {
+  const out = [], a = new Date(st + "T00:00:00"), b = new Date(en + "T00:00:00");
+  for (let x = new Date(a); x <= b && out.length < 120; x.setDate(x.getDate() + 1)) out.push([ymd(x), city, null, [], []]);
+  return out;
+}
+
+async function signedIn(user) {
+  const joined = await joinIfAsked();
+  const {data: trips, error} = await SB.from("trips").select("id,name,start_date,end_date,invite_code,owner,city:data->days->0->>1").order("start_date", {ascending: true, nullsFirst: false});
+  const list = error ? [] : (trips || []);
+  app.innerHTML = `<div class="top"><span class="beta" style="margin:0">시험판</span><span class="me">${esc(user.email)}</span><button class="link" id="out">로그아웃</button></div>
+  <h1>내 여행</h1>
+  ${error ? `<p class="err">여행을 불러오지 못했어요. 인터넷을 확인해 주세요.</p>` : ""}
+  ${list.length ? list.map(t => { const c = t.city || "nyc"; return `<div class="card" data-id="${t.id}">
+    <div class="trip" data-open="${t.id}"><div class="ic" style="${IMG[c] ? `background-image:url(../../img/${c}.webp)` : ""}"></div><div class="tx"><div class="nm">${esc(t.name)}</div><div class="dt">${CITY[c] || ""} · ${md(t.start_date)} – ${md(t.end_date)}</div></div></div>
+    <div class="acts"><button class="go" data-open="${t.id}">열기</button><button data-inv="${esc(t.invite_code)}">초대 링크</button>${t.owner === user.id ? `<button data-del="${t.id}">지우기</button>` : `<button data-leave="${t.id}">나가기</button>`}</div></div>`; }).join("") : `<div class="card empty">아직 여행이 없어요.<br>아래에서 첫 여행을 만들어 보세요.</div>`}
+  <h2>새 여행 만들기</h2>
+  <form class="card" id="nf">
+    <label for="nn">여행 이름</label><input id="nn" placeholder="예: 겨울 뉴욕" required maxlength="40">
+    <label for="nc">도시</label><select id="nc">${Object.entries(CITY).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
+    <div class="row"><div><label for="ns">출발</label><input id="ns" type="date" required></div><div><label for="ne">도착</label><input id="ne" type="date" required></div></div>
+    <p class="err" id="ner"></p>
+    <button class="btn pri">만들기</button>
+  </form>${foot}`;
+  $("#out").onclick = async () => { await SB.auth.signOut(); };
+  app.onclick = async e => {
+    const b = e.target.closest("[data-open],[data-inv],[data-del],[data-leave]"); if (!b) return;
+    if (b.dataset.open) location.href = "app.html?trip=" + b.dataset.open;
+    else if (b.dataset.inv) { const u = here() + "?join=" + b.dataset.inv; try { await navigator.clipboard.writeText(u); toast("초대 링크를 복사했어요. 같이 갈 사람에게 보내 주세요"); } catch (er) { prompt("이 링크를 보내 주세요", u); } }
+    else if (b.dataset.del) { if (!confirm("이 여행을 지울까요? 일정·체크·사진 기록이 모두 사라지고 되돌릴 수 없어요.")) return; const {error} = await SB.from("trips").delete().eq("id", b.dataset.del); if (error) toast("지우지 못했어요"); else { toast("지웠어요"); render(); } }
+    else if (b.dataset.leave) { if (!confirm("이 여행에서 나갈까요?")) return; const {error} = await SB.from("trip_members").delete().eq("trip_id", b.dataset.leave).eq("user_id", user.id); if (error) toast("나가지 못했어요"); else render(); }
+  };
+  $("#nf").onsubmit = async e => {
+    e.preventDefault(); const name = $("#nn").value.trim(), city = $("#nc").value, st = $("#ns").value, en = $("#ne").value;
+    if (en < st) return $("#ner").textContent = "도착일이 출발일보다 빨라요.";
+    const days = daysOf(city, st, en); if (days.length >= 120) return $("#ner").textContent = "여행은 120일까지 만들 수 있어요.";
+    const {data, error} = await SB.from("trips").insert({name, start_date: st, end_date: en, data: {n: name, days, bk: []}}).select("id").single();
+    if (error) return $("#ner").textContent = "만들지 못했어요. 잠시 뒤 다시 해 주세요.";
+    location.href = "app.html?trip=" + data.id;
+  };
+  if (joined) location.href = "app.html?trip=" + joined;
+}
+
+async function render() {
+  const {data: {session}} = await SB.auth.getSession();
+  if (session) await signedIn(session.user); else signedOut(new URLSearchParams(location.hash.slice(1)).get("error_description") || "");
+}
+let last;
+SB.auth.onAuthStateChange((ev, ses) => { const id = ses?.user?.id || null; if (id !== last) { last = id; setTimeout(render, 0); } });
+</script>
+</body>
+</html>

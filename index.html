@@ -477,10 +477,10 @@ body[data-v=us] .uvt{display:flex}
 .uvw.udr{transition:none}
 .uvh{flex:none;height:28px;position:relative;touch-action:none;cursor:grab}
 .uvh::before{content:"";position:absolute;left:50%;top:10px;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--sub);opacity:.5}
-.uvs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.uvs{flex:1;min-height:0;margin-bottom:calc(98px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 body.lt .uvw{background:#efe9e1}
 body[data-v=us] .uvw{display:flex}
-.uvi{max-width:520px;margin:0 auto;padding:4px 16px calc(132px + env(safe-area-inset-bottom))}
+.uvi{max-width:520px;margin:0 auto;padding:4px 16px 20px}
 .umeet{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:20px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.1)}
 body.lt .umeet,body.lt .ucard{background:#fbf8f4;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.08)}
 .umeet b{display:block;font-size:1.5rem;font-weight:600;letter-spacing:-.02em}.umeet small{display:block;font-size:.74rem;color:var(--sub);margin-top:2px}
@@ -993,19 +993,21 @@ function figPose(m) {
 }
 function figRescale() { Object.values(LOC.mk).forEach(figPose); if (LOC.follow) follow(); }
 function dropPerson(key) { const m = LOC.mk[key]; if (!m) return; Object.values(m.els).flat().forEach(f => f.remove()); m.mk && m.mk.remove(); m.tag && m.tag.remove(); delete LOC.mk[key]; }
-function tagImg(txt, stale) {
-  const c = document.createElement("canvas"), g = c.getContext("2d"), F = '600 26px "Pretendard Variable", Pretendard, -apple-system, sans-serif';
-  g.font = F; const w = Math.ceil(g.measureText(txt).width) + 40; c.width = w; c.height = 52; g.font = F;
-  g.fillStyle = "rgba(18,18,20,.74)"; g.beginPath(); g.roundRect(1, 1, w - 2, 50, 25); g.fill(); g.strokeStyle = "rgba(255,255,255,.22)"; g.lineWidth = 2; g.stroke();
-  g.fillStyle = stale ? "rgba(244,238,230,.5)" : "#f4eee6"; g.textBaseline = "middle"; g.fillText(txt, 20, 27);
-  return [c.toDataURL("image/png"), w];
+const PCOL = ["#6FB7A8", "#8FA3E8", "#E3B85C", "#D98BB0"];
+function pCol(key) { if (key === "me") return "#F26B2A"; const ks = Object.keys(LOC.mk).filter(k => k !== "me" && k !== "rp").sort(); const i = ks.indexOf(key); return PCOL[(i < 0 ? 0 : i) % PCOL.length]; }
+function tagSvg(txt, col, stale) {
+  const NS = "http://www.w3.org/2000/svg", F = "600 12px -apple-system, 'Apple SD Gothic Neo', 'Pretendard Variable', Pretendard, sans-serif";
+  const g = document.createElement("canvas").getContext("2d"); if (g) g.font = F; const tw = g ? Math.ceil(g.measureText(txt).width) : [...txt].length * 12, w = tw + 30, h = 22;
+  const sv = document.createElementNS(NS, "svg"); sv.setAttribute("xmlns", NS); sv.setAttribute("width", w); sv.setAttribute("height", h); sv.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  sv.innerHTML = `<rect x=".5" y=".5" width="${w - 1}" height="${h - 1}" rx="${(h - 1) / 2}" fill="#1c1916" stroke="rgba(255,255,255,.16)"/><circle cx="11" cy="11" r="3.5" fill="${col}"${stale ? ' opacity=".45"' : ""}/><text x="20" y="15" font-family="-apple-system, 'Apple SD Gothic Neo', sans-serif" font-size="12" font-weight="600" fill="${stale ? "rgba(244,238,230,.6)" : "#f4eee6"}">${esc(txt)}</text>`;
+  return sv;
 }
 function updTag(m) {
   if (!m.tag) return;
-  const stale = Date.now() - m.t > 3 * 60000, txt = stale ? `${m.name} · ${agoTxt(m.t)}` : m.name, k = txt + stale;
+  const stale = Date.now() - m.t > 3 * 60000, txt = m.key === "me" ? "나" : (m.name || ""), col = pCol(m.key), k = txt + col + stale;
   if (m._tk === k) return; m._tk = k;
   m.tag.querySelectorAll("template").forEach(t => t.remove());
-  const [src, w] = tagImg(txt, stale), t = document.createElement("template"), im = document.createElement("img"); im.src = src; im.width = Math.round(w / 2); im.height = 26; t.content.append(im); m.tag.append(t);
+  const t = document.createElement("template"); t.content.append(tagSvg(txt, col, stale)); m.tag.append(t);
 }
 function placePerson(key, lat, lng, bg, av, info) {
   av = key === "me" ? AV : (av || "d");
@@ -1015,8 +1017,8 @@ function placePerson(key, lat, lng, bg, av, info) {
   if (!m) {
     const mk = new M3.Marker3DInteractiveElement({position: {lat, lng, altitude: 30}, altitudeMode: "RELATIVE_TO_MESH", extruded: true, drawsWhenOccluded: true});
     m = LOC.mk[key] = {key, mk, els: {}, av, cur: [lat, lng], hd: 0, t: Date.now(), name: ""};
+    m.tag = new M3.Marker3DInteractiveElement({position: {lat, lng, altitude: 6}, altitudeMode: "RELATIVE_TO_MESH", drawsWhenOccluded: true});
     if (key !== "me") {
-      m.tag = new M3.Marker3DInteractiveElement({position: {lat, lng, altitude: 6}, altitudeMode: "RELATIVE_TO_MESH", drawsWhenOccluded: true});
       const go = () => { LOC.who = key; openSheet("who"); }; mk.addEventListener("gmp-click", go); m.tag.addEventListener("gmp-click", go);
     }
     if (!LOC.tick) LOC.tick = setInterval(() => { Object.values(LOC.mk).forEach(figPose); }, 100);
@@ -1866,7 +1868,7 @@ function renderUs() {
   const me = LOC.mk.me, others = Object.entries(LOC.mk).filter(([k]) => k !== "me" && k !== "rp"), md = shareMode();
   const o1 = others[0] && others[0][1], d = o1 && me ? distM(me.cur, o1.cur) : null, ds = d == null ? "" : d < 1000 ? `${Math.round(d)}m` : `${(d / 1000).toFixed(1)}km`;
   const tk = trk(tY()), sub = {off: "위치 안 보내는 중", app: "공유 중 · 앱을 볼 때만", always: "공유 중 · 폰을 잠가도 보내요"}[md];
-  const row = (k, o, mine) => `<button class="up" data-see="${esc(k)}"><i>${avHtml(mine ? myName() : o.name, mine, k.slice(4))}</i><div><b>${esc(mine ? myName() : o.name || "")}${mine ? " (나)" : ""}</b><small>${mine ? sub : `${agoTxt(o.t)}${me ? ` · ${(() => { const x = distM(me.cur, o.cur); return x < 1000 ? Math.round(x) + "m" : (x / 1000).toFixed(1) + "km"; })()} 떨어짐` : ""}`}</small></div><span class="dot${(mine ? md !== "off" : Date.now() - o.t < 600000) ? "" : " off"}"></span></button>`;
+  const row = (k, o, mine) => `<button class="up" data-see="${esc(k)}"><i>${avHtml(mine ? myName() : o.name, mine, k.slice(4))}</i><div><b>${esc(mine ? myName() : o.name || "")}${mine ? " (나)" : ""}</b><small>${mine ? sub : `${agoTxt(o.t)}${me ? ` · ${(() => { const x = distM(me.cur, o.cur); return x < 1000 ? Math.round(x) + "m" : (x / 1000).toFixed(1) + "km"; })()} 떨어짐` : ""}`}</small></div><span class="dot${(mine ? md !== "off" : Date.now() - o.t < 600000) ? "" : " off"}" style="background:${pCol(k)}"></span></button>`;
   uv.innerHTML = `<div class="uvi">
     ${o1 && d != null ? `<div class="umeet"><div><b class="raw">${ds}</b><small>${esc(o1.name || "")}까지 걸어서 ${Math.max(1, Math.round(d / 80))}분</small></div><button data-meet="${esc(others[0][0])}">만나러 가기</button></div>`
       : `<div class="umeet"><div><b style="font-size:1rem">${others.length ? "내 위치를 켜면 거리가 보여요" : "아직 같이 보이는 사람이 없어요"}</b><small>${others.length ? "아래에서 '앱 볼 때만'이나 '항상'을 고르세요" : "상대가 자기 폰에서 앱을 열고 위치를 켜면 여기에 나타나요"}</small></div></div>`}
@@ -1950,12 +1952,12 @@ function initViews() {
   const ush = document.createElement("div"); ush.id = "ush"; ush.className = "uvw"; ush.innerHTML = `<div class="uvh"></div><div id="uv" class="uvs"></div>`; document.body.append(ush); ush.onclick = usClick;
   // 동행 시트: 손잡이를 끌어 올리고 내리기(펼침·중간·접힘), 목록은 안에서 스크롤
   { const hd = ush.querySelector(".uvh"), sc = ush.querySelector("#uv"); let lv = 1, d = null;
-    const tops = () => { const H = innerHeight, t = ut.getBoundingClientRect(); return [Math.max((t.bottom || 100) + 12, 90), Math.round(H * .4), Math.max(H - 240, Math.round(H * .4))]; };
+    const tops = () => { const H = innerHeight, t = ut.getBoundingClientRect(), tb = $("#tabs")?.getBoundingClientRect().top || H - 90, lo = Math.round(tb - 12 - 28 - 96); return [Math.max((t.bottom || 100) + 12, 90), Math.min(Math.round(H * .36), lo), lo]; };
     const set = i => { lv = Math.max(0, Math.min(2, i)); ush.style.top = tops()[lv] + "px"; };
     hd.addEventListener("pointerdown", e => { if (e.button > 0) return; d = {y: e.clientY, t: ush.getBoundingClientRect().top, mv: 0, v: 0, ly: e.clientY, lt: e.timeStamp, id: e.pointerId}; try { hd.setPointerCapture(e.pointerId); } catch (_) {} });
     hd.addEventListener("pointermove", e => { if (!d || e.pointerId !== d.id) return; const dy = e.clientY - d.y; if (!d.mv && Math.abs(dy) < 5) return;
       if (!d.mv) { d.mv = 1; ush.classList.add("udr"); }
-      const T = tops(); ush.style.top = Math.max(T[0] - 20, Math.min(innerHeight - 150, d.t + dy)) + "px";
+      const T = tops(); ush.style.top = Math.max(T[0] - 20, Math.min(T[2] + 40, d.t + dy)) + "px";
       const dt = e.timeStamp - d.lt; if (dt > 0) d.v = (e.clientY - d.ly) / dt; d.ly = e.clientY; d.lt = e.timeStamp; e.preventDefault(); });
     const up = e => { if (!d || e.pointerId !== d.id) return; const x = d; d = null; ush.classList.remove("udr");
       if (!x.mv) return set(lv === 0 ? 1 : 0);

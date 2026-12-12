@@ -1,0 +1,1395 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="노선도 3D">
+<meta name="theme-color" content="#1a1816">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon180.png?v=3">
+<title>3D로 보기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap">
+<style>
+:root{
+  --card:rgba(18,18,20,.40);--ink:#f4eee6;--sub:rgba(244,238,230,.56);--line:rgba(255,255,255,.1);--tile:rgba(255,255,255,.08);
+  --or:#efe4d4;--dark:#120f0d;--sand:#f2eee8;--r:24px;--glass:blur(26px) saturate(170%);
+  --sh:inset 0 1px 0 rgba(255,255,255,.16),0 10px 30px rgba(0,0,0,.2);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a1816;color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.012em}
+button,a{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-decoration:none}
+svg{display:block}
+#map{position:fixed;inset:0}
+gmp-map-3d{width:100%;height:100%}
+.ui{position:fixed;inset:0;pointer-events:none}
+.ui>*{pointer-events:auto;position:absolute}
+.c,.hi,.rail a,.wx,.nav,.days button,#me,.sh .pn,.car .cd{-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);border:1px solid rgba(255,255,255,.14)}
+.c{background:var(--card);border-radius:var(--r);box-shadow:var(--sh)}
+
+/* top-left: logo + hello */
+.hi{left:20px;top:calc(20px + env(safe-area-inset-top));display:flex;gap:14px;align-items:center;background:var(--card);padding:8px 20px 8px 8px;border-radius:22px;box-shadow:var(--sh)}
+.logo{width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;color:var(--ink);flex:none}
+.logo svg{width:26px;height:26px}.logo{overflow:hidden;border:1.5px solid rgba(255,255,255,.3)}.logo img{width:100%;height:100%;object-fit:cover}.ini{width:100%;height:100%;display:block;background:linear-gradient(#8e8d92,#6b6a70)}.ini svg{width:100%;height:100%;fill:rgba(255,255,255,.92);display:block}
+.hi h1,.pass h2,.fc h3,.sh .ph h2,.wx .deg{font-family:"Instrument Serif","MaruBuri","Maru Buri",serif;font-synthesis:none}
+.hi .logo{cursor:pointer}.usr{display:flex;align-items:center;gap:12px;padding:8px 0;cursor:pointer}.usr i{width:40px;height:40px;border-radius:50%;overflow:hidden;flex:none;border:1.5px solid rgba(255,255,255,.35)}.usr img{width:100%;height:100%;object-fit:cover}.usr div{flex:1;display:grid}.usr b{font-weight:600}.usr small{color:var(--sub);font-size:.76rem}.eds{display:flex;gap:14px}.fms{margin:12px 0 0;padding-left:20px;font-size:.88rem;line-height:1.8}.ef.nmi{width:150px;text-align:right;padding:6px 0}.who .wt{margin:0;color:var(--sub);font-size:.84rem}.who .wd{margin:6px 0 0;font-size:1rem}.btn2{height:44px;border-radius:14px;background:var(--tile);color:var(--ink);font-weight:600}.lg.acc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hi h1{margin:0;font-size:1.42rem;font-weight:600;letter-spacing:-.01em;line-height:1.15}
+.hi p{margin:2px 0 0;font-size:.8rem;color:var(--sub);font-weight:500}
+
+/* left rail */
+.rail{left:20px;top:calc(104px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:10px}
+.rail a{width:58px;height:62px;border-radius:16px;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;align-content:center;gap:4px;font-size:.66rem;color:var(--sub);font-weight:600}
+.rail a svg{width:21px;height:21px;color:var(--ink)}
+.rail a.on{color:var(--or)}.rail a.on svg{color:var(--or)}
+
+/* weather */
+.wx{right:20px;top:calc(20px + env(safe-area-inset-top));width:300px;background:var(--card);color:#f4ede4;border-radius:var(--r);padding:16px 18px 14px;box-shadow:var(--sh)}
+.wx .now{display:flex;align-items:center;gap:10px}
+.wx .now svg{width:38px;height:38px}
+.wx .deg{font-size:2.6rem;font-weight:400;line-height:1;letter-spacing:-.01em}
+.wx .now small{display:block;font-size:.74rem;opacity:.6;font-weight:500;margin-top:3px;letter-spacing:0}
+.wx .hrs{display:grid;grid-template-columns:repeat(4,1fr);margin-top:14px;text-align:center}
+.wx .hrs div{display:grid;justify-items:center;gap:6px;font-size:.68rem;color:rgba(244,237,228,.55);font-weight:500}
+.wx .hrs svg{width:22px;height:22px}
+.wx .hrs b{font-size:.86rem;color:#f4ede4;font-weight:600}
+
+/* pass */
+.pass{left:96px;top:calc(124px + env(safe-area-inset-top));width:420px;display:grid;grid-template-columns:1fr 128px;overflow:hidden}
+.pass .l{padding:18px 18px 16px 20px}
+.pass .k{font-size:.66rem;font-weight:700;letter-spacing:.14em;color:var(--or)}
+.pass h2{margin:5px 0 2px;font-size:2.1rem;font-weight:400;letter-spacing:-.005em;line-height:1.05}
+.pass .s{font-size:.8rem;color:var(--sub)}
+.pass .st{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:18px;margin-top:16px}
+.pass .st div{display:grid;gap:2px;font-size:.66rem;color:var(--sub)}
+.pass .st div span{display:flex;align-items:center;gap:5px;font-size:.78rem;font-weight:700;color:var(--ink)}
+.pass .st svg{width:14px;height:14px;color:var(--or)}
+.pass .r{position:relative;border-left:2px dashed var(--line);background:var(--tile) center/cover no-repeat}
+
+/* focus card (where the map card is in the reference) */
+.fc{right:20px;top:calc(204px + env(safe-area-inset-top));width:300px;padding:16px 16px 14px}
+.fc .hd{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;font-weight:700}
+.fc .hd span{color:var(--sub);font-weight:500;font-size:.74rem}
+.fc h3{margin:10px 0 4px;font-size:1.3rem;font-weight:600;letter-spacing:-.01em;line-height:1.3}
+.fc .m{font-size:.78rem;color:var(--sub)}
+.fc .bt{display:flex;gap:8px;margin-top:14px}
+.pill{height:36px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:600}
+.pill svg{width:14px;height:14px}
+.pill.d{background:var(--sand);color:#120f0d}
+.pill.l{background:var(--tile);color:var(--ink)}
+
+/* bottom-left: stay */
+.stay{left:96px;bottom:calc(104px + env(safe-area-inset-bottom));width:250px;padding:16px 18px;display:grid;gap:3px}
+.stay .k{font-size:.8rem;font-weight:700}
+.stay .o{font-size:.74rem;color:var(--or);font-weight:600;margin-top:2px}
+.stay p{margin:4px 0 0;font-size:.74rem;color:var(--sub);line-height:1.5}
+
+/* bottom-right: list */
+.top{right:20px;bottom:calc(104px + env(safe-area-inset-bottom));width:330px;padding:14px 12px 8px;max-height:calc(100vh - 470px);display:flex;flex-direction:column}
+.top .hd{display:flex;justify-content:space-between;align-items:baseline;padding:0 6px 8px;font-size:.88rem;font-weight:700}
+.top .hd span{font-size:.72rem;color:var(--or);font-weight:600}
+.top ul{list-style:none;margin:0;padding:0;overflow:auto;scrollbar-width:none}
+.top ul::-webkit-scrollbar{display:none}
+.row{display:grid;grid-template-columns:52px 1fr auto auto;gap:12px;align-items:center;width:100%;text-align:left;padding:7px 6px;border-radius:14px}
+.row .th{width:52px;height:52px;border-radius:13px;background:var(--tile);display:grid;place-items:center;align-content:center;font-size:.76rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
+.row .th small{font-size:.6rem;color:var(--sub);font-weight:600}
+.row .tt{font-size:.82rem;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ev-l{list-style:none;margin:0;padding:0}.ev{border-bottom:1px solid var(--line)}.ev .row{grid-template-columns:52px 1fr 24px}.ev .sb{display:block;font-size:.7rem;color:var(--sub);margin-top:2px}.ev .cv{font-size:1.1rem;color:var(--sub);text-align:center}.ev.on .th{background:var(--or);color:#fff}.ev.on .th small{color:rgba(255,255,255,.8)}
+.eb{padding:2px 6px 14px 70px}.eg{display:grid;grid-template-columns:84px 1fr;gap:10px}.ef{width:100%;min-width:0;height:42px;border:0;border-bottom:1px solid var(--line);background:none;border-radius:0;font:inherit;font-size:16px;color:var(--ink);padding:0;-webkit-appearance:none;appearance:none}.ef:focus{outline:none;border-bottom-color:var(--ink)}.et{font-variant-numeric:tabular-nums}.et::-webkit-date-and-time-value{text-align:left}
+.ep{display:flex;width:100%;align-items:center;gap:10px;height:44px;border-bottom:1px solid var(--line);text-align:left;font-size:.86rem}.ep span{color:var(--sub);width:30px}.ep b{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ep i{font-style:normal;color:var(--sub)}
+.es{display:flex;gap:10px;align-items:center}.es button{font-size:.82rem;font-weight:700;color:var(--or);flex:none}
+.ea{display:flex;gap:18px;margin-top:12px;font-size:.8rem;font-weight:600}.ea button{color:var(--sub)}.ea .dl{margin-left:auto;color:#b3402a}
+.eadd{grid-template-columns:52px 1fr;margin-top:6px}.eadd .th{background:none;border:1.5px dashed var(--line);font-size:1.2rem;color:var(--sub)}.eadd .tt{color:var(--sub)}
+.erst{display:block;margin:14px auto 0;font-size:.76rem;color:var(--sub)}
+.stp{list-style:none;margin:10px 0 2px;padding:0;display:grid;gap:5px}.stp li{display:flex;align-items:center;gap:8px;font-size:.74rem;color:var(--ink)}.stp b{flex:none;min-width:22px;padding:2px 7px;border-radius:7px;background:var(--tile);color:var(--sub);font-size:.68rem;text-align:center}.stp i{margin-left:auto;font-style:normal;color:var(--sub)}
+.row .sb{display:block;font-size:.7rem;color:var(--sub);font-weight:500;margin-top:2px}
+.row svg{width:16px;height:16px;color:#b9ada1}
+.row.on{background:var(--tile)}.row.on .th{background:rgba(255,255,255,.14);color:var(--ink)}.row.on .th small{color:var(--or)}
+.row.on svg{color:var(--or)}
+
+/* bottom nav */
+.nav{left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:6px;background:var(--card);border-radius:999px;padding:6px 12px;box-shadow:var(--sh)}
+.nav a,.nav button{width:66px;height:54px;display:grid;place-items:center;align-content:center;gap:3px;font-size:.66rem;font-weight:600;color:var(--sub)}
+.nav svg{width:21px;height:21px;color:var(--ink)}
+.nav .on,.nav .on svg{color:var(--or)}
+.nav .fab{width:58px;height:58px;border-radius:50%;background:rgba(242,238,232,.78);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:#120f0d;margin:0 6px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.nav .fab svg{width:24px;height:24px;color:#120f0d}
+
+/* date chips under hello on wide screens */
+.days{left:96px;top:calc(310px + env(safe-area-inset-top));display:flex;gap:6px;max-width:420px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.days::-webkit-scrollbar{display:none}
+.days button{flex:0 0 auto;height:34px;padding:0 12px;border-radius:999px;background:var(--card);box-shadow:none;font-size:.76rem;font-weight:600;color:var(--sub)}
+.days button b{color:var(--ink);font-weight:700;margin-left:3px}
+.days button.on{background:var(--sand);color:rgba(18,15,13,.6)}.days button.on b{color:#120f0d}
+
+/* phone */
+@media(max-width:760px){
+  .rail,.stay{display:none}
+  .hi{left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));padding:6px 14px 6px 6px;border-radius:18px;gap:10px}
+  .logo{width:40px;height:40px;border-radius:50%}.logo svg{width:21px;height:21px}
+  .hi h1{font-size:1.4rem;font-weight:400}.hi p{font-size:.68rem}
+  .wx{right:18px;top:calc(16px + env(safe-area-inset-top));width:auto;padding:0;background:none;box-shadow:none;display:flex;align-items:center}
+  .wx .hrs,.wx .now small{display:none}
+  .wx .now{gap:4px;color:var(--ink)}.wx .now svg{width:26px;height:26px}.wx .deg{font-size:1.6rem}
+  .pass{left:12px;right:12px;top:calc(70px + env(safe-area-inset-top));width:auto;grid-template-columns:1fr 96px}
+  .pass .l{padding:14px 14px 12px 16px}
+  .pass h2{font-size:1.7rem}
+  .pass .st{gap:14px;margin-top:10px}
+  .days{left:12px;right:12px;top:calc(218px + env(safe-area-inset-top));max-width:none}
+  .fc{display:none}
+  .top{left:12px;right:12px;width:auto;bottom:calc(92px + env(safe-area-inset-bottom));max-height:212px;padding:12px 10px 6px}
+  .nav{left:12px;right:12px;transform:none;justify-content:space-between;padding:4px 10px;bottom:calc(12px + env(safe-area-inset-bottom))}
+  .nav a,.nav button{width:56px}
+  .nav .fab{width:56px;height:56px;margin-top:-12px}
+}
+@media(min-width:761px) and (max-height:820px){ .stay{display:none} }
+
+.car{display:none}
+.hi .ph{display:none}
+@media(max-width:760px){
+  .hi .ph{display:inline}.hi .dk{display:none}
+  .pass,.top{display:none}
+  .days{top:calc(80px + env(safe-area-inset-top))}
+  .car{display:flex;position:absolute;left:0;right:0;bottom:calc(92px + env(safe-area-inset-bottom));gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 16px 8px;scrollbar-width:none}
+  .car::-webkit-scrollbar{display:none}
+  .cd{flex:0 0 calc(100% - 40px);scroll-snap-align:center;display:grid;grid-template-columns:52px 1fr auto auto;gap:12px;align-items:center;text-align:left;background:var(--card);border-radius:18px;padding:10px 14px 10px 10px;box-shadow:var(--sh)}
+  .cd .th{width:52px;height:52px;border-radius:13px;background:rgba(255,255,255,.07);display:grid;place-items:center;align-content:center;font-size:.76rem;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+  .cd .th small{font-size:.6rem;color:var(--sub);font-weight:600}
+  .cd .tt{display:block;font-size:.92rem;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cd .sb{display:block;font-size:.72rem;color:var(--sub);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cd .tx{min-width:0}
+  .cd .ct{font-size:.7rem;color:var(--sub);font-weight:600;align-self:start;margin-top:4px}
+  .cd.on .th{background:rgba(255,255,255,.14);color:var(--ink)}.cd.on .th small{color:var(--or)}
+}
+
+
+/* 폰 구성 정리: 날짜 칩을 제목 카드 안으로, 일정 카드 얇게 */
+@media(max-width:760px){
+  .hi{padding-bottom:48px}
+  .days{top:calc(64px + env(safe-area-inset-top));left:20px;right:20px;gap:2px}
+  .days button{height:30px;padding:0 10px;background:none;border:0;box-shadow:none;font-size:.74rem}
+  .days button.on{background:var(--sand)}
+  .cd{grid-template-columns:1fr auto auto;grid-template-areas:"th cam chk" "tx cam chk";row-gap:2px;padding:11px 14px 11px 16px}
+  .cd .th{grid-area:th;width:auto;height:auto;background:none!important;display:flex;gap:6px;align-items:baseline;justify-content:flex-start;font-size:.7rem;color:var(--sub)!important;border-radius:0}
+  .cd .th small{font-size:.7rem}
+  .cd .tx{grid-area:tx}.cd .cam{grid-area:cam}.cd .chk{grid-area:chk}
+  .cd.on .th{background:none;color:var(--ink)!important}
+}
+
+@media(max-width:760px){
+  .nav{bottom:calc(40px + env(safe-area-inset-bottom))}
+  .car{bottom:calc(120px + env(safe-area-inset-bottom))}
+  .days button{height:32px;font-size:.82rem}
+  .hi{padding-bottom:50px}
+}
+
+/* 흰 강조는 모두 같은 반투명 흰 유리 */
+.days button.on,.nav .fab,#me.on{background:rgba(242,238,232,.78);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+/* sheets */
+.rail a,.nav a{cursor:pointer}
+.sh{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,10,12,.3);opacity:0;pointer-events:none;transition:opacity .2s}
+.sh.on{opacity:1;pointer-events:auto}
+.sh .pn{width:min(560px,100%);max-height:86vh;background:rgba(250,248,245,.8);-webkit-backdrop-filter:blur(30px) saturate(160%);backdrop-filter:blur(30px) saturate(160%);--x:0;backdrop-filter:var(--glass);color:var(--ink);border-radius:24px 24px 0 0;box-shadow:var(--sh);display:flex;flex-direction:column;transform:translateY(30px);transition:transform .25s;padding-bottom:env(safe-area-inset-bottom)}
+@media(min-width:761px){.sh{align-items:center}.sh .pn{border-radius:24px;max-height:80vh}}
+.sh.on .pn{transform:none}.sh .pn{--ink:#1b1a1c;--sub:rgba(27,26,28,.58);--tile:rgba(0,0,0,.06);--line:rgba(0,0,0,.09);--or:#9a6a3a;--sand:#1b1a1c;color:var(--ink)}.sh .pn .btn,.sh .pn .lg button.on{color:#faf8f5}
+.sh .ph{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 10px}
+.sh .ph h2{margin:0;font-size:1.32rem;font-weight:600;letter-spacing:-.01em}
+.sh .x{width:36px;height:36px;border-radius:50%;background:var(--tile);display:grid;place-items:center;font-size:1.1rem;color:var(--sub)}
+.sh .bd{overflow:auto;padding:4px 20px 20px}
+#me{position:fixed;z-index:5;left:20px;bottom:calc(64px + env(safe-area-inset-bottom));width:48px;height:48px;border-radius:50%;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;color:var(--ink)}#me svg{width:22px;height:22px}#me .m1{display:none}#me.on{background:var(--sand);color:#120f0d}#me.fl{background:#d4692e;color:#fff}#me.fl .m0{display:none}#me.fl .m1{display:block}
+@media(max-width:760px){#me{left:auto;right:16px;bottom:calc(212px + env(safe-area-inset-bottom));width:44px;height:44px}}
+.ed{font-size:.74rem;font-weight:700;color:var(--or);padding:2px 0}
+.er{border:1px solid var(--line);border-radius:16px;padding:10px;margin:0 0 10px;background:#fff}.er .r1{display:grid;grid-template-columns:96px 1fr;gap:8px}.er .fld{height:40px;font-size:15px;padding:0 10px}.er .r2{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}.er .pl{flex:1;min-width:120px;font-size:.74rem;color:var(--sub)}.er .pl b{color:var(--ink);font-weight:600}.er .k{font-size:.66rem;font-weight:700;color:var(--sub);background:var(--tile);border-radius:6px;padding:2px 6px}.sm{white-space:nowrap;height:32px;padding:0 10px;border-radius:10px;background:var(--tile);font-size:.76rem;font-weight:700;color:var(--ink)}.sm.x{color:#b3402a}.srch{margin-top:8px}.srch button.it{display:block;width:100%;text-align:left;padding:8px 4px;border-bottom:1px solid var(--line);font-size:.82rem}.srch button.it small{display:block;color:var(--sub);font-size:.7rem}
+.tm{display:grid;gap:6px;margin:0 0 10px}.tr{display:grid;grid-template-columns:1fr auto 1fr auto;gap:10px;align-items:end}.tr label{display:grid}.tr label span{font-size:.68rem;color:var(--sub);font-weight:600}.tr i{font-style:normal;color:var(--sub);padding-bottom:10px}.tm button{height:34px;padding:0 14px;border-radius:999px;background:var(--sand);color:#120f0d;font-size:.78rem;font-weight:700}.ef[type=date]{color-scheme:dark}
+.lg{display:flex;align-items:center;gap:6px;margin:2px 0 6px;font-size:.78rem;color:var(--sub)}.lg span{margin-right:auto}.lg button,.lg .pfb{height:30px;padding:0 12px;border-radius:999px;background:var(--tile);font-size:.76rem;font-weight:600;color:var(--sub);display:inline-grid;place-items:center;cursor:pointer}.lg button.on{background:var(--sand);color:#120f0d}.lg.av button{height:56px;width:44px;padding:0;border-radius:12px;overflow:hidden;border:2px solid transparent;background:var(--tile)}.lg.av button.on{border-color:var(--sand)}.lg.av img{width:100%;height:100%;object-fit:cover;display:block}
+.grp{margin:30px 0 8px;display:flex;justify-content:space-between;align-items:baseline}.grp:first-of-type{margin-top:22px}
+.grp b{font-family:"Instrument Serif","MaruBuri","Maru Buri",serif;font-synthesis:none;font-weight:400;font-size:1.32rem;letter-spacing:-.01em;color:var(--ink)}.grp b small{font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:.72rem;color:var(--sub);margin-left:8px;letter-spacing:0}.grp .ed{font-size:.72rem;font-weight:500;color:var(--sub)}
+.pr{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:baseline;padding:8px 0;width:100%;text-align:left}
+.pr span:first-child{font-size:.72rem;font-weight:500;color:var(--sub);font-variant-numeric:tabular-nums}
+.pr .t{font-size:.92rem;font-weight:400;line-height:1.35}
+.pr.done .t{color:var(--sub);text-decoration:line-through}
+.btn{height:44px;padding:0 16px;border-radius:13px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:.88rem;font-weight:700;background:var(--sand);color:#120f0d;border-radius:999px}
+.btn.l{background:var(--tile);color:var(--ink)}
+.fld{width:100%;height:46px;border-radius:13px;border:1px solid var(--line);background:var(--tile);padding:0 14px;font:inherit;font-size:16px;color:var(--ink)}
+textarea.fld{height:auto;min-height:88px;padding:12px 14px;line-height:1.5;resize:vertical}
+.note{font-size:.8rem;color:var(--sub);line-height:1.55;margin:8px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:var(--tile);display:block}
+.big{width:100%;border-radius:16px;display:block;margin-top:6px}
+.bk{padding:0 0 26px}.bk:first-child{padding-top:10px}
+.bk .hd{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.bk h3{margin:0;font-family:"Instrument Serif","MaruBuri","Maru Buri",serif;font-synthesis:none;font-weight:400;font-size:1.28rem;line-height:1.25;letter-spacing:-.01em;color:var(--ink)}
+.bk .dt{font-size:.8rem;color:var(--sub);margin-top:4px;display:flex;gap:8px;align-items:center}
+.st{font-size:.72rem;font-weight:500;color:var(--sub)}.st.todo{color:var(--or);font-weight:700}
+.bk .ed{flex:none;font-size:.72rem;font-weight:500;color:var(--sub)}
+.qrb{display:flex;align-items:center;gap:14px;margin-top:14px;width:100%;text-align:left}.qrb img{width:64px;height:64px;border-radius:8px;background:#fff;padding:4px;image-rendering:pixelated}.qrb span{display:grid;gap:2px;font-size:.88rem;font-weight:600;color:var(--ink)}.qrb small{font-size:.74rem;font-weight:400;color:var(--sub)}.qro{position:fixed;inset:0;z-index:99;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#111;text-align:center;padding:24px}.qro img{width:min(78vw,420px);image-rendering:pixelated}.qro b{font-size:1.05rem;margin-top:14px}.qro span{font-size:.9rem;color:#555}.qro small{font-size:.78rem;color:#888;margin-top:18px}
+.inf{list-style:none;margin:4px 0 0;padding:0}.inf li{padding:6px 0;font-size:.92rem;line-height:1.45}.sh .bt{display:flex;gap:8px;margin-top:16px}.sh .bt .pill{background:#1c1a18;color:#fff}
+.cd2{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:12px;font-size:.82rem;color:var(--sub);width:100%;text-align:left}
+.cd2 b{font-size:.92rem;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.bk p{margin:10px 0 0;font-size:.84rem;color:var(--sub);line-height:1.6}
+.cam{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--sub);margin-right:2px}.cam svg{width:19px;height:19px}
+.chk{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:transparent}
+.chk.on{background:var(--sand);border-color:var(--sand);color:#120f0d}
+.chk svg{width:15px;height:15px}
+.toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:var(--sand);color:#120f0d;font-weight:600;padding:10px 16px;border-radius:999px;font-size:.84rem;z-index:30}
+.msg{position:fixed;inset:0;display:grid;place-items:center;color:#ddd;padding:24px;text-align:center;line-height:1.6}#kf div,#gate div{width:min(340px,100%)}#kf p{margin:0 0 14px;font-size:15px}#gate h2{margin:0 0 22px;font-family:"Instrument Serif","MaruBuri","Maru Buri",serif;font-synthesis:none;font-weight:400;font-size:2rem;color:#f4eee6}#gate input+input{margin-top:8px}#kf input,#gate input{width:100%;box-sizing:border-box;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#f4eee6;font-size:16px}#kf button,#gate button{margin-top:10px;width:100%;padding:14px;border:0;border-radius:14px;background:#f2eee8;color:#1d1915;font-size:16px;font-weight:600}
+/* 컴퓨터 화면 정리: 왼쪽·오른쪽 카드를 세로로 붙이고 접을 수 있게 (폰은 그대로) */
+.lc,.rc{display:contents}
+.lc>*,.rc>*{position:absolute}
+.fold{display:none}
+@media(min-width:761px){
+  .rail{display:none}
+  .lc,.rc{display:flex;flex-direction:column;gap:10px;pointer-events:none}
+  .lc{left:20px;top:calc(96px + env(safe-area-inset-top));width:380px;align-items:flex-start}
+  .rc{right:20px;top:calc(20px + env(safe-area-inset-top));bottom:calc(100px + env(safe-area-inset-bottom));width:290px;align-items:stretch}
+  .lc>*,.rc>*{position:relative;left:auto;right:auto;top:auto;bottom:auto;pointer-events:auto;flex:none}
+  .pass{width:380px;grid-template-columns:1fr 112px}
+  .pass .l{padding:16px 16px 14px 18px}.pass h2{font-size:1.9rem}.pass .st{margin-top:12px}
+  .days{max-width:380px}
+  .stay{left:20px;bottom:calc(128px + env(safe-area-inset-bottom))}
+  .wx{width:auto;cursor:pointer;padding:14px 16px 12px}
+  .wx .hrs{margin-top:10px}
+  .fc{width:auto;padding:14px 16px 12px}
+  .top{width:auto;max-height:none!important;min-height:0;flex:0 1 auto}
+  .fold{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:var(--sub);flex:none;transition:transform .2s}
+  .fold svg{width:16px;height:16px}
+  .fold:hover{color:var(--ink);background:var(--tile)}
+  .hi .fold{margin-left:2px}
+  .fc .hd{justify-content:flex-start;gap:8px}.fc .hd span{margin-left:auto}
+  .top .hd{align-items:center}.top .hr{display:flex;align-items:center;gap:8px}
+  .ui.f-pass .pass{display:none}
+  .ui.f-pass .hi .fold,.ui.f-fc .fc .fold,.ui.f-top .top .fold{transform:rotate(180deg)}
+  .ui.f-wx .wx{align-self:flex-end;padding:8px 16px 8px 12px;border-radius:999px}
+  .ui.f-wx .wx .hrs,.ui.f-wx .wx .now small{display:none}
+  .ui.f-wx .wx .now svg{width:26px;height:26px}.ui.f-wx .wx .deg{font-size:1.6rem}
+  .ui.f-fc .fc{padding:12px 16px}
+  .ui.f-fc .fc>:not(.hd){display:none}
+  .ui.f-top .top{padding:12px 12px 12px}
+  .ui.f-top .top .hd{padding-bottom:0}
+  .ui.f-top .top ul{display:none}
+}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="ui" id="ui"></div>
+<script>
+const KEY = "AIzaSyBzrIKbydyaVrCCYbfQ8XZ91Qpda8jrKHo";
+const CITY = {nyc:["뉴욕","New York",40.742,-73.990],dc:["워싱턴 DC","Washington",38.893,-77.025],tor:["토론토","Toronto",43.650,-79.385],sel:["서울","Seoul",37.5665,126.978]};
+const CLIM = {nyc:{12:[7,1],1:[4,-3]},dc:{12:[9,1],1:[7,-1]},tor:{12:[1,-5],1:[-1,-7]},sel:{12:[4,-4],1:[2,-6]}};
+const DOW = ["일","월","화","수","목","금","토"];
+/* 영어/한국어: 화면 글자만 바꿔요(직접 쓴 일정 이름·메모는 그대로) */
+let LANG = localStorage.getItem("lang") || (/^ko/i.test(navigator.language || "ko") ? "ko" : "en");
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], WK = {"일":"Sun","월":"Mon","화":"Tue","수":"Wed","목":"Thu","금":"Fri","토":"Sat"};
+const CITYEN = {"뉴욕":"New York","워싱턴 DC":"Washington, DC","토론토":"Toronto","서울":"Seoul"};
+const EN = {"오늘":"Today","일정":"Plan","사진":"Photos","예약":"Bookings","고치기":"Edit","오늘 일정":"Today's plan","전체 동선":"Whole route","길찾기":"Directions","이동":"Transfer","항공":"Flight","숙소":"Stay","오늘 밤":"Tonight","오늘 장소":"Places","첫 일정":"First","오늘 밤 숙소":"Tonight's stay","이날 동선":"Day route","정해진 일정 없음":"Nothing planned","위치 미정":"No location","해 뜸":"Sunrise","해 짐":"Sunset","낮":"Day","밤":"Night","예보":"Forecast","전체 일정":"Full plan","로그인":"Log in","내 이름":"My name","나의 찾기로 위치 공유":"Share location with Find My","나의 찾기 열기":"Open Find My","이미 했어요":"Already done","잠가도 위치 공유":"Share while locked","나의 찾기":"Find My","잠가도 위치 보내기":"Keep sending when locked","켜기":"Turn on","OwnTracks 설치":"Install OwnTracks","설정 넣기":"Apply settings","아래 '설정 넣기' 누르기":"Tap Apply settings below","위치 권한을 '항상'으로":"Set location permission to Always","폰을 잠가도 내 위치와 걸은 길이 계속 저장돼요. 무료 앱 OwnTracks가 대신 보내 줘요.":"Your location and walk keep saving even when locked. The free OwnTracks app sends them.","아래 버튼으로 나의 찾기 열기":"Open Find My with the button below","사람 → + → 위치 공유":"People → + → Share My Location","상대를 고르고 '무기한 공유'":"Pick your partner, then Share Indefinitely","이 앱은 화면이 켜져 있을 때만 위치를 보내요. 폰을 잠가도 서로 위치가 보이게 하려면 나의 찾기에서 한 번만 공유해 두세요.":"This app sends your location only while the screen is on. To keep seeing each other when phones are locked, share once in Find My.","만나러 가기":"Go meet","지도에서 보기":"Show on map","설정":"Settings","로그아웃":"Log out","로그인 안 됨":"Not logged in","이메일":"Email","비밀번호":"Password","사진 올리기":"Upload photos","이날 올린 사진이 없어요.":"No photos for this day yet.","목록":"Back","삭제":"Delete","저장":"Save","취소":"Cancel","수정":"Edit","복사":"Copy","일정 추가":"Add item","일정 이름":"Item name","메모":"Note","장소":"Place","정하기":"Set","지도에 있음":"On map","장소 이름이나 주소":"Place name or address","검색":"Search","찾는 중":"Searching","못 찾았어요":"Nothing found","검색이 안 돼요":"Search isn't working","위로":"Up","아래로":"Down","새 일정":"New item","처음 일정으로 되돌리기":"Restore original plan","한 번 더 누르면 되돌려요":"Tap again to restore","저장했어요":"Saved","저장 못 했어요":"Couldn't save","올렸어요":"Uploaded","올리지 못한 사진이 있어요":"Some photos didn't upload","로그인했어요":"Logged in","이메일이나 비밀번호가 맞지 않아요":"Wrong email or password","등록된 이메일이 아니에요":"This email isn't on the trip","연결 안 됨":"Not connected","저장 공간에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.":"Couldn't reach storage. Check your connection and try again.","사진, 다녀온 곳 체크, 예약 메모는 두 사람 계정으로만 열려요.":"Photos, check-offs and booking notes open only for the two trip accounts.","여권번호·카드번호·비밀번호는 넣지 마세요.":"Don't enter passport, card or password numbers.","길찾기할 장소가 없어요":"No place to route to","위치 권한을 허용해 주세요":"Please allow location access","이 폰에서는 위치를 쓸 수 없어요":"Location isn't available on this phone","우리 위치":"Our location","복사했어요":"Copied","확정":"Confirmed","할 일":"To do","체크아웃":"Check-out","도보":"Walk","언어":"Language","내 캐릭터":"My character","여행 링크를 붙여넣어 주세요":"Paste your trip link","열기":"Open","English":"English","우리":"Us","내 위치":"My location","아직 걸은 길이 없어요":"No walk recorded yet","상대가 자기 폰에서 이 링크를 열고 자기 계정으로 로그인한 뒤 위치를 허용하면 여기에 나타나요.":"Your partner shows up here after opening this link on their phone, logging in with their account and allowing location.","프로필 사진":"Profile photo","바꾸기":"Change","올리기":"Upload","지우기":"Remove","둘 다 보기":"Show both","내 뒤에서":"Behind me","위치를 찾는 중이에요":"Finding location","한국어":"한국어","복사됨":"Copied","이름":"Name","출발":"From","도착":"To","도착일이 출발일보다 빨라요":"End date is before start date","로그인하면 두 사람 폰에 같이 바뀌어요":"Log in to sync to both phones"};
+const RX = [
+  [/^(\d+)월 (\d+)일 (.)요일(.*)$/, (m, a, b, w, r) => `${WK[w]}, ${MON[a-1]} ${b}${trS(r)}`],
+  [/^마지막 위치 (.+)$/, (m, a) => `Last seen ${a}`],
+  [/^ · 걸어서 (\d+)분$/, (m, n) => ` · ${n} min walk`],
+  [/^걸은 길 ([\d.]+)km$/, (m, n) => `Walked ${n} km`],
+  [/^([\d.]+)km 걸었어요$/, (m, n) => `You walked ${n} km`],
+  [/^도착 · (.+)$/, (m, a) => `Arrived · ${a}`],
+  [/^(.+)님을 만났어요$/, (m, a) => `You met ${a}`],
+  [/^(\d+)월 (\d+)일$/, (m, a, b) => `${MON[a-1]} ${b}`],
+  [/^(.)요일 · (.+)$/, (m, w, c) => `${WK[w]} · ${CITYEN[c] || c}`],
+  [/^(\d+)월 (\d+)일 사진$/, (m, a, b) => `Photos · ${MON[a-1]} ${b}`],
+  [/^(\d+)월 (\d+)일 일정 고치기$/, (m, a, b) => `Edit · ${MON[a-1]} ${b}`],
+  [/^(\d+)월 평년$/, (m, a) => `${MON[a-1]} average`],
+  [/^(\d+)월 $/, (m, a) => `${MON[a-1]} `],
+  [/^(\d+)월 (.)$/, (m, a, w) => `${MON[a-1]} ${WK[w]}`],
+  [/^([일월화수목금토])$/, (m, w) => WK[w]],
+  [/^(.+)의 (뉴욕|워싱턴 DC|토론토|서울)$/, (m, n, c) => `${n} in ${CITYEN[c]}`],
+  [/^(뉴욕|워싱턴 DC|토론토|서울) (\d+)일째$/, (m, c, n) => `${CITYEN[c]} · Day ${n}`],
+  [/^(\d+)번째 장소$/, (m, n) => `Stop ${n}`],
+  [/^(\d+)번$/, (m, n) => `#${n}`],
+  [/^(\d+)곳$/, (m, n) => `${n} places`],
+  [/^(\d+)개$/, (m, n) => `${n}`],
+  [/^(\d+)분$/, (m, n) => `${n} min`],
+  [/^(\d+)장 올리는 중$/, (m, n) => `Uploading ${n}`],
+  [/^(\d+)장 · 다른 날 사진은 위에서 날짜를 바꾸면 보여요$/, (m, n) => `${n} photos · change the date above to see other days`],
+  [/^ · 첫 일정 (.+)$/, (m, t) => ` · First at ${t}`],
+  [/^ · 밤 (-?\d+)°$/, (m, t) => ` · Night ${t}°`],
+  [/^(.*) · 밤 (-?\d+)°$/, (m, a, t) => `${trS(a)} · Night ${t}°`],
+  [/^ · (뉴욕|워싱턴 DC|토론토|서울) (\d+)일째$/, (m, c, n) => ` · ${CITYEN[c]} day ${n}`],
+  [/^(뉴욕|워싱턴 DC|토론토|서울)$/, (m, c) => CITYEN[c]],
+  [/^ · (뉴욕|워싱턴 DC|토론토|서울)$/, (m, c) => ` · ${CITYEN[c]}`],
+];
+function trS(t) {
+  if (!t) return t; const k = t.trim(); if (!k || !/[가-힣]/.test(k)) return t;
+  if (EN[k]) return t.replace(k, EN[k]);
+  for (const [re, f] of RX) if (re.test(t)) return t.replace(re, f);
+  return t;
+}
+const RAW = ".tt,.sb,.fc h3,.fc .m,.pr .t,.stp,.stay p,.stay .o,.res,.ep b,.ef,.raw";
+function trNode(root) {
+  if (LANG !== "en" || !root) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const L = [];
+  while (w.nextNode()) L.push(w.currentNode);
+  L.forEach(n => { const p = n.parentElement; if (!p || p.closest(RAW) || p.closest("script,style")) return; const v = trS(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; });
+  (root.querySelectorAll ? root.querySelectorAll("[placeholder],[aria-label]") : []).forEach(e => { ["placeholder", "aria-label"].forEach(a => { const v = e.getAttribute(a); if (v && EN[v]) e.setAttribute(a, EN[v]); }); });
+}
+let trBusy = false;
+new MutationObserver(ms => { if (trBusy || LANG !== "en") return; trBusy = true; ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 ? trNode(n) : n.nodeType === 3 && n.parentElement && trNode(n.parentElement))); trBusy = false; }).observe(document.documentElement, {childList: true, subtree: true});
+function setLang(l) { LANG = l; localStorage.setItem("lang", l); document.documentElement.lang = l; render(); if ($("#sh")?.classList.contains("on")) openSheet("plan"); }
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let SHIFT = 0, TRIPN = "";
+const pd0 = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const pd = s => { const x = pd0(s); x.setDate(x.getDate() + SHIFT); return x; };
+const ymd = x => `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;
+const sd = s => ymd(pd(s));
+let ORIGD = [];
+function applyMeta(m) {
+  TRIPN = (m && m.n) || H.trip.n;
+  const o0 = ORIGD[0][0], add = (s, k) => { const x = pd0(s); x.setDate(x.getDate() + k); return ymd(x); };
+  SHIFT = m && m.start ? Math.round((pd0(m.start) - pd0(o0)) / 864e5) : 0;
+  const len = m && m.end ? Math.max(1, Math.round((pd0(m.end) - pd0(m.start || o0)) / 864e5) + 1) : ORIGD.length;
+  const have = Object.fromEntries(DAYS.map(d => [d[0], d])), out = [];
+  for (let k = 0; k < len; k++) { const key = add(o0, k); if (have[key]) out.push(have[key]); else { const src = ORIGD[k] || [key, (ORIGD[ORIGD.length-1] || [])[1] || "nyc", 0, []]; if (!(key in ORIG)) ORIG[key] = JSON.stringify(src[3]); out.push([key, src[1], ORIGD[k] ? src[2] : 0, JSON.parse(ORIG[key])]); } }
+  DAYS = out; if (S.di >= DAYS.length) S.di = DAYS.length - 1;
+  localStorage.setItem("tripMeta", JSON.stringify(m || {}));
+}
+const md = s => { const d = pd(s); return `${d.getMonth()+1}.${String(d.getDate()).padStart(2,"0")}`; };
+
+// The trip arrives in the link's #fragment from the app. Browsers never send the fragment to the server, and nothing about the trip is kept in this repository.
+async function readHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  // remember the key on this phone so the home-screen icon opens without the long link
+  try { if (h.get("k")) localStorage.setItem("tripk", h.get("k")); else if (!h.get("t") && localStorage.getItem("tripk")) h.set("k", localStorage.getItem("tripk")); } catch (e) {}
+  const meta = {d: h.get("d"), i: h.has("i") ? +h.get("i") : -2, app: h.get("app") || "https://claude.ai/artifact/GySM7Vd8SRn7YNq6nZUexF"};
+  try {
+    if (h.get("t")) {
+      const b = h.get("t").replace(/-/g,"+").replace(/_/g,"/");
+      return {trip: JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0)))), ...meta};
+    }
+    if (h.get("k")) { // short link: the trip file here is encrypted, and only the link holds the key
+      const kb = Uint8Array.from(atob(h.get("k").replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0));
+      const key = await crypto.subtle.importKey("raw", kb, "AES-GCM", false, ["decrypt"]);
+      const buf = new Uint8Array(await (await fetch("trip.bin", {cache: "no-store"})).arrayBuffer());
+      const pt = await crypto.subtle.decrypt({name: "AES-GCM", iv: buf.slice(0, 12)}, key, buf.slice(12));
+      return {trip: JSON.parse(new TextDecoder().decode(pt)), ...meta};
+    }
+  } catch (e) {}
+  return null;
+}
+let H = null;
+
+function sunTimes(date, lat, lng) {
+  const d = pd(date), n = Math.round((d - new Date(d.getFullYear(),0,0)) / 864e5), g = 2*Math.PI/365*(n-1), r = Math.PI/180;
+  const eq = 229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+  const de = 0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+  const ha = Math.acos(Math.cos(90.833*r)/(Math.cos(lat*r)*Math.cos(de))-Math.tan(lat*r)*Math.tan(de))/r;
+  const tz = lng > 100 ? 540 : -300, f = m => { m = Math.round(m+tz); return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"); };
+  return {rise: f(720-4*(lng+ha)-eq), set: f(720-4*(lng-ha)-eq)};
+}
+
+const I = {
+  logo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  us:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M14.5 14.6c.6-.3 1.3-.4 2-.4 2.3 0 4 1.5 4.5 4.3"/></svg>',
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8.5a1 1 0 0 1-1 1h-4.5V15h-5v5.5H5a1 1 0 0 1-1-1z"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M8 3.5v4M16 3.5v4M4 10h16M8 14h3M8 17h6"/></svg>',
+  pic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 16l-5-5-8.5 8"/></svg>',
+  tic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V14a2 2 0 0 0 0-4z"/><path d="M14 6.5v11" stroke-dasharray="2 2"/></svg>',
+  orbit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>',
+  bed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.6"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.2"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  go:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 20 4l-7.5 16-2-6.5z"/></svg>',
+  chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+  sun:'<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="5.5" fill="currentColor"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M13 2.5v2.6M13 20.9v2.6M2.5 13h2.6M20.9 13h2.6M5.6 5.6l1.8 1.8M18.6 18.6l1.8 1.8M5.6 20.4l1.8-1.8M18.6 7.4l1.8-1.8"/></g></svg>',
+  rise:'<svg viewBox="0 0 26 26" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 19h18" stroke="rgba(244,238,230,.55)"/><path d="M7 19a6 6 0 0 1 12 0" fill="currentColor" stroke="currentColor"/><path d="M13 5v4M10.5 7.5 13 5l2.5 2.5" stroke="rgba(244,238,230,.55)"/></svg>',
+  set:'<svg viewBox="0 0 26 26" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 19h18" stroke="rgba(244,238,230,.55)"/><path d="M7 19a6 6 0 0 1 12 0" fill="currentColor" stroke="currentColor"/><path d="M13 9V5M10.5 6.5 13 9l2.5-2.5" stroke="rgba(244,238,230,.55)"/></svg>',
+  cloud:'<svg viewBox="0 0 26 26"><path d="M8 20h11a4.5 4.5 0 0 0 .6-9 6.5 6.5 0 0 0-12.4 1.6A3.8 3.8 0 0 0 8 20z" fill="rgba(244,238,230,.55)"/></svg>',
+  psun:'<svg viewBox="0 0 26 26"><circle cx="9.5" cy="9" r="4.3" fill="currentColor"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9.5 1.8v1.8M2.3 9h1.8M4.4 3.9l1.2 1.2M14.6 3.9l-1.2 1.2"/></g><path d="M9.5 22h10a4 4 0 0 0 .5-8 5.8 5.8 0 0 0-11 1.4A3.4 3.4 0 0 0 9.5 22z" fill="rgba(244,238,230,.55)"/></svg>',
+  rain:'<svg viewBox="0 0 26 26"><path d="M8 16h11a4.5 4.5 0 0 0 .6-9 6.5 6.5 0 0 0-12.4 1.6A3.8 3.8 0 0 0 8 16z" fill="rgba(244,238,230,.55)"/><g stroke="rgba(244,238,230,.55)" stroke-width="1.8" stroke-linecap="round"><path d="M9.5 19l-1 3M13.5 19l-1 3M17.5 19l-1 3"/></g></svg>',
+  snow:'<svg viewBox="0 0 26 26"><path d="M8 16h11a4.5 4.5 0 0 0 .6-9 6.5 6.5 0 0 0-12.4 1.6A3.8 3.8 0 0 0 8 16z" fill="rgba(244,238,230,.55)"/><g fill="rgba(244,238,230,.55)"><circle cx="9" cy="20.5" r="1.4"/><circle cx="13" cy="22" r="1.4"/><circle cx="17" cy="20.5" r="1.4"/></g></svg>',
+  moon:'<svg viewBox="0 0 26 26"><path d="M17.5 17.8A7.5 7.5 0 0 1 10.7 5.3a7.5 7.5 0 1 0 9.6 10.6 7.4 7.4 0 0 1-2.8 1.9z" fill="rgba(244,238,230,.55)"/></svg>'
+};
+
+let NOTE = {}, S = {di: 0, sel: -2}, map, M3, markers = [], line = null, DAYS = [];
+const day = () => DAYS[S.di];
+const isLeg = it => typeof it[5] === "number";
+const legSub = it => isLeg(it) && it[8] ? it[8].filter(s => s[0] !== "도보").map(s => s[0]).join(" → ") + (it[4] ? " · " + it[4] : "") : it[4];
+const isFly = it => it[5] === "f";
+const N = () => { let c = 0; return day()[3].map(it => it[2] && !isLeg(it) && !isFly(it) ? ++c : 0); };
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+(async () => {
+  H = await readHash();
+  if (!H) {
+    document.body.insertAdjacentHTML("beforeend", '<form class="msg" id="kf"><div><p>여행 링크를 붙여넣어 주세요</p><input id="kin" autocomplete="off" placeholder="https://…#k=…"><button>열기</button></div></form>');
+    $("#kf").onsubmit = e => { e.preventDefault(); const m = $("#kin").value.match(/k=([A-Za-z0-9_\-+/=]+)/); const k = m ? m[1] : $("#kin").value.trim(); if (!k) return; localStorage.setItem("tripk", k); location.hash = "k=" + k; location.reload(); };
+    return;
+  }
+  DAYS = H.trip.days; NOTE = {}; DAYS.forEach(d => (d[4] || []).forEach((t, k) => { const it = d[3][k]; if (it && t) NOTE[d[0] + "|" + it[1]] = t; })); ORIGD = DAYS.slice(); ORIG = Object.fromEntries(DAYS.map(d => [d[0], JSON.stringify(d[3])]));
+  const today = new Date(), ts = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
+  try { applyMeta(JSON.parse(localStorage.getItem("tripMeta") || "{}")); } catch (e) { applyMeta(null); }
+  S.di = Math.max(0, DAYS.findIndex(d => (H.d ? d[0] === H.d : sd(d[0]) === ts)));
+  S.sel = H.i;
+  loadSnap();
+  if (navigator.onLine) await gate();
+  (g=>{var h,a,k,p="The Google Maps JavaScript API",c="google",l="importLibrary",q="__ib__",m=document,b=window;b=b[c]||(b[c]={});var d=b.maps||(b.maps={}),r=new Set,e=new URLSearchParams,u=()=>h||(h=new Promise(async(f,n)=>{await (a=m.createElement("script"));e.set("libraries",[...r]+"");for(k in g)e.set(k.replace(/[A-Z]/g,t=>"_"+t[0].toLowerCase()),g[k]);e.set("callback",c+".maps."+q);a.src=`https://maps.${c}apis.com/maps/api/js?`+e;d[q]=f;a.onerror=()=>h=n(Error(p+" could not load."));a.nonce=m.querySelector("script[nonce]")?.nonce||"";m.head.append(a)}));d[l]?console.warn(p+" only loads once. Ignoring:",g):d[l]=(f,...n)=>r.add(f)&&u().then(()=>d[l](f,...n))})({key: KEY, v: "beta", language: "ko", region: "US"});
+  render();
+  start();
+  sb().catch(() => {});
+})();
+
+/* 날씨: 16일 안이면 실제 예보(Open-Meteo), 그 밖은 평년 */
+const WX = JSON.parse(localStorage.getItem("wx2") || "{}");
+const wxIcon = c => c == null ? I.sun : c <= 1 ? I.sun : c === 2 ? I.psun : c <= 48 ? I.cloud : (c >= 71 && c <= 77) || c === 85 || c === 86 ? I.snow : I.rain;
+async function loadWx(city) {
+  const w = WX[city]; if (w && Date.now() - w.t < 3 * 3600e3) return;
+  try {
+    const [, , lat, lng] = CITY[city];
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto&forecast_days=16`);
+    const j = await r.json(); const d = {};
+    j.daily.time.forEach((t, i) => d[t] = [Math.round(j.daily.temperature_2m_max[i]), Math.round(j.daily.temperature_2m_min[i]), j.daily.weather_code[i]]);
+    WX[city] = {t: Date.now(), d}; localStorage.setItem("wx2", JSON.stringify(WX));
+    if (day()[1] === city) render();
+  } catch (e) {}
+}
+function cityRun() { // first/last date of this stretch in the same city, and which day of it today is
+  const c = day()[1]; let a = S.di, b = S.di;
+  while (a > 0 && DAYS[a-1][1] === c) a--; while (b < DAYS.length-1 && DAYS[b+1][1] === c) b++;
+  return {from: DAYS[a][0], to: DAYS[b][0], nth: S.di - a + 1};
+}
+
+/* 컴퓨터 화면: 카드 접기(이 기기에 기억) */
+let FOLDS = new Set((localStorage.getItem("fold") || "").split(",").filter(Boolean));
+function applyFold() { ["pass","wx","fc","top"].forEach(k => $("#ui").classList.toggle("f-" + k, FOLDS.has(k))); }
+function fold(k) { FOLDS.has(k) ? FOLDS.delete(k) : FOLDS.add(k); localStorage.setItem("fold", [...FOLDS].join(",")); applyFold(); }
+
+function render() {
+  const [date, city, stay, items] = day(), n = N();
+  const dt = pd(date), m = dt.getMonth()+1;
+  let [hi, lo] = (CLIM[city] || CLIM.nyc)[m] || [3,-3], wc = null;
+  const fc = WX[city] && WX[city].d[sd(date)]; if (fc) [hi, lo, wc] = fc; else loadWx(city);
+  const s = sunTimes(date, CITY[city][2], CITY[city][3]);
+  const run = cityRun(), app = H.app;
+  const first = items[0];
+  const placed = items.filter(i => i[2]).length;
+  const img = ["nyc","dc","tor"].includes(city) ? `img/${city}.webp` : "";
+
+  $("#ui").innerHTML = `
+  <div class="hi"><button class="logo" data-sheet="set" aria-label="설정">${avHtml(myName(), 1)}</button><div><h1>${esc(TRIPN || H.trip.n)}의 ${CITY[city][0]}</h1><p>${m}월 ${dt.getDate()}일 ${DOW[dt.getDay()]}요일<span class="dk">${first ? ` · 첫 일정 ${first[0]}` : ""}</span><span class="ph"> · ${CITY[city][0]} ${run.nth}일째</span></p></div><button class="fold" data-fold="pass" aria-label="접기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></button></div>
+
+  <nav class="rail">
+    <a data-sheet="us">${I.us}우리</a><a data-sheet="plan">${I.cal}일정</a><a data-sheet="photos">${I.pic}사진</a><a data-sheet="book">${I.tic}예약</a>
+  </nav>
+
+  <div class="lc">
+  <section class="pass c">
+    <div class="l"><div class="k">${CITY[city][0]} ${run.nth}일째</div><h2>${CITY[city][1]}</h2><div class="s">${md(run.from)} – ${md(run.to)}</div>
+      <div class="st">
+        <div><span>${I.bed}${stay ? esc(stay[0].replace(/^(U\.S\.|The)\s+/,"").split(" ")[0]) : "-"}</span>오늘 밤</div>
+        ${placed ? `<div><span>${I.pin}${placed}곳</span>오늘 장소</div>` : ""}
+        ${first ? `<div><span>${I.clock}${first[0]}</span>첫 일정</div>` : ""}
+      </div></div>
+    <div class="r" style="${img ? `background-image:url('${img}')` : ""}"></div>
+  </section>
+
+  <div class="days" id="days">${DAYS.map((d, k) => { const x = pd(d[0]); return `<button class="${k===S.di?"on":""}" data-d="${k}">${x.getDate()===1||k===0?`${x.getMonth()+1}월 `:""}${DOW[x.getDay()]}<b>${x.getDate()}</b></button>`; }).join("")}</div>
+  </div>
+
+  ${stay ? `<section class="stay c"><div class="k">오늘 밤 숙소</div><div class="o">${esc(stay[0])}</div><p>${esc(stay[3]||"")}${stay[4] ? `<br>${md(stay[4])} 체크아웃` : ""}</p></section>` : ""}
+
+  <div class="rc">
+  <section class="wx">
+    <div class="now">${wxIcon(wc)}<div><div class="deg">${hi}°</div><small>${fc ? "예보" : `${m}월 평년`} · 밤 ${lo}°</small></div></div>
+    <div class="hrs"><div>해 뜸${I.rise}<b>${s.rise}</b></div><div>낮${wxIcon(wc)}<b>${hi}°</b></div><div>해 짐${I.set}<b>${s.set}</b></div><div>밤${I.moon}<b>${lo}°</b></div></div>
+  </section>
+
+  <section class="fc c" id="fc"></section>
+
+  <section class="top c"><div class="hd">오늘 일정<span class="hr"><button class="ed" data-sheet="edit">고치기</button><button class="fold" data-fold="top" aria-label="접기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></button></span></div>
+    <ul id="list">${items.map((it, k) => `<li><button class="row" data-i="${k}"><span class="th">${it[0] || "–"}${n[k] ? `<small>${n[k]}번</small>` : isLeg(it) ? "<small>이동</small>" : isFly(it) ? "<small>항공</small>" : ""}</span><span><span class="tt">${esc(it[1])}</span>${legSub(it) ? `<span class="sb">${esc(legSub(it))}</span>` : ""}</span>${it[2] && !isLeg(it) ? `<span class="cam" data-cam="${k}">${CAM}</span>` : ""}<span class="chk" data-ck="${date}#${k}">${CHECK}</span></button></li>`).join("")}
+    ${stay ? `<li><button class="row" data-i="-1"><span class="th" style="background:rgba(0,0,0,.35);color:var(--ink)">숙소</span><span><span class="tt">${esc(stay[0])}</span></span>${I.chev}</button></li>` : ""}</ul>
+  </section>
+  </div>
+
+  <div class="car" id="car">${items.map((it, k) => `<button class="cd" data-i="${k}"><span class="th">${it[0] || "–"}${n[k] ? `<small>${n[k]}번</small>` : isLeg(it) ? "<small>이동</small>" : isFly(it) ? "<small>항공</small>" : ""}</span><span class="tx"><span class="tt">${esc(it[1])}</span>${legSub(it) ? `<span class="sb">${esc(legSub(it))}</span>` : ""}</span>${it[2] && !isLeg(it) ? `<span class="cam" data-cam="${k}">${CAM}</span>` : ""}<span class="chk" data-ck="${date}#${k}">${CHECK}</span></button>`).join("")}${stay ? `<button class="cd" data-i="-1"><span class="th" style="background:rgba(0,0,0,.35);color:var(--ink)">숙소</span><span class="tx"><span class="tt">${esc(stay[0])}</span><span class="sb">${esc(stay[3]||"")}</span></span></button>` : ""}</div>
+
+  <nav class="nav">
+    <a data-sheet="us">${I.us}우리</a><a data-sheet="plan">${I.cal}일정</a>
+    <button class="fab" id="orbit" aria-label="길찾기">${I.orbit}</button>
+    <a data-sheet="photos">${I.pic}사진</a><a data-sheet="book">${I.tic}예약</a>
+  </nav>`;
+
+  applyFold();
+  $("#ui").querySelectorAll(".fold").forEach(b => b.onclick = e => { e.stopPropagation(); fold(b.dataset.fold); });
+  $(".wx").onclick = () => { if (innerWidth > 760) fold("wx"); };
+  $("#days").onclick = e => { const b = e.target.closest("[data-d]"); if (!b) return; S.di = +b.dataset.d; S.sel = -2; render(); drawDay(true); };
+  $("#list").onclick = e => { const cm = e.target.closest("[data-cam]"); if (cm) return pickPhoto(+cm.dataset.cam); const c = e.target.closest("[data-ck]"); if (c) return toggleCheck(c.dataset.ck); const b = e.target.closest("[data-i]"); if (b) select(+b.dataset.i); };
+  $("#orbit").onclick = goNav;
+  const car = $("#car");
+  car.onclick = e => { const cm = e.target.closest("[data-cam]"); if (cm) return pickPhoto(+cm.dataset.cam); const c = e.target.closest("[data-ck]"); if (c) return toggleCheck(c.dataset.ck); const b = e.target.closest("[data-i]"); if (b && +b.dataset.i >= 0 && +b.dataset.i === S.sel) return openSheet("item"); if (b) { select(+b.dataset.i); b.scrollIntoView({inline: "center", block: "nearest", behavior: "smooth"}); } };
+  let ct; car.onscroll = () => { clearTimeout(ct); ct = setTimeout(() => {
+    const mid = car.scrollLeft + car.clientWidth/2; let best = null, bd = 1e9;
+    car.querySelectorAll(".cd").forEach(c => { const d = Math.abs(c.offsetLeft + c.offsetWidth/2 - mid); if (d < bd) { bd = d; best = c; } });
+    if (best && +best.dataset.i !== S.sel && car.dataset.user) select(+best.dataset.i);
+  }, 160); };
+  car.addEventListener("touchstart", () => car.dataset.user = 1, {passive: true});
+  const pre = car.querySelector(`[data-i="${S.sel}"]`); if (pre) car.scrollLeft = pre.offsetLeft - (car.clientWidth - pre.offsetWidth)/2;
+  $("#days .on")?.scrollIntoView({inline: "center", block: "nearest"});
+  document.querySelectorAll("[data-sheet]").forEach(a => a.onclick = () => openSheet(a.dataset.sheet));
+  focusCard();
+  markChecks();
+}
+
+function focusCard() {
+  const [, city, stay, items] = day(), n = N();
+  document.querySelectorAll("#list .row,#car .cd").forEach(b => b.classList.toggle("on", +b.dataset.i === S.sel));
+  const on = $("#list .row.on"); if (on) on.scrollIntoView({block: "nearest", behavior: "smooth"});
+  const it = S.sel >= 0 ? items[S.sel] : null;
+  let k, name, meta, ll;
+  if (it && isLeg(it)) { k = "이동"; name = it[1]; meta = `${it[0] ? it[0] + " 출발 · " : ""}${it[4] || ""}`; ll = [it[2], it[3]]; }
+  else if (it && isFly(it)) { k = "항공"; name = it[1]; meta = (it[0] ? it[0] + " · " : "") + (it[4] || ""); ll = [it[2], it[3]]; }
+  else if (it) { k = `${n[S.sel] ? n[S.sel]+"번째 장소" : "위치 미정"}`; name = it[1]; meta = it[0] + (it[4] ? " · " + it[4] : ""); ll = it[2] ? [it[2], it[3]] : null; }
+  else if (S.sel === -1 && stay) { k = "오늘 밤 숙소"; name = stay[0]; meta = stay[3] || ""; ll = [stay[1], stay[2]]; }
+  else { const T = items.filter(i => i[0]).map(i => i[0]); k = "이날 동선"; name = items.length ? `${items.filter(i => i[2]).length}곳` : "정해진 일정 없음"; meta = T.length ? `${T[0]} – ${T[T.length-1]}` : ""; ll = null; }
+  $("#fc").innerHTML = `<div class="hd">${k}<span>${CITY[city][0]}</span><button class="fold" data-fold="fc" aria-label="접기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></button></div><h3>${esc(name)}</h3><div class="m">${esc(meta)}</div>${it && isLeg(it) && it[8] ? `<ol class="stp">${it[8].map(s => `<li><b style="${s[1] ? `background:${s[1]};color:${s[4] ? "#2b2724" : "#fff"}` : ""}">${esc(s[0])}</b>${esc(s[2])}${s[3] ? `<i>${s[3]}분</i>` : ""}</li>`).join("")}</ol>` : ""}
+    <div class="bt">${ll ? `<a class="pill d" href="https://www.google.com/maps/dir/?api=1${it && isLeg(it) ? `&origin=${it[5]},${it[6]}` : ""}&destination=${ll[0]},${ll[1]}&travelmode=transit" target="_blank" rel="noopener">길찾기 ${I.go}</a>` : ""}${S.sel >= -1 ? `<button class="pill l" id="ov">전체 동선</button>` : ""}</div>`;
+  const ov = $("#ov"); if (ov) ov.onclick = () => { S.sel = -2; clearLeg(); legTok++; focusCard(); fly(); };
+}
+
+function select(i) { S.sel = i; focusCard(); markers.forEach(mk => { const on = mk._i === i, p = mk.position; if (p) mk.position = {lat: p.lat, lng: p.lng, altitude: on ? 90 : 35}; const pe = mk.querySelector("gmp-pin"); if (pe) pe.scale = on ? 1.5 : 1.15; }); const it = day()[3][i]; if (it && isLeg(it)) showLeg(); else { clearLeg(); legTok++; fly(); } }
+
+function kmTo(a, b) { const r = Math.PI/180; return Math.hypot((a[0]-b[0])*111, (a[1]-b[1])*111*Math.cos(a[0]*r)); }
+function camFor(lat, lng, from) {
+  const nw = innerWidth < 761; let hd = 20;
+  if (from && (from[0] !== lat || from[1] !== lng)) { const r = Math.PI/180, y = Math.sin((lng-from[1])*r)*Math.cos(lat*r), x = Math.cos(from[0]*r)*Math.sin(lat*r)-Math.sin(from[0]*r)*Math.cos(lat*r)*Math.cos((lng-from[1])*r); hd = (Math.atan2(y, x)/r + 360) % 360; }
+  // 고층 빌딩 많은 곳(맨해튼 남·중부, 토론토 도심)은 위에서 내려다보고, 탁 트인 곳은 비스듬히
+  const dense = (lat > 40.700 && lat < 40.768 && lng > -74.02 && lng < -73.965) || (lat > 43.638 && lat < 43.662 && lng > -79.40 && lng < -79.37);
+  return {center: {lat, lng, altitude: 20}, range: dense ? (nw ? 1150 : 920) : (nw ? 1000 : 800), tilt: dense ? 30 : 52, heading: hd};
+}
+function overview() {
+  const [, city, stay, items] = day();
+  const P = items.filter(i => i[2]).map(i => ({lat: i[2], lng: i[3]}));
+  items.forEach(i => { if (isLeg(i)) P.push({lat: i[5], lng: i[6]}); });
+  if (stay) P.push({lat: stay[1], lng: stay[2]});
+  for (let j = P.length - 1; j >= 0; j--) if (Math.abs(P[j].lat - CITY[city][2]) > 2 || Math.abs(P[j].lng - CITY[city][3]) > 2) P.splice(j, 1);
+  if (!P.length) return {center: {lat: CITY[city][2], lng: CITY[city][3], altitude: 0}, range: 6000, tilt: 50, heading: 15};
+  const la = P.reduce((a,p) => a+p.lat, 0)/P.length, ln = P.reduce((a,p) => a+p.lng, 0)/P.length;
+  const far = Math.max(...P.map(p => Math.hypot((p.lat-la)*111000, (p.lng-ln)*111000*Math.cos(la*Math.PI/180))));
+  const narrow = innerWidth < 761;
+  return {center: {lat: la, lng: ln, altitude: 0}, range: Math.min(Math.max(far*(narrow ? 4.6 : 3.4), 1600), 45000), tilt: narrow ? 48 : 55, heading: 15};
+}
+function selCam() {
+  const [, , stay, items] = day();
+  const L = S.sel >= 0 && items[S.sel];
+  if (L && isLeg(L) && legPts && legPts.length > 1) {
+    const A = legPts.map(p => p[0]), B = legPts.map(p => p[1]);
+    const la = (Math.min(...A)+Math.max(...A))/2, ln = (Math.min(...B)+Math.max(...B))/2, r = Math.PI/180;
+    const d = Math.max((Math.max(...A)-Math.min(...A))*111000, (Math.max(...B)-Math.min(...B))*111000*Math.cos(la*r));
+    const hd = (Math.atan2(Math.sin((L[3]-L[6])*r)*Math.cos(L[2]*r), Math.cos(L[5]*r)*Math.sin(L[2]*r)-Math.sin(L[5]*r)*Math.cos(L[2]*r)*Math.cos((L[3]-L[6])*r))/r + 360) % 360;
+    const sh = innerWidth < 761 ? -.16 * d : 0, la2 = la + Math.cos(hd*r)*sh/111000, ln2 = ln + Math.sin(hd*r)*sh/(111000*Math.cos(la*r));
+    return {center: {lat: la2, lng: ln2, altitude: 0}, range: Math.max(d * (innerWidth < 761 ? 2.3 : 1.6), 1500), tilt: 45, heading: hd};
+  }
+  if (L && isLeg(L)) {
+    const la = (L[2]+L[5])/2, ln = (L[3]+L[6])/2, r = Math.PI/180;
+    const d = Math.hypot((L[2]-L[5])*111000, (L[3]-L[6])*111000*Math.cos(la*r));
+    const hd = (Math.atan2(Math.sin((L[3]-L[6])*r)*Math.cos(L[2]*r), Math.cos(L[5]*r)*Math.sin(L[2]*r)-Math.sin(L[5]*r)*Math.cos(L[2]*r)*Math.cos((L[3]-L[6])*r))/r + 360) % 360;
+    return {center: {lat: la, lng: ln, altitude: 0}, range: Math.max(d * (innerWidth < 761 ? 2.4 : 1.7), 1500), tilt: 50, heading: hd};
+  }
+  if (L && isFly(L)) return {center: {lat: L[2], lng: L[3], altitude: 0}, range: innerWidth < 761 ? 4200 : 3200, tilt: 50, heading: 20};
+  if (S.sel >= 0 && items[S.sel] && items[S.sel][2]) { try { const c = JSON.parse(localStorage.getItem(`cam:${day()[0]}#${S.sel}`) || "null"); if (c && c.center && kmTo([c.center.lat, c.center.lng], [items[S.sel][2], items[S.sel][3]]) < 2 && c.range < 5000) return c; } catch (e) {} } // 직접 맞춰 둔 시점 기억
+  if (S.sel >= 0 && items[S.sel] && items[S.sel][2]) { const prev = items.slice(0, S.sel).reverse().find(i => i[2]); return camFor(items[S.sel][2], items[S.sel][3], prev ? [prev[2], prev[3]] : stay ? [stay[1], stay[2]] : null); }
+  if (S.sel === -1 && stay) return camFor(stay[1], stay[2]);
+  return overview();
+}
+function fly() { stopFollow(); if (map) { map.stopCameraAnimation?.(); map.flyCameraTo({endCamera: selCam(), durationMillis: 3200}); } }
+/* 우리 위치: 내 폰 위치 + 같이 간 사람 위치(로그인 시 공유) */
+let AV = localStorage.getItem("av") || "a";
+let LOC = {on: false, watch: null, me: null, mk: {}, last: 0, poll: null, first: true};
+/* 멀리서 볼 때 사람 표시: 내 사진(있으면) 또는 이름 첫 글자 동그라미 */
+function setIcon(m) {
+  const me = m.key === "me", nm = me ? myName() : (m.name || ""), ph = me ? (localStorage.getItem("pfp") || PF[ME]) : PF[m.key.slice(4)], k = nm + "|" + (ph ? ph.length : 0);
+  if (m._ik === k) return; m._ik = k;
+  const draw = img => {
+    const c = document.createElement("canvas"); c.width = c.height = 120; const g = c.getContext("2d");
+    g.shadowColor = "rgba(0,0,0,.35)"; g.shadowBlur = 8; g.beginPath(); g.arc(60, 58, 50, 0, 7); g.fillStyle = "#fbf8f4"; g.fill(); g.shadowBlur = 0;
+    g.save(); g.beginPath(); g.arc(60, 58, 45, 0, 7); g.clip();
+    if (img) g.drawImage(img, 15, 13, 90, 90); else { const gr = g.createLinearGradient(0, 13, 0, 103); gr.addColorStop(0, "#8e8d92"); gr.addColorStop(1, "#6b6a70"); g.fillStyle = gr; g.fillRect(0, 0, 120, 120); g.fillStyle = "rgba(255,255,255,.92)"; g.beginPath(); g.arc(60, 48, 16, 0, 7); g.fill(); g.beginPath(); g.ellipse(60, 104, 34, 30, 0, Math.PI, 0); g.fill(); }
+    g.restore();
+    m.mk.querySelectorAll("template").forEach(t => t.remove());
+    const t = document.createElement("template"), im = document.createElement("img"); const o = document.createElement("canvas"); o.width = o.height = 54; o.getContext("2d").drawImage(c, 0, 0, 54, 54); im.src = o.toDataURL("image/png"); t.content.append(im); m.mk.append(t);
+  };
+  if (ph) { const i = new Image(); i.onload = () => draw(i); i.onerror = () => draw(null); i.src = ph; } else draw(null);
+}
+/* 3D 사람: 동작마다 프레임 glb를 번갈아 보여서 움직이게 함. walk 걷기, i 숨쉬기, w 손 흔들기, p 사진, k 마시기, h 환호 */
+const FIG_H0 = 180;
+const POSE = {walk: [6, 200, ""], i: [4, 480, "i"], w: [6, 260, "w"], p: [6, 380, "p"], k: [6, 380, "k"], h: [6, 300, "h"]};
+const figScale = () => Math.max(1.6, Math.min(60, (map ? map.range : 600) / 24));
+const bearing = (a, b) => { const r = Math.PI / 180, y = Math.sin((b[1]-a[1])*r) * Math.cos(b[0]*r), x = Math.cos(a[0]*r)*Math.sin(b[0]*r) - Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r); return (Math.atan2(y, x) / r + 360) % 360; };
+const distM = (a, b) => Math.hypot(a[0] - b[0], (a[1] - b[1]) * Math.cos(a[0] * Math.PI / 180)) * 111000;
+const tY = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`; };
+const myName = () => localStorage.getItem("nm") || (ME ? ME.split("@")[0] : "나");
+/* 프로필: 올린 사진(이 폰) 또는 이름 첫 글자 */
+const pfOf = em => em === ME ? (localStorage.getItem("pfp") || PF[ME]) : PF[em];
+const avHtml = (nm, me, em) => { const ph = me ? pfOf(ME) || localStorage.getItem("pfp") : em && PF[em]; return ph ? `<img src="${ph}" alt="">` : `<span class="ini"><svg viewBox="0 0 40 40"><circle cx="20" cy="15.5" r="7"/><path d="M5.5 37c1.6-7.6 7.4-11.6 14.5-11.6S32.9 29.4 34.5 37z"/></svg></span>`; };
+const agoTxt = t => { const n = Math.floor((Date.now() - t) / 60000); return LANG === "en" ? (n < 1 ? "now" : `${n} min ago`) : (n < 1 ? "지금" : `${n}분 전`); };
+function poseEls(m, p) {
+  if (m.els[p]) return m.els[p];
+  const [n, , c] = POSE[p];
+  return m.els[p] = [...Array(n)].map((_, i) => { const f = new M3.Model3DElement({src: `models/p/${m.av}${c}${i}.glb`, position: {lat: m.cur[0], lng: m.cur[1], altitude: 0}, altitudeMode: "RELATIVE_TO_MESH", scale: 0.0001, orientation: {heading: 0, tilt: 270, roll: 0}}); f._s = 0.0001; map.append(f); return f; });
+}
+const setS = (f, s) => { if (f._s !== s) { f._s = s; f.scale = s; } };
+function figPose(m) {
+  if (!map) return;
+  const [lat, lng] = m.cur, near = map.range < 2500 && !m.hide, now = performance.now();
+  const showIcon = !near && !m.hide && !m.noIcon;
+  if (m.mk) { if (showIcon) m.mk.position = {lat, lng, altitude: 30}; if (showIcon !== m.mk.isConnected) showIcon ? map.append(m.mk) : m.mk.remove(); }
+  const sc = figScale();
+  if (m.tag) { const tg = near; if (tg) m.tag.position = {lat, lng, altitude: sc * 1.95}; if (tg !== m.tag.isConnected) tg ? map.append(m.tag) : m.tag.remove(); }
+  const p = !near ? null : m.moving ? "walk" : m.act && Date.now() < m.actUntil ? m.act : "i";
+  if (p !== m.pose) { m.pose = p; m.t0 = now; }
+  for (const k in m.els) if (k !== p) m.els[k].forEach(f => setS(f, 0.0001));
+  if (!p) return;
+  const els = poseEls(m, p), [n, ms] = POSE[p], fr = Math.floor((now - m.t0) / ms) % n, o = {heading: (m.hd + FIG_H0) % 360, tilt: 270, roll: 0};
+  els.forEach((f, i) => { f.position = {lat, lng, altitude: 0}; f.orientation = o; setS(f, i === fr ? sc : 0.0001); });
+}
+function figRescale() { Object.values(LOC.mk).forEach(figPose); if (LOC.follow) follow(); }
+function dropPerson(key) { const m = LOC.mk[key]; if (!m) return; Object.values(m.els).flat().forEach(f => f.remove()); m.mk && m.mk.remove(); m.tag && m.tag.remove(); delete LOC.mk[key]; }
+function tagImg(txt, stale) {
+  const c = document.createElement("canvas"), g = c.getContext("2d"), F = '600 26px "Pretendard Variable", Pretendard, -apple-system, sans-serif';
+  g.font = F; const w = Math.ceil(g.measureText(txt).width) + 40; c.width = w; c.height = 52; g.font = F;
+  g.fillStyle = "rgba(18,18,20,.74)"; g.beginPath(); g.roundRect(1, 1, w - 2, 50, 25); g.fill(); g.strokeStyle = "rgba(255,255,255,.22)"; g.lineWidth = 2; g.stroke();
+  g.fillStyle = stale ? "rgba(244,238,230,.5)" : "#f4eee6"; g.textBaseline = "middle"; g.fillText(txt, 20, 27);
+  return [c.toDataURL("image/png"), w];
+}
+function updTag(m) {
+  if (!m.tag) return;
+  const stale = Date.now() - m.t > 3 * 60000, txt = stale ? `${m.name} · ${agoTxt(m.t)}` : m.name, k = txt + stale;
+  if (m._tk === k) return; m._tk = k;
+  m.tag.querySelectorAll("template").forEach(t => t.remove());
+  const [src, w] = tagImg(txt, stale), t = document.createElement("template"), im = document.createElement("img"); im.src = src; im.width = Math.round(w / 2); im.height = 26; t.content.append(im); m.tag.append(t);
+}
+function placePerson(key, lat, lng, bg, av, info) {
+  av = key === "me" ? AV : (av || "d");
+  if (LOC.mk[key] && LOC.mk[key].av !== av) dropPerson(key);
+  if (!map || !M3) return;
+  let m = LOC.mk[key];
+  if (!m) {
+    const mk = new M3.Marker3DInteractiveElement({position: {lat, lng, altitude: 30}, altitudeMode: "RELATIVE_TO_MESH", extruded: true, drawsWhenOccluded: true});
+    m = LOC.mk[key] = {key, mk, els: {}, av, cur: [lat, lng], hd: 0, t: Date.now(), name: ""};
+    if (key !== "me") {
+      m.tag = new M3.Marker3DInteractiveElement({position: {lat, lng, altitude: 6}, altitudeMode: "RELATIVE_TO_MESH", drawsWhenOccluded: true});
+      const go = () => { LOC.who = key; openSheet("who"); }; mk.addEventListener("gmp-click", go); m.tag.addEventListener("gmp-click", go);
+    }
+    if (!LOC.tick) LOC.tick = setInterval(() => { Object.values(LOC.mk).forEach(figPose); }, 100);
+    if (!LOC.tagT) LOC.tagT = setInterval(() => Object.values(LOC.mk).forEach(updTag), 30000);
+  }
+  if (info) Object.assign(m, info);
+  setIcon(m); updTag(m);
+  const a = [...m.cur], d = distM(a, [lat, lng]);
+  if (d < 1.5) return;
+  m.hd = bearing(a, [lat, lng]); m.moving = true;
+  const t0 = performance.now(), D = Math.min(5000, Math.max(1600, d * 120)), tok = m.tok = (m.tok || 0) + 1;
+  const step = now => { if (tok !== m.tok) return; const k = Math.min(1, (now - t0) / D);
+    m.cur = [a[0] + (lat - a[0]) * k, a[1] + (lng - a[1]) * k]; if (key === "me" && LOC.follow) follow();
+    if (k < 1) requestAnimationFrame(step); else m.moving = false; };
+  requestAnimationFrame(step);
+}
+/* 서로 50m 안으로 만나면 둘 다 손 흔들기 */
+function meetCheck() {
+  const me = LOC.mk.me; if (!me) return;
+  for (const k in LOC.mk) {
+    if (k === "me" || k === "rp") continue; const o = LOC.mk[k];
+    if (Date.now() - o.t > 3 * 60000) continue;
+    const d = distM(me.cur, o.cur);
+    if (d < 50) { if (o.apart === true) { const u = Date.now() + 9000; me.act = o.act = "w"; me.actUntil = o.actUntil = u; me.hd = bearing(me.cur, o.cur); o.hd = bearing(o.cur, me.cur); toast(`${o.name}님을 만났어요`); } o.apart = false; }
+    else if (d > 80) o.apart = true;
+  }
+}
+/* 일정 장소 70m 안에 오면 자동 체크 + 장소에 맞는 동작 */
+const actFor = t => /카페|커피|cafe|coffee|점심|저녁|아침|브런치|식사|먹|마켓|맛집|베이글|피자|버거|와인|술/i.test(t) ? "k" : /전망|락|탑|브리지|다리|사진|스퀘어|벽|뷰|공원|여신상|타워|빌딩|박물관|미술관|센터/.test(t) ? "p" : "h";
+function arriveCheck() {
+  if (!LOC.me) return; const D = DAYS.find(d => sd(d[0]) === tY()); if (!D) return;
+  LOC.arr = LOC.arr || {};
+  D[3].forEach((it, i) => {
+    if (!it[2] || isLeg(it) || isFly(it)) return; const id = `${D[0]}#${i}`;
+    if (CHK[id] || LOC.arr[id] || distM(LOC.me, [it[2], it[3]]) > 70) return;
+    LOC.arr[id] = 1; if (ME) toggleCheck(id);
+    const m = LOC.mk.me; if (m) { m.act = actFor(it[1]); m.actUntil = Date.now() + 20000; }
+    LOC.last = 0; shareLoc(); toast(`도착 · ${it[1]}`);
+  });
+}
+/* 내가 걸은 길 기록(이 폰에만) */
+const trkL = k => { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch (e) { return []; } };
+/* 이 폰 기록 + 잠금 중 OwnTracks가 서버에 보낸 기록(trk:이메일:날짜)을 합침 */
+const trk = ymd => { const a = trkL("trk:" + ymd).concat(trkL("trks:" + ymd)).sort((x, y) => x[2] - y[2]); return a.filter((q, i) => !i || q[2] - a[i-1][2] > 1000 || distM(q, a[i-1]) > 12); };
+async function syncTrk() {
+  if (!SB || !ME) return;
+  try { const {data} = await SB.from("bookings").select("id,codes").like("id", `trk:${ME}:%`); const by = {}; (data || []).forEach(r => { if (Array.isArray(r.codes)) r.codes.forEach(q => { const k = ymd(new Date(q[2])); (by[k] = by[k] || []).push(q); }); }); Object.entries(by).forEach(([k, a]) => localStorage.setItem("trks:" + k, JSON.stringify(a.sort((x, y) => x[2] - y[2])))); } catch (e) {}
+}
+function trackPush(p) {
+  const k = "trk:" + tY(), a = trkL(k), L = a[a.length - 1];
+  if (L && distM(L, p) < 12) return;
+  a.push([+p[0].toFixed(6), +p[1].toFixed(6), Date.now()]); try { localStorage.setItem(k, JSON.stringify(a)); } catch (e) {}
+}
+const walkKm = pts => { let s = 0; for (let i = 1; i < pts.length; i++) { const d = distM(pts[i-1], pts[i]), dt = (pts[i][2] - pts[i-1][2]) / 1000; if (dt > 0 && d / dt < 3) s += d; } return s / 1000; };
+/* 잠가서 기록이 빈 구간(150m 넘게 띄엄)은 실제 길로 채움(결과 캐시) */
+async function fillGaps(raw, date) {
+  const out = [raw[0]]; let n = 0;
+  for (let i = 1; i < raw.length; i++) {
+    const A = raw[i-1], B = raw[i], d = distM(A, B);
+    if (d > 150 && d < 40000 && n < 30) {
+      n++;
+      const segs = await pairRoute([null, "", A[0], A[1]], [null, "", B[0], B[1]], date).catch(() => null);
+      const path = segs ? segs.flatMap(g => g.p) : [];
+      path.forEach((q, j) => out.push([q[0], q[1], A[2] + (B[2] - A[2]) * (j + 1) / (path.length + 1)]));
+    }
+    out.push(B);
+  }
+  return out;
+}
+async function replay(di, ymd) {
+  ymd = ymd || sd(DAYS[di][0]);
+  await syncTrk(); const raw = trk(ymd); if (raw.length < 2 || !map) return toast("아직 걸은 길이 없어요");
+  const pts = await fillGaps(raw, ymd);
+  closeSheet(); stopFollow(); if (LOC.rp) LOC.rp.stop();
+  if (di >= 0) { S.di = di; S.sel = -2; render(); await drawDay(false); }
+  Object.values(LOC.mk).forEach(m => m.hide = true);
+  const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i-1] + distM(pts[i-1], pts[i]));
+  const total = cum[cum.length - 1], dur = Math.min(45000, Math.max(15000, total * 5));
+  const ln = new M3.Polyline3DElement({path: pts.map(q => ({lat: q[0], lng: q[1], altitude: 3})), altitudeMode: "RELATIVE_TO_GROUND", strokeColor: "#f2eee8", outerColor: "#1a1816", outerWidth: .3, strokeWidth: 9, drawsOccludedSegments: true}); map.append(ln);
+  const m = LOC.mk.rp = {key: "rp", els: {}, av: AV, cur: [pts[0][0], pts[0][1]], hd: bearing(pts[0], pts[1]), noIcon: true, moving: true, t: Date.now()};
+  if (!LOC.tick) LOC.tick = setInterval(() => { Object.values(LOC.mk).forEach(figPose); }, 100);
+  map.flyCameraTo({endCamera: {center: {lat: pts[0][0], lng: pts[0][1], altitude: 0}, range: 300, tilt: 62, heading: m.hd}, durationMillis: 1500});
+  await new Promise(r => setTimeout(r, 1700));
+  let stop = false, i = 0; const t0 = performance.now();
+  const end = () => {
+    m.moving = false; m.act = "h"; m.actUntil = Date.now() + 4000; LOC.rp = null;
+    toast(`${walkKm(raw).toFixed(1)}km 걸었어요`);
+    setTimeout(() => { dropPerson("rp"); ln.remove(); Object.values(LOC.mk).forEach(x => x.hide = false); }, 4000);
+  };
+  LOC.rp = {stop: () => { stop = true; }};
+  const step = now => {
+    if (stop) return end();
+    const s = Math.min(1, (now - t0) / dur) * total;
+    while (i < cum.length - 2 && cum[i + 1] < s) i++;
+    const seg = cum[i + 1] - cum[i] || 1, f = Math.min(1, (s - cum[i]) / seg), A = pts[i], B = pts[i + 1];
+    m.cur = [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f];
+    const want = bearing(A, B); m.hd = (m.hd + (((want - m.hd + 540) % 360) - 180) * 0.08 + 360) % 360;
+    map.center = {lat: m.cur[0], lng: m.cur[1], altitude: map.center?.altitude || 0}; map.heading = m.hd;
+    if (s < total) requestAnimationFrame(step); else end();
+  };
+  requestAnimationFrame(step);
+}
+/* 일정 자세히: 고른 카드를 한 번 더 누르면 메모 전체 */
+function itemSheet(h, bd) {
+  const it = day()[3][S.sel]; if (!it) return closeSheet();
+  const full = NOTE[day()[0] + "|" + it[1]] || (isLeg(it) ? legSub(it) : it[4]) || "";
+  h.textContent = it[1];
+  const ll = it[2] ? [it[2], it[3]] : null;
+  bd.innerHTML = `${it[0] ? `<p class="note"><b>${esc(it[0])}</b></p>` : ""}<ul class="inf">${full.split(" · ").filter(Boolean).map(t => `<li>${esc(t)}</li>`).join("")}</ul>${ll ? `<div class="bt"><a class="pill d" href="https://www.google.com/maps/dir/?api=1${isLeg(it) ? `&origin=${it[5]},${it[6]}` : ""}&destination=${ll[0]},${ll[1]}&travelmode=transit" target="_blank" rel="noopener">길찾기</a></div>` : ""}`;
+}
+/* 잠가도 위치 보내기: OwnTracks 앱에 설정을 한 번에 넣음 */
+function otSheet(h, bd) {
+  h.textContent = "잠가도 위치 보내기";
+  const cfg = {_type: "configuration", mode: 3, url: `https://vlnuuowhjuybovbnlhli.supabase.co/functions/v1/ot?s=${H.trip.ot}&e=${encodeURIComponent(ME)}`, monitoring: 2, locatorDisplacement: 25, locatorInterval: 60, tid: (myName().replace(/\s/g, "") + "xx").slice(0, 2), cmd: false, auth: false};
+  const link = "owntracks:///config?inline=" + btoa(unescape(encodeURIComponent(JSON.stringify(cfg))));
+  bd.innerHTML = `<div class="who"><p class="wt">폰을 잠가도 내 위치와 걸은 길이 계속 저장돼요. 무료 앱 OwnTracks가 대신 보내 줘요.</p>
+    <ol class="fms"><li>OwnTracks 설치</li><li>아래 '설정 넣기' 누르기</li><li>위치 권한을 '항상'으로</li></ol>
+    <a class="btn2" href="https://apps.apple.com/app/id692424691" target="_blank" rel="noopener" style="display:grid;place-items:center;width:100%;margin-top:14px">OwnTracks 설치</a><a class="btn" href="${link}" style="display:grid;place-items:center;width:100%;margin-top:8px">설정 넣기</a></div>`;
+}
+/* 하단 '우리': 둘 위치 한눈에 */
+function fitUs() {
+  const P = Object.entries(LOC.mk).filter(([k, o]) => k !== "rp" && o.cur && !o.hide).map(([, o]) => o.cur); if (!P.length || !map) return;
+  const c = [P.reduce((a, q) => a + q[0], 0) / P.length, P.reduce((a, q) => a + q[1], 0) / P.length];
+  const r = Math.max(450, ...P.map(q => distM(c, q) * 3.2));
+  stopFollow(); map.flyCameraTo({endCamera: {center: {lat: c[0], lng: c[1], altitude: 0}, range: Math.min(r, 60000), tilt: 55, heading: map.heading || 20}, durationMillis: 1800});
+}
+function usSheet(h, bd) {
+  if (LOC.rp) LOC.rp.stop();
+  h.textContent = "우리";
+  if (!LOC.on) toggleMe(); else fitUs();
+  const P = Object.entries(LOC.mk).filter(([k]) => k !== "rp");
+  const me = LOC.mk.me, ti = DAYS.findIndex(d => sd(d[0]) === tY()), tk = trk(tY());
+  const row = ([k, o]) => { const d = k !== "me" && me ? distM(me.cur, o.cur) : null;
+    return `<div class="usr" data-see="${esc(k)}"><i>${avHtml(k === "me" ? myName() : o.name, k === "me", k.slice(4))}</i><div><b>${esc(k === "me" ? myName() : o.name || "")}</b><small>${k === "me" ? "내 위치" : agoTxt(o.t)}${d != null ? ` · ${d < 1000 ? Math.round(d) + "m" : (d / 1000).toFixed(1) + "km"}` : ""}</small></div>${k === "me" ? "" : `<button class="ed" data-meet="${esc(k)}">만나러 가기</button>`}</div>`; };
+  bd.innerHTML = `<div class="who">${P.length ? P.map(row).join("") : `<p class="wt">${LOC.on ? "위치를 찾는 중이에요" : "위치 권한을 허용해 주세요"}</p>`}
+    ${P.length < 2 ? `<p class="wt" style="margin-top:10px">상대가 자기 폰에서 이 링크를 열고 자기 계정으로 로그인한 뒤 위치를 허용하면 여기에 나타나요.</p>` : ""}
+    ${P.length > 1 ? `<button class="btn2" id="ufit" style="width:100%;margin-top:16px">둘 다 보기</button>` : ""}
+    ${tk.length > 2 ? `<button class="btn" id="urp" style="width:100%;margin-top:8px">오늘 걸은 길 ${walkKm(tk).toFixed(1)}km</button>` : ""}</div>`;
+  bd.onclick = e => {
+    const mt = e.target.closest("[data-meet]"); if (mt) { const o = LOC.mk[mt.dataset.meet]; if (o) open(`https://www.google.com/maps/dir/?api=1&destination=${o.cur[0]},${o.cur[1]}&travelmode=walking`, "_blank", "noopener"); return; }
+    if (e.target.id === "ufit") { closeSheet(); return fitUs(); }
+    const se = e.target.closest("[data-see]"); if (se) { const o = LOC.mk[se.dataset.see]; if (!o) return; closeSheet(); stopFollow(); return map.flyCameraTo({endCamera: {center: {lat: o.cur[0], lng: o.cur[1], altitude: 0}, range: 360, tilt: 62, heading: map.heading || 0}, durationMillis: 1600}); }
+    if (e.target.id === "urp") return replay(ti, tY());
+  };
+}
+/* 상대 캐릭터 눌렀을 때 */
+function whoSheet(h, bd) {
+  const o = LOC.mk[LOC.who]; if (!o) return closeSheet();
+  h.textContent = o.name || "";
+  const d = LOC.me ? distM(LOC.me, o.cur) : null, ds = d == null ? "" : d < 1000 ? `${Math.round(d)}m` : `${(d / 1000).toFixed(1)}km`;
+  bd.innerHTML = `<div class="who"><p class="wt">마지막 위치 ${agoTxt(o.t)}</p>${d != null ? `<p class="wd"><b class="raw">${ds}</b> · 걸어서 ${Math.max(1, Math.round(d / 80))}분</p>` : ""}
+    <button class="btn" id="wgo" style="width:100%;margin-top:14px">만나러 가기</button><button class="btn2" id="wsee" style="width:100%;margin-top:8px">지도에서 보기</button></div>`;
+  bd.querySelector("#wgo").onclick = () => open(`https://www.google.com/maps/dir/?api=1&destination=${o.cur[0]},${o.cur[1]}&travelmode=walking`, "_blank", "noopener");
+  bd.querySelector("#wsee").onclick = () => { closeSheet(); stopFollow(); map.flyCameraTo({endCamera: {center: {lat: o.cur[0], lng: o.cur[1], altitude: 0}, range: 360, tilt: 62, heading: map.heading || 0}, durationMillis: 1800}); };
+}
+/* 따라가기: 내 사람 등 뒤에서 낮게 */
+function follow() { const m = LOC.mk.me; if (!m || !map) return; map.center = {lat: m.cur[0], lng: m.cur[1], altitude: map.center?.altitude || 0}; map.heading = m.hd; map.range = 320; map.tilt = 62; }
+function startFollow() {
+  const m = LOC.mk.me; if (!m) return;
+  const cc = CITY[day()[1]]; if (cc && kmTo(m.cur, [cc[2], cc[3]]) > 100) { map.flyCameraTo({endCamera: {center: {lat: m.cur[0], lng: m.cur[1], altitude: 0}, range: 3000, tilt: 45, heading: 0}, durationMillis: 2400}); return toast("지금은 여행 도시 밖이라 따라가기는 꺼 둘게요"); }
+  LOC.follow = true; $("#me")?.classList.add("fl");
+  map.flyCameraTo({endCamera: {center: {lat: m.cur[0], lng: m.cur[1], altitude: 0}, range: 320, tilt: 62, heading: m.hd}, durationMillis: 1800});
+}
+function stopFollow() { if (!LOC.follow) return; LOC.follow = false; $("#me")?.classList.remove("fl"); }
+async function shareLoc() {
+  if (!SB || !ME || !LOC.me || Date.now() - LOC.last < 20000) return;
+  if (tY() > sd(DAYS[DAYS.length - 1][0])) return; // 여행 끝나면 우리 앱은 위치를 안 보냄
+  LOC.last = Date.now();
+  await SB.from("bookings").upsert({id: "loc:" + ME, st: "loc", codes: {lat: LOC.me[0], lng: LOC.me[1], t: Date.now(), av: AV, nm: myName(), act: LOC.mk.me?.act || null, au: LOC.mk.me?.actUntil || 0}, memo: "", by: ME});
+}
+async function pollLoc() {
+  if (!SB || !ME) return;
+  if (!LOC.synced) { LOC.synced = 1; syncTrk(); }
+  if (!LOC.pfT || Date.now() - LOC.pfT > 300000) { LOC.pfT = Date.now(); SB.from("bookings").select("id,codes").like("id", "pf:%").then(({data}) => { (data || []).forEach(r => { if (r.codes && r.codes.img) PF[r.id.slice(3)] = r.codes.img; }); Object.values(LOC.mk).forEach(setIcon); }); }
+  const {data} = await SB.from("bookings").select("*").like("id", "loc:%");
+  (data || []).forEach(r => { if (r.id === "loc:" + ME || !r.codes || Date.now() - r.codes.t > 3*3600000) return; placePerson(r.id, r.codes.lat, r.codes.lng, "#2b2724", r.codes.av || "d", {name: r.codes.nm || r.id.slice(4).split("@")[0], t: r.codes.t, ...(r.codes.act && r.codes.au > Date.now() ? {act: r.codes.act, actUntil: r.codes.au} : {})}); });
+  meetCheck();
+}
+function toggleMe() {
+  const btn = $("#me");
+  if (LOC.rp) return LOC.rp.stop();
+  if (LOC.on) { if (!LOC.me || !map) return; if (LOC.follow) { stopFollow(); map.flyCameraTo({endCamera: {center: {lat: LOC.me[0], lng: LOC.me[1], altitude: 0}, range: innerWidth < 761 ? 900 : 700, tilt: 55, heading: map.heading || 20}, durationMillis: 1800}); } else startFollow(); return; }
+  if (!navigator.geolocation) return toast("이 폰에서는 위치를 쓸 수 없어요");
+  LOC.on = true; btn.classList.add("on"); localStorage.setItem("tripLoc", "1");
+  LOC.watch = navigator.geolocation.watchPosition(p => {
+    LOC.me = [p.coords.latitude, p.coords.longitude]; placePerson("me", LOC.me[0], LOC.me[1], "#d4692e"); trackPush(LOC.me); arriveCheck(); meetCheck(); shareLoc();
+    if (LOC.first) { LOC.first = false; const cc = CITY[day()[1]]; if (cc && kmTo(LOC.me, [cc[2], cc[3]]) > 100) return; map && map.flyCameraTo({endCamera: {center: {lat: LOC.me[0], lng: LOC.me[1], altitude: 0}, range: innerWidth < 761 ? 900 : 700, tilt: 55, heading: 20}, durationMillis: 2400}); }
+  }, err => { if (err.code !== 1) return; toast("위치 권한을 허용해 주세요"); LOC.on = false; btn.classList.remove("on"); localStorage.removeItem("tripLoc"); }, {enableHighAccuracy: true, maximumAge: 5000});
+  pollLoc(); LOC.poll = setInterval(pollLoc, 20000);
+}
+function meButton() {
+  if ($("#me")) return;
+  const b = document.createElement("button"); b.id = "me"; b.setAttribute("aria-label", "우리 위치");
+  b.innerHTML = '<svg class="m0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7"/></svg><svg class="m1" viewBox="0 0 24 24"><path d="M20.5 3.5L3.6 10.6c-.8.3-.7 1.5.1 1.7l6.6 1.5 1.5 6.6c.2.8 1.4.9 1.7.1z" fill="currentColor"/></svg>';
+  b.onclick = toggleMe; document.body.append(b);
+  if (localStorage.getItem("tripLoc") || !localStorage.getItem("locAsked")) { localStorage.setItem("locAsked", "1"); LOC.first = false; toggleMe(); }
+}
+function goNav() {
+  const [, , stay, items] = day(), it = S.sel >= 0 ? items[S.sel] : null;
+  let q = "";
+  if (it && isLeg(it)) q = `&origin=${it[5]},${it[6]}&destination=${it[2]},${it[3]}`;
+  else if (it && it[2]) q = `&destination=${it[2]},${it[3]}`;
+  else if (S.sel === -1 && stay) q = `&destination=${stay[1]},${stay[2]}`;
+  else { const nx = items.find(i => i[2] && !isLeg(i) && !isFly(i)); if (nx) { S.sel = items.indexOf(nx); focusCard(); fly(); q = `&destination=${nx[2]},${nx[3]}`; } }
+  if (!q) return toast("길찾기할 장소가 없어요");
+  open(`https://www.google.com/maps/dir/?api=1${q}&travelmode=transit`, "_blank", "noopener");
+}
+function orbit() { if (map) map.flyCameraAround({camera: selCam(), durationMillis: 16000, repeatCount: 1}); }
+
+async function drawDay(animate) {
+  if (!M3) return;
+  markers.forEach(m => m.remove()); markers = []; if (line) { line.remove(); line = null; } clearLeg(); dayLayer.forEach(e => e.remove()); dayLayer = []; dayTok++;
+  const {Marker3DInteractiveElement, Polyline3DElement} = M3;
+  const {PinElement} = await google.maps.importLibrary("marker");
+  const [, , stay, items] = day(), n = N();
+  const add = (lat, lng, bg, glyph, i) => {
+    const on = i === S.sel;
+    const mk = new Marker3DInteractiveElement({position: {lat, lng, altitude: on ? 90 : 35}, altitudeMode: "RELATIVE_TO_MESH", extruded: true, drawsWhenOccluded: true});
+    mk.append(new PinElement({background: bg, borderColor: "#fbf8f4", glyphColor: "#fbf8f4", glyph, scale: on ? 1.5 : 1.15}));
+    mk._i = i; mk.addEventListener("gmp-click", () => select(i)); map.append(mk); markers.push(mk);
+  };
+  items.forEach((it, k) => { if (it[2] && !isLeg(it) && !isFly(it)) add(it[2], it[3], "#d4692e", String(n[k]), k); });
+  items.forEach((it, k) => { if (isFly(it) && !items.slice(0, k).some(o => isFly(o) && o[2] === it[2])) add(it[2], it[3], "#2b2724", "✈", k); });
+  if (stay) add(stay[1], stay[2], "#2b2724", "H", -1);
+  const P = items.filter(i => i[2] && !isLeg(i) && !isFly(i));
+  if (P.length > 1) dayRoute(P, day()[0], Polyline3DElement);
+  if (S.sel >= 0 && isLeg(items[S.sel])) await showLeg();
+  drawPhotos();
+  if (animate) fly();
+}
+
+/* 이동 일정: 고른 때만 실제 대중교통 경로 */
+let legLayer = [], legPts = null, legTok = 0, dayLayer = [], dayTok = 0;
+/* 장소 사이: 가까우면 걷는 길, 멀면 대중교통 실제 경로 */
+async function pairRoute(a, b, date) {
+  const ck = "pr1:" + [date, a[0], a[2], a[3], b[2], b[3]].join(",");
+  try { const c = JSON.parse(localStorage.getItem(ck)); if (c) return c; } catch (e) {}
+  const {Route} = await google.maps.importLibrary("routes");
+  const dist = Math.hypot((a[2]-b[2])*111000, (a[3]-b[3])*111000*Math.cos(a[2]*Math.PI/180));
+  const o = {lat: a[2], lng: a[3]}, d = {lat: b[2], lng: b[3]};
+  const dep = new Date(`${date}T${a[0] || "12:00"}:00-05:00`);
+  const tries = dist < 1600 ? [{travelMode: "WALKING"}] : [{travelMode: "TRANSIT", ...(dep > new Date() ? {departureTime: dep} : {})}, {travelMode: "TRANSIT"}, {travelMode: "WALKING"}];
+  for (const t of tries) {
+    try {
+      const {routes} = await Route.computeRoutes({origin: o, destination: d, ...t, fields: ["path", "legs"]});
+      const r = routes && routes[0]; if (!r) continue;
+      const segs = [];
+      for (const st of r.legs[0].steps) {
+        const p = (st.path || []).map(llOf).map(([x, y]) => [+x.toFixed(5), +y.toFixed(5)]); if (!p.length) continue;
+        const ln = st.transitDetails && st.transitDetails.transitLine;
+        const g = ln ? {w: 0, c: ln.color && ln.color !== "#000000" ? ln.color : "#2b2724", p} : {w: 1, p};
+        const last = segs[segs.length - 1];
+        if (g.w && last && last.w) last.p.push(...p); else segs.push(g);
+      }
+      if (!segs.length) continue;
+      try { localStorage.setItem(ck, JSON.stringify(segs)); } catch (e) {}
+      return segs;
+    } catch (e) { console.warn("pair", e.message); }
+  }
+  return null;
+}
+async function dayRoute(P, date, Polyline3DElement) {
+  const tok = ++dayTok;
+  const res = await Promise.all(P.slice(1).map((b, j) => pairRoute(P[j], b, date).catch(() => null)));
+  if (tok !== dayTok) return;
+  res.forEach((segs, j) => {
+    const a = P[j], b = P[j+1];
+    const parts = segs || [{w: 1, p: [[a[2], a[3]], [b[2], b[3]]]}];
+    parts.forEach(g => { const e = new Polyline3DElement({path: g.p.map(([lat, lng]) => ({lat, lng, altitude: 5})), altitudeMode: "RELATIVE_TO_GROUND", strokeColor: g.w ? "#d4692e" : g.c, outerColor: "#fbf8f4", outerWidth: .35, strokeWidth: g.w ? 7 : 10, drawsOccludedSegments: true}); map.append(e); dayLayer.push(e); });
+  });
+}
+function clearLeg() { legLayer.forEach(e => e.remove()); legLayer = []; legPts = null; }
+const nz = s => String(s || "").toLowerCase().replace(/^line\s*/, "").replace(/[^a-z0-9가-힣]/g, "");
+function lineHit(label, t) {
+  const C = [t[0], t[1], t[2]].map(nz).filter(Boolean);
+  return label.split("·").map(nz).some(k => C.some(c => c === k || (k.length > 2 && c.length > 2 && (c.includes(k) || k.includes(c)))));
+}
+function scoreRoute(segs, want) {
+  const T = segs.filter(g => !g.w);
+  const got = want.filter(w => T.some(g => lineHit(w, g.t)));
+  return got.length * 10 - T.filter(g => !want.some(w => lineHit(w, g.t))).length * 3;
+}
+const llOf = p => [typeof p.lat === "function" ? p.lat() : p.lat, typeof p.lng === "function" ? p.lng() : p.lng];
+async function legRoute(it, date) {
+  const ck = "rt2:" + [date, it[0], it[5], it[6], it[2], it[3]].join(",");
+  try { const c = JSON.parse(localStorage.getItem(ck)); if (c) return c; } catch (e) {}
+  const {Route} = await google.maps.importLibrary("routes");
+  const want = (it[8] || []).filter(s => s[0] !== "도보").map(s => s[0]);
+  const bus = want.some(w => /^(q|m|bx|b)\d/i.test(w));
+  const dep = new Date(`${date}T${it[0] || "12:00"}:00-05:00`);
+  const q = it[9] || [];
+  const ends = [[{lat: it[5], lng: it[6]}, {lat: it[2], lng: it[3]}]];
+  if (q[0] && q[1]) ends.push([q[0], q[1]]);
+  let best = null;
+  for (const when of dep > new Date() ? [dep, null] : [null]) for (const [o, d] of ends) {
+    if (best && best.s >= want.length * 10) break;
+    try {
+      const {routes} = await Route.computeRoutes({origin: o, destination: d, travelMode: "TRANSIT", ...(when ? {departureTime: when} : {}), computeAlternativeRoutes: true,
+        transitPreference: {allowedTransitModes: bus ? ["BUS", "RAIL", "SUBWAY", "TRAIN", "LIGHT_RAIL"] : ["RAIL", "SUBWAY", "TRAIN", "LIGHT_RAIL"]}, fields: ["path", "legs"]});
+      for (const r of routes || []) {
+        const segs = [];
+        for (const st of r.legs[0].steps) {
+          const p = (st.path || []).map(llOf); if (!p.length) continue;
+          const td = st.transitDetails, ln = td && td.transitLine;
+          const g = td ? {w: 0, t: [ln.shortName, ln.name, ln.agencies?.[0]?.name], c: ln.color, p, a: td.departureStop?.name, b: td.arrivalStop?.name} : {w: 1, p};
+          const last = segs[segs.length - 1];
+          if (g.w && last && last.w) last.p.push(...p); else segs.push(g);
+        }
+        const sc = scoreRoute(segs, want);
+        if (segs.length && (!best || sc > best.s)) best = {s: sc, segs};
+      }
+    } catch (e) { console.warn("route", e.message); }
+  }
+  if (best) {
+    best.segs.forEach(g => { if (!g.w) { const m = (it[8] || []).find(s => s[0] !== "도보" && lineHit(s[0], g.t)); g.c = m && m[1] ? m[1] : (g.c && g.c !== "#000000" ? g.c : "#2b2724"); } g.p = g.p.map(([a, b]) => [+a.toFixed(5), +b.toFixed(5)]); });
+    try { localStorage.setItem(ck, JSON.stringify(best)); } catch (e) {}
+  }
+  return best;
+}
+async function showLeg() {
+  clearLeg();
+  const [date, , stay, items] = day(), it = S.sel >= 0 && items[S.sel];
+  if (!map || !it || !isLeg(it)) return;
+  const tok = ++legTok;
+  const {Marker3DInteractiveElement, Polyline3DElement} = M3;
+  const {PinElement} = await google.maps.importLibrary("marker");
+  let r = null; try { r = await legRoute(it, date); } catch (e) {}
+  if (tok !== legTok) return;
+  const pl = (path, color, w) => { const e = new Polyline3DElement({path: path.map(([lat, lng]) => ({lat, lng, altitude: 5})), altitudeMode: "RELATIVE_TO_GROUND", strokeColor: color, outerColor: "#fbf8f4", outerWidth: .35, strokeWidth: w, drawsOccludedSegments: true}); map.append(e); legLayer.push(e); };
+  const pin = (lat, lng, bg, glyph, sc) => { if (photoSpots().some(q => Math.hypot(q[0] - lat, (q[1] - lng) * Math.cos(lat * Math.PI / 180)) * 111000 < 900)) return; const mk = new Marker3DInteractiveElement({position: {lat, lng, altitude: 25}, altitudeMode: "RELATIVE_TO_MESH", extruded: true, drawsWhenOccluded: true}); mk.append(new PinElement({background: bg, borderColor: "#fbf8f4", glyphColor: "#fbf8f4", glyph, scale: sc})); map.append(mk); legLayer.push(mk); };
+  const near = (a, b) => Math.abs(a[0]-b[0]) < 2e-3 && Math.abs(a[1]-b[1]) < 2e-3;
+  if (!(stay && near([stay[1], stay[2]], [it[5], it[6]])) && !items.some(o => isFly(o) && near([o[2], o[3]], [it[5], it[6]]))) pin(it[5], it[6], "#6f655c", "", 1);
+  if (r) {
+    r.segs.forEach(g => g.w ? pl(g.p, "#ffffff", 4) : pl(g.p, g.c, 10));
+    r.segs.forEach(g => { if (!g.w) { pin(g.p[0][0], g.p[0][1], g.c, "", .7); } });
+    legPts = r.segs.flatMap(g => g.p);
+  } else {
+    pl([[it[5], it[6]], [it[2], it[3]]], "#2b2724", 7);
+  }
+  if (S.sel >= 0 && items[S.sel] === it) fly();
+}
+
+async function start() {
+  M3 = await google.maps.importLibrary("maps3d");
+  const [, city] = day();
+  map = new M3.Map3DElement({center: {lat: CITY[city][2], lng: CITY[city][3], altitude: 0}, range: 26000, tilt: 0, heading: 0, mode: "SATELLITE", defaultUIHidden: true});
+  $("#map").append(map); meButton();
+  // 일정을 고른 뒤 손으로 돌리거나 기울이면 그 시점을 이 일정의 보기로 기억
+  ["pointerdown", "touchstart", "wheel"].forEach(ev => map.addEventListener(ev, () => { LOC.touchT = Date.now(); }, {passive: true}));
+  map.addEventListener("gmp-steadychange", e => {
+    if (!e.isSteady || !(Date.now() - (LOC.touchT || 0) < 6000) || S.sel < 0 || LOC.follow || LOC.rp) return;
+    const it = day()[3][S.sel]; if (!it || isLeg(it) || !it[2]) return; const c = map.center; if (!c || kmTo([c.lat, c.lng], [it[2], it[3]]) > 2 || map.range > 5000) return;
+    try { localStorage.setItem(`cam:${day()[0]}#${S.sel}`, JSON.stringify({center: {lat: c.lat, lng: c.lng, altitude: c.altitude || 0}, range: map.range, tilt: map.tilt, heading: map.heading})); } catch (x) {}
+  });
+  let rt = 0; map.addEventListener("gmp-rangechange", () => { clearTimeout(rt); rt = setTimeout(() => { phResize(); figRescale(); }, 120); });
+  await drawDay(false);
+  setTimeout(() => {
+    map.flyCameraTo({endCamera: overview(), durationMillis: 3400});
+    if (S.sel >= -1) map.addEventListener("gmp-animationend", () => fly(), {once: true});
+  }, 1200);
+}
+
+/* ───────── shared storage (Supabase): photos, check-offs, booking notes ───────── */
+const SB_URL = "https://vlnuuowhjuybovbnlhli.supabase.co", SB_KEY = "sb_publishable_U8wB-a_Wwt2QWwyreCeSIQ_g7IALd_g";
+let SB = null, ME = null, CHK = {}, BKO = {}, MEM = [], ORIG = {}, PF = {};
+/* 마지막으로 받아 둔 체크·예약·일정 수정본(인터넷 없을 때 사용) */
+function loadSnap() {
+  let z; try { z = JSON.parse(localStorage.getItem("snap") || "null"); } catch (e) {} if (!z) return false;
+  CHK = z.CHK || {}; BKO = z.BKO || {}; PF = z.PF || {}; MEM = z.MEM || [];
+  applyMeta(BKO["trip:meta"] && BKO["trip:meta"].codes);
+  DAYS.forEach(d => { const r = BKO["day:" + d[0]]; if (r && Array.isArray(r.codes)) d[3] = r.codes; });
+  return true;
+}
+const CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2000); }
+async function gate() {
+  try { await Promise.race([sb(), new Promise((_, r) => setTimeout(r, 8000))]); } catch (e) { return; }
+  if (!SB || ME) return;
+  return new Promise(res => {
+    document.body.insertAdjacentHTML("beforeend", `<form class="msg" id="gate"><div><h2>${esc(TRIPN || H.trip.n)}</h2><input id="gem" type="email" inputmode="email" autocomplete="username" placeholder="이메일" value="${esc(localStorage.getItem("tripEmail") || "")}"><input id="gpw" type="password" autocomplete="current-password" placeholder="비밀번호"><button>로그인</button></div></form>`);
+    $("#gate").onsubmit = async e => {
+      e.preventDefault(); const email = $("#gem").value.trim(), password = $("#gpw").value; if (!email || !password) return;
+      localStorage.setItem("tripEmail", email);
+      const {data, error} = await SB.auth.signInWithPassword({email, password});
+      if (error) return toast("이메일이나 비밀번호가 맞지 않아요");
+      const {data: mem} = await SB.from("members").select("email");
+      if (!mem || !mem.length) { toast("등록된 이메일이 아니에요"); await SB.auth.signOut(); return; }
+      ME = data.user.email; await loadAll(); $("#gate").remove(); res();
+    };
+  });
+}
+async function sb() {
+  if (SB || SB_KEY.startsWith("SB_KEY")) return SB;
+  const {createClient} = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+  SB = createClient(SB_URL, SB_KEY, {auth: {persistSession: true, storageKey: "trip-auth"}});
+  const {data} = await SB.auth.getSession(); ME = data.session?.user?.email || null;
+  SB.auth.onAuthStateChange((_e, ses) => { ME = ses?.user?.email || null; });
+  if (ME) await loadAll();
+  return SB;
+}
+async function loadAll() {
+  let c, b, m;
+  try { [c, b, m] = await Promise.all([SB.from("checks").select("*"), SB.from("bookings").select("*"), SB.from("memories").select("*").order("created_at")]); } catch (e) {}
+  if (!b || b.error || !b.data) { loadSnap(); return; } // 인터넷 없으면 마지막 저장본
+  CHK = {}; (c.data || []).forEach(r => { if (r.done) CHK[r.id] = r; });
+  BKO = {}; (b.data || []).forEach(r => BKO[r.id] = r);
+  PF = {}; b.data.forEach(r => { if (r.id.startsWith("pf:") && r.codes && r.codes.img) PF[r.id.slice(3)] = r.codes.img; });
+  if (PF[ME] && !localStorage.getItem("pfp")) { try { localStorage.setItem("pfp", PF[ME]); } catch (e) {} render(); }
+  try { localStorage.setItem("snap", JSON.stringify({CHK, BKO: Object.fromEntries(Object.entries(BKO).filter(([k]) => !/^(loc|trk|pf):/.test(k))), PF, MEM: m.data || []})); } catch (e) {}
+  const mt = BKO["trip:meta"] && BKO["trip:meta"].codes, oldS = SHIFT, oldN = TRIPN, oldL = DAYS.length; applyMeta(mt); if (SHIFT !== oldS || TRIPN !== oldN || DAYS.length !== oldL) render();
+  let ch = false;
+  DAYS.forEach(d => { const r = BKO["day:" + d[0]], v = r && Array.isArray(r.codes) ? r.codes : JSON.parse(ORIG[d[0]]); if (JSON.stringify(v) !== JSON.stringify(d[3])) { d[3] = v; ch = true; } });
+  if (ch) { if (S.sel >= day()[3].length) S.sel = -2; render(); drawDay(false); }
+  MEM = m.data || [];
+  markChecks(); drawPhotos();
+}
+const ckey = k => `${day()[0]}#${k}`;
+function markChecks() { document.querySelectorAll("[data-ck]").forEach(b => b.classList.toggle("on", !!CHK[b.dataset.ck])); }
+async function toggleCheck(id) {
+  if (!ME) return openSheet("login");
+  const on = !CHK[id];
+  if (on) { CHK[id] = {id}; markChecks(); const {error} = await SB.from("checks").upsert({id, done: true, by: ME}); if (error) { delete CHK[id]; markChecks(); toast("저장 못 했어요"); } }
+  else { delete CHK[id]; markChecks(); await SB.from("checks").delete().eq("id", id); }
+}
+
+function sheetEl() {
+  let el = $("#sh"); if (el) return el;
+  el = document.createElement("div"); el.id = "sh"; el.className = "sh";
+  el.innerHTML = '<div class="pn"><div class="ph"><h2></h2><button class="x" aria-label="닫기">×</button></div><div class="bd"></div></div>';
+  el.onclick = e => { if (e.target === el || e.target.closest(".x")) closeSheet(); };
+  document.body.append(el); return el;
+}
+/* '오늘' 버튼: 실제 오늘 날짜로(여행 전이면 첫날) 이동 */
+function goToday() {
+  let i = DAYS.findIndex(d => sd(d[0]) === tY()); if (i < 0) i = tY() < sd(DAYS[0][0]) ? 0 : DAYS.length - 1;
+  if (i === S.di && S.sel === -2) return; S.di = i; S.sel = -2; render(); drawDay(true);
+}
+function closeSheet() { $("#sh")?.classList.remove("on"); document.querySelectorAll("[data-sheet]").forEach(a => a.classList.toggle("on", a.dataset.sheet === "")); }
+async function openSheet(kind) {
+  if (!kind) { closeSheet(); goToday(); return; }
+  document.querySelectorAll("[data-sheet]").forEach(a => a.classList.toggle("on", a.dataset.sheet === kind));
+  const el = sheetEl(), h = el.querySelector("h2"), bd = el.querySelector(".bd");
+  el.classList.add("on");
+  if (kind === "plan" || kind === "set") return planSheet(h, bd, kind === "set");
+  if (kind === "who") return whoSheet(h, bd);
+  if (kind === "us") return usSheet(h, bd);
+  if (kind === "ot") return otSheet(h, bd);
+  if (kind === "item") return itemSheet(h, bd);
+  try { await sb(); } catch (e) { SB = null; }
+  if ((!SB || !navigator.onLine) && kind === "book" && localStorage.getItem("snap")) return bookSheet(h, bd);
+  if (!SB) { h.textContent = "연결 안 됨"; bd.innerHTML = '<p class="note">저장 공간에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.</p>'; return; }
+  if (!ME || kind === "login") return loginSheet(h, bd, kind === "login" ? "" : kind);
+  if (kind === "photos") return photoSheet(h, bd);
+  if (kind === "book") return bookSheet(h, bd);
+  if (kind === "edit") return editSheet(h, bd);
+}
+
+async function saveMeta(bd) {
+  const o0 = ORIGD[0][0], oE = ORIGD[ORIGD.length-1][0];
+  const n = bd.querySelector("#tn").value.trim() || H.trip.n, st = bd.querySelector("#ts").value || o0, en = bd.querySelector("#te").value;
+  if (en && en < st) return toast("도착일이 출발일보다 빨라요");
+  const sh = Math.round((pd0(st) - pd0(o0)) / 864e5), x = pd0(oE); x.setDate(x.getDate() + sh);
+  const m = {n, start: st === o0 ? "" : st, end: en && en !== ymd(x) ? en : ""};
+  if (m.end && !m.start) m.start = o0;
+  try { await sb(); } catch (e) {}
+  if (!SB || !ME) { openSheet("login"); return toast("로그인하면 두 사람 폰에 같이 바뀌어요"); }
+  const {error} = await SB.from("bookings").upsert({id: "trip:meta", st: "meta", codes: m, memo: "", by: ME});
+  if (error) return toast("저장 못 했어요");
+  BKO["trip:meta"] = {codes: m}; applyMeta(m); render(); toast("저장했어요");
+}
+function planSheet(h, bd, set) {
+  h.textContent = set ? "설정" : "전체 일정";
+  if (set) {
+    bd.innerHTML = `<div class="tm"><input class="ef" id="tn" placeholder="이름" value="${esc(TRIPN || H.trip.n)}">
+    <div class="tr"><label><span>출발</span><input class="ef et" id="ts" type="date" value="${sd(DAYS[0][0])}"></label><i>–</i><label><span>도착</span><input class="ef et" id="te" type="date" value="${sd(DAYS[DAYS.length-1][0])}"></label><button id="tsv" style="display:none">저장</button></div></div><div class="lg"><span>내 이름</span><input class="ef nmi" id="nm" value="${esc(myName())}"></div><div class="lg"><span>프로필 사진</span><label class="pfb"><input type="file" accept="image/*" id="pf" hidden>${pfOf(ME) ? "바꾸기" : "올리기"}</label>${pfOf(ME) ? `<button id="pfx">지우기</button>` : ""}</div><div class="lg av"><span>내 캐릭터</span>${["a","b","c","d"].map(k => `<button data-av="${k}" class="${AV === k ? "on" : ""}"><img src="models/p/${k}.jpg" alt=""></button>`).join("")}</div><div class="lg"><span>언어</span><button data-lang="ko" class="${LANG === "ko" ? "on" : ""}">한국어</button><button data-lang="en" class="${LANG === "en" ? "on" : ""}">English</button></div>${ME && H.trip.ot ? `<div class="lg"><span>잠가도 위치 공유</span><button data-ot>켜기</button></div>` : ""}<div class="lg acc"><span>${ME ? esc(ME) : "로그인 안 됨"}</span><button id="acc">${ME ? "로그아웃" : "로그인"}</button></div>`;
+    bd.onclick = async e => { if (e.target.id === "tsv") { await saveMeta(bd); return bd._saved && bd._saved(); } if (e.target.id === "pfx") { localStorage.removeItem("pfp"); delete PF[ME]; if (SB && ME) SB.from("bookings").delete().eq("id", "pf:" + ME).then(() => {}); render(); return planSheet(h, bd, true); } if (e.target.closest("[data-ot]")) return openSheet("ot"); if (e.target.id === "acc") { if (!ME) return openSheet("login"); try { await SB.auth.signOut(); } catch (x) {} ME = null; return location.reload(); } const lg = e.target.closest("[data-lang]"); if (lg) return setLang(lg.dataset.lang); const av = e.target.closest("[data-av]"); if (av) { AV = av.dataset.av; localStorage.setItem("av", AV); bd.querySelectorAll("[data-av]").forEach(b => b.classList.toggle("on", b === av)); if (LOC.me) { placePerson("me", LOC.me[0], LOC.me[1]); LOC.last = 0; shareLoc(); } } };
+    bd.querySelector("#nm").onchange = e => { localStorage.setItem("nm", e.target.value.trim()); LOC.last = 0; shareLoc(); render(); toast("저장했어요"); };
+    bd.querySelector("#pf").onchange = e => { const f = e.target.files[0]; if (!f) return; const im = new Image(); im.onload = () => { const c = document.createElement("canvas"), z = 192, m = Math.min(im.width, im.height); c.width = c.height = z; c.getContext("2d").drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, z, z); const img = c.toDataURL("image/jpeg", .85); try { localStorage.setItem("pfp", img); } catch (x) {} if (SB && ME) { PF[ME] = img; SB.from("bookings").upsert({id: "pf:" + ME, st: "pf", codes: {img}, memo: "", by: ME}).then(() => {}); } URL.revokeObjectURL(im.src); render(); planSheet(h, bd, true); }; im.src = URL.createObjectURL(f); };
+    const tv = () => ["#tn", "#ts", "#te"].map(q => bd.querySelector(q).value).join("|"); let t0 = tv();
+    bd.querySelector(".tm").oninput = () => { bd.querySelector("#tsv").style.display = tv() === t0 ? "none" : ""; };
+    bd._saved = () => { t0 = tv(); bd.querySelector("#tsv").style.display = "none"; };
+    bd.scrollTop = 0; return;
+  }
+  bd.innerHTML = DAYS.map((d, k) => { const x = pd(d[0]);
+    return `<div class="grp"><b>${x.getMonth()+1}월 ${x.getDate()}일<small>${DOW[x.getDay()]}요일 · ${CITY[d[1]][0]}</small></b><span class="eds">${(() => { const P = trk(sd(d[0])); return P.length > 2 ? `<button class="ed" data-rp="${k}">걸은 길 ${walkKm(P).toFixed(1)}km</button>` : ""; })()}<button class="ed" data-ed="${k}">고치기</button></span></div>` +
+      (d[3].length ? d[3].map((it, i) => `<button class="pr${CHK[`${d[0]}#${i}`] ? " done" : ""}" data-go="${k}:${i}"><span>${it[0] || "–"}</span><span class="t">${esc(it[1])}</span></button>`).join("") : `<button class="pr" data-go="${k}:-2"><span>–</span><span class="t" style="color:var(--sub)">정해진 일정 없음</span></button>`);
+  }).join("");
+  bd.onclick = async e => { const rp = e.target.closest("[data-rp]"); if (rp) return replay(+rp.dataset.rp); const ed = e.target.closest("[data-ed]"); if (ed) { S.di = +ed.dataset.ed; S.sel = -2; render(); drawDay(false); return openSheet("edit"); } const b = e.target.closest("[data-go]"); if (!b) return; const [k, i] = b.dataset.go.split(":").map(Number); closeSheet(); S.di = k; S.sel = i; render(); drawDay(true); };
+  bd.scrollTop = 0;
+}
+
+function editSheet(h, bd) {
+  const [date, city] = day(), x = pd(date);
+  h.textContent = `${x.getMonth()+1}월 ${x.getDate()}일 일정 고치기`;
+  const rows = day()[3].map((it, i) => ({it: JSON.parse(JSON.stringify(it)), o: i}));
+  const kind = it => isLeg(it) ? "이동" : isFly(it) ? "항공" : "";
+  let open = -1;
+  const draw = () => {
+    bd.innerHTML = `<ul class="ev-l">` + rows.map((r, j) => { const it = r.it, kd = kind(it), on = j === open;
+      const sub = kd ? kd : it[2] ? (it[6] || it[4] || "") : (it[4] || "");
+      return `<li class="ev${on ? " on" : ""}" data-j="${j}"><button class="row eh" data-a="open"><span class="th">${esc(it[0] || "–")}${kd ? `<small>${kd}</small>` : ""}</span><span><span class="tt">${esc(it[1] || "새 일정")}</span>${sub ? `<span class="sb">${esc(sub)}</span>` : ""}</span><span class="cv">${on ? "−" : "+"}</span></button>
+        ${on ? `<div class="eb"><div class="eg"><input class="ef et" type="time" data-f="0" value="${esc(it[0] || "")}"><input class="ef" data-f="1" placeholder="일정 이름" value="${esc(it[1] || "")}"></div>
+        <input class="ef" data-f="4" placeholder="메모" value="${esc(it[4] || "")}">
+        ${kd ? "" : `<button class="ep" data-a="find"><span>장소</span><b>${it[2] ? esc(it[6] || "지도에 있음") : "정하기"}</b><i>›</i></button><div class="srch"></div>`}
+        <div class="ea"><button data-a="up">위로</button><button data-a="dn">아래로</button><button data-a="del" class="dl">삭제</button></div></div>` : ""}</li>`; }).join("") + `</ul>
+      <button class="row eadd" id="add"><span class="th">+</span><span class="tt">일정 추가</span></button>
+      <button class="btn" id="save" style="width:100%;margin-top:14px">저장</button>
+      ${BKO["day:" + date] ? `<button id="reset" class="erst">처음 일정으로 되돌리기</button>` : ""}`;
+  };
+  draw();
+  bd.oninput = e => { const f = e.target.dataset.f, er = e.target.closest("[data-j]"); if (f == null || !er) return; rows[+er.dataset.j].it[+f] = e.target.value; };
+  bd.onclick = async e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const er = b.closest("[data-j]"), j = er ? +er.dataset.j : -1;
+    if (b.dataset.a === "open") { open = open === j ? -1 : j; draw(); bd.querySelector(`[data-j="${j}"]`)?.scrollIntoView({block: "nearest", behavior: "smooth"}); return; }
+    if (b.id === "add") { rows.push({it: ["", "", 0, 0, ""], o: null}); open = rows.length - 1; draw(); bd.querySelector(`[data-j="${open}"] [data-f="1"]`).focus(); return; }
+    if (b.dataset.a === "up") { if (j > 0) { [rows[j-1], rows[j]] = [rows[j], rows[j-1]]; open = j - 1; } return draw(); }
+    if (b.dataset.a === "dn") { if (j < rows.length - 1) { [rows[j+1], rows[j]] = [rows[j], rows[j+1]]; open = j + 1; } return draw(); }
+    if (b.dataset.a === "del") { rows.splice(j, 1); open = -1; return draw(); }
+    if (b.dataset.a === "find") {
+      const box = er.querySelector(".srch");
+      box.innerHTML = `<div class="es"><input class="ef" placeholder="장소 이름이나 주소" value="${esc(rows[j].it[1] || "")}" enterkeyhint="search"><button data-a="go">검색</button></div><div class="res"></div>`;
+      box.querySelector("input").onkeydown = ev => { if (ev.key === "Enter") box.querySelector('[data-a="go"]').click(); };
+      box.querySelector("input").focus(); return;
+    }
+    if (b.dataset.a === "go") {
+      const q = er.querySelector(".srch input").value.trim(), res = er.querySelector(".res"); if (!q) return;
+      res.innerHTML = '<p class="note">찾는 중</p>';
+      try {
+        const {Place} = await google.maps.importLibrary("places");
+        const {places} = await Place.searchByText({textQuery: q, fields: ["displayName", "location", "formattedAddress"], locationBias: {lat: CITY[city][2], lng: CITY[city][3]}, maxResultCount: 5});
+        er._pl = places || [];
+        res.innerHTML = er._pl.length ? er._pl.map((p, i) => `<button class="it" data-a="pick" data-p="${i}">${esc(p.displayName)}<small>${esc(p.formattedAddress || "")}</small></button>`).join("") : '<p class="note">못 찾았어요</p>';
+      } catch (err) { res.innerHTML = '<p class="note">검색이 안 돼요</p>'; }
+      return;
+    }
+    if (b.dataset.a === "pick") {
+      const p = er._pl[+b.dataset.p], it = rows[j].it;
+      it[2] = +p.location.lat().toFixed(5); it[3] = +p.location.lng().toFixed(5); it[6] = p.displayName; if (!it[1]) it[1] = p.displayName;
+      it.length = Math.max(it.length, 7); return draw();
+    }
+    if (b.id === "reset") { if (!confirmReset(b)) return; await SB.from("bookings").delete().eq("id", "day:" + date); delete BKO["day:" + date]; return applyDay(date, JSON.parse(ORIG[date]), null, h, bd); }
+    if (b.id === "save") {
+      const items = rows.filter(r => (r.it[1] || "").trim() || r.o != null).map(r => { const it = r.it.slice(); it[1] = (it[1] || "").trim(); if (!isLeg(it) && !isFly(it)) { while (it.length > 7) it.pop(); } return it; });
+      const map2 = {}; rows.filter(r => (r.it[1] || "").trim() || r.o != null).forEach((r, k) => { if (r.o != null) map2[r.o] = k; });
+      b.disabled = true;
+      const {error} = await SB.from("bookings").upsert({id: "day:" + date, st: "day", codes: items, memo: "", by: ME});
+      if (error) { b.disabled = false; return toast("저장 못 했어요"); }
+      BKO["day:" + date] = {id: "day:" + date, codes: items};
+      return applyDay(date, items, map2, h, bd);
+    }
+  };
+}
+function confirmReset(b) { if (b.dataset.sure) return true; b.dataset.sure = 1; b.textContent = "한 번 더 누르면 되돌려요"; b.style.color = "#b3402a"; return false; }
+async function applyDay(date, items, map2, h, bd) {
+  const d = DAYS.find(z => z[0] === date), old = d[3].length; d[3] = items;
+  if (map2) {
+    const ops = [];
+    for (let i = 0; i < old; i++) { const id = `${date}#${i}`, nu = map2[i]; if (CHK[id] && nu !== i) { delete CHK[id]; ops.push(SB.from("checks").delete().eq("id", id)); if (nu != null) { CHK[`${date}#${nu}`] = {id: `${date}#${nu}`}; ops.push(SB.from("checks").upsert({id: `${date}#${nu}`, done: true, by: ME})); } } }
+    MEM.filter(m => m.day === date && m.item != null && map2[m.item] !== m.item).forEach(m => { m.item = map2[m.item] ?? null; ops.push(SB.from("memories").update({item: m.item}).eq("id", m.id)); });
+    await Promise.all(ops);
+  }
+  if (S.sel >= items.length) S.sel = -2;
+  render(); drawDay(true); toast("저장했어요"); closeSheet();
+}
+
+function loginSheet(h, bd, next) {
+  h.textContent = "로그인";
+  bd.innerHTML = `<p class="note">사진, 다녀온 곳 체크, 예약 메모는 두 사람 계정으로만 열려요.</p>
+    <input class="fld" id="em" type="email" inputmode="email" autocomplete="username" placeholder="이메일" value="${esc(localStorage.getItem("tripEmail") || "")}">
+    <input class="fld" id="pw" type="password" autocomplete="current-password" placeholder="비밀번호" style="margin-top:8px">
+    <button class="btn" id="go" style="width:100%;margin-top:10px">로그인</button>`;
+  bd.querySelector("#go").onclick = async () => {
+    const email = bd.querySelector("#em").value.trim(), password = bd.querySelector("#pw").value;
+    if (!email || !password) return;
+    localStorage.setItem("tripEmail", email);
+    const {data, error} = await SB.auth.signInWithPassword({email, password});
+    if (error) return toast("이메일이나 비밀번호가 맞지 않아요");
+    ME = data.user.email; await loadAll();
+    const {data: mem} = await SB.from("members").select("email");
+    if (!mem || !mem.length) { toast("등록된 이메일이 아니에요"); await SB.auth.signOut(); ME = null; return; }
+    toast("로그인했어요"); next ? openSheet(next) : closeSheet();
+  };
+}
+
+async function photoUrl(path) { const {data} = await SB.storage.from("photos").createSignedUrl(path, 3600); return data?.signedUrl || ""; }
+async function photoSheet(h, bd) {
+  const date = day()[0], x = pd(date), list = MEM.filter(m => m.day === date);
+  h.textContent = `${x.getMonth()+1}월 ${x.getDate()}일 사진`;
+  bd.innerHTML = `<label class="btn" style="width:100%">사진 올리기<input id="up" type="file" accept="image/*" multiple hidden></label>
+    ${list.length ? `<div class="grid">${list.map(m => `<button data-ph="${m.id}"><img alt="" data-path="${esc(m.path)}"></button>`).join("")}</div>` : `<p class="note">이날 올린 사진이 없어요.</p>`}
+    <p class="note" style="margin-top:14px">${MEM.length}장 · 다른 날 사진은 위에서 날짜를 바꾸면 보여요</p>`;
+  bd.querySelectorAll("img[data-path]").forEach(async im => im.src = await photoUrl(im.dataset.path));
+  bd.querySelector("#up").onchange = async e => {
+    const files = [...e.target.files]; if (!files.length) return;
+    toast(`${files.length}장 올리는 중`);
+    for (const f of files) {
+      try {
+        const blob = await shrink(f), path = `${date}/${crypto.randomUUID()}.jpg`;
+        const up = await SB.storage.from("photos").upload(path, blob, {contentType: "image/jpeg"});
+        if (up.error) throw up.error;
+        const {data, error} = await SB.from("memories").insert({day: date, item: S.sel >= 0 ? S.sel : null, path, by: ME}).select().single();
+        if (error) throw error; MEM.push(data);
+      } catch (err) { toast("올리지 못한 사진이 있어요"); }
+    }
+    photoSheet(h, bd); drawPhotos();
+  };
+  bd.querySelectorAll("[data-ph]").forEach(b => b.onclick = async () => {
+    const m = MEM.find(z => z.id === b.dataset.ph);
+    bd.innerHTML = `<img class="big" alt="" src="${await photoUrl(m.path)}"><div style="display:flex;gap:8px;margin-top:12px"><button class="btn l" id="bk" style="flex:1">목록</button><button class="btn l" id="del" style="flex:1;color:#b3402a">삭제</button></div>`;
+    bd.querySelector("#bk").onclick = () => photoSheet(h, bd);
+    bd.querySelector("#del").onclick = async () => { await SB.storage.from("photos").remove([m.path]); await SB.from("memories").delete().eq("id", m.id); MEM = MEM.filter(z => z.id !== m.id); photoSheet(h, bd); drawPhotos(); };
+  });
+}
+let photoLayer = [], photoTok = 0;
+function pickPhoto(k) {
+  if (!ME) return openSheet("login");
+  let inp = $("#camup");
+  if (!inp) { inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.multiple = true; inp.id = "camup"; inp.hidden = true; document.body.append(inp); }
+  inp.value = ""; inp.dataset.k = k; inp.dataset.d = day()[0];
+  inp.onchange = async () => {
+    const files = [...inp.files], kk = +inp.dataset.k, date = inp.dataset.d; if (!files.length) return;
+    toast(`${files.length}장 올리는 중`); let bad = 0;
+    for (const f of files) {
+      try {
+        const blob = await shrink(f), path = `${date}/${crypto.randomUUID()}.jpg`;
+        const up = await SB.storage.from("photos").upload(path, blob, {contentType: "image/jpeg"}); if (up.error) throw up.error;
+        const {data, error} = await SB.from("memories").insert({day: date, item: kk, path, by: ME}).select().single(); if (error) throw error; MEM.push(data);
+      } catch (e) { bad++; }
+    }
+    toast(bad ? "올리지 못한 사진이 있어요" : "올렸어요"); drawPhotos();
+  };
+  inp.click();
+}
+async function bubble(url, n, num) {
+  const img = new Image(); img.crossOrigin = "anonymous";
+  await new Promise((r, j) => { img.onload = r; img.onerror = j; img.src = url; });
+  const c = document.createElement("canvas"); c.width = c.height = 168; const g = c.getContext("2d");
+  g.fillStyle = "#fbf8f4"; g.fillRect(8, 8, 152, 152);
+  g.save(); g.beginPath(); g.rect(16, 16, 136, 136); g.clip();
+  const k = Math.max(136 / img.width, 136 / img.height), w = img.width * k, h = img.height * k; g.drawImage(img, 84 - w/2, 84 - h/2, w, h); g.restore();
+  const tag = (x, y, t, bg) => { g.fillStyle = bg; g.fillRect(x, y, 40, 40); g.fillStyle = "#fff"; g.font = "700 24px -apple-system,system-ui,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(t), x + 20, y + 21); };
+  if (num) tag(16, 112, num, "#d4692e");
+  if (n > 1) tag(112, 16, n, "#2b2724");
+  return c;
+}
+const PHB = [[600, 76], [1500, 62], [4000, 50], [10000, 42], [1e9, 36]];
+const phSize = () => { const r = map ? map.range : 3000; return PHB.find(([m]) => r <= m)[1]; };
+let phPx = 0;
+function phImg(c, px) { const o = document.createElement("canvas"); o.width = o.height = px; o.getContext("2d").drawImage(c, 0, 0, px, px); return o.toDataURL("image/png"); }
+function phSet(mk, c, px) { mk.querySelectorAll("template").forEach(t => t.remove()); const t = document.createElement("template"), im = document.createElement("img"); im.src = phImg(c, px); t.content.append(im); mk.append(t); }
+function phResize() { const px = phSize(); if (px === phPx) return; phPx = px; photoLayer.forEach(mk => mk._c && phSet(mk, mk._c, px)); }
+function photoSpots() { if (typeof MEM === "undefined" || !MEM) return []; const [date, , , items] = day(); return MEM.filter(m => m.day === date && m.item != null && items[m.item] && items[m.item][2] && !isLeg(items[m.item])).map(m => [items[m.item][2], items[m.item][3]]); }
+async function drawPhotos() {
+  photoLayer.forEach(e => e.remove()); photoLayer = []; const tok = ++photoTok;
+  if (!map || !M3 || !SB || !ME) return;
+  const [date, , , items] = day();
+  const by = {}; MEM.filter(m => m.day === date && m.item != null && items[m.item] && items[m.item][2] && !isLeg(items[m.item])).forEach(m => (by[m.item] = by[m.item] || []).push(m));
+  const pk = new Set(Object.keys(by).map(k => items[k][2].toFixed(4) + "," + items[k][3].toFixed(4)));
+  markers.forEach(m => { if (m._i == null || m._i < 0) return; const p = m.position, at = p && pk.has((+p.lat).toFixed(4) + "," + (+p.lng).toFixed(4)); if (by[m._i] || at) { if (m.isConnected) m.remove(); } else if (!m.isConnected) map.append(m); });
+  const nn = N();
+  for (const k of Object.keys(by)) {
+    const L = by[k], it = items[k];
+    try {
+      const cv = await bubble(await photoUrl(L[L.length - 1].path), L.length, nn[k]);
+      if (tok !== photoTok) return;
+      const mk = new M3.Marker3DInteractiveElement({position: {lat: it[2], lng: it[3], altitude: 40}, altitudeMode: "RELATIVE_TO_MESH", extruded: true, drawsWhenOccluded: true, sizePreserved: true});
+      mk._c = cv; phPx = phSize(); phSet(mk, cv, phPx);
+      mk.addEventListener("gmp-click", () => { S.sel = +k; focusCard(); openSheet("photos"); });
+      map.append(mk); photoLayer.push(mk);
+    } catch (e) { console.warn("photo", e); }
+  }
+}
+function shrink(file) {
+  return new Promise((res, rej) => { const img = new Image(); img.onload = () => {
+    const k = Math.min(1, 1800 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    c.toBlob(b => b ? res(b) : rej(), "image/jpeg", .85); URL.revokeObjectURL(img.src);
+  }; img.onerror = rej; img.src = URL.createObjectURL(file); });
+}
+
+function bookSheet(h, bd) {
+  h.textContent = "예약";
+  const L = (H.trip.bk || []).map(b => ({...b, ...(BKO[b.id] ? {st: BKO[b.id].st, codes: BKO[b.id].codes, memo: BKO[b.id].memo} : {})}));
+  const ST = {ok: ["확정", "ok"], todo: ["할 일", "todo"], warn: ["마감", "todo"], idea: ["계획", ""]};
+  bd.innerHTML = L.map(b => `<div class="bk" data-b="${b.id}"><div class="hd"><h3>${esc(b.t)}</h3><button class="ed" data-edit="${b.id}">수정</button></div>
+    <div class="dt"><span>${esc(b.dt)}</span>${b.st && b.st !== "ok" ? `<span class="st todo">${ST[b.st]?.[0] || ""}</span>` : ""}</div>
+    ${(b.codes || []).map(c => `<button class="cd2" data-copy="${esc(c[1])}"><span>${esc(c[0])}</span><b>${esc(c[1])}</b></button>`).join("")}
+    ${b.qr ? `<button class="qrb" data-qr="${b.id}"><img src="${b.qr}" alt=""><span>탑승 QR<small>눌러서 크게 보기</small></span></button>` : ""}
+    ${b.memo ? `<p>${esc(b.memo)}</p>` : ""}</div>`).join("");
+  bd.onclick = async e => {
+    const q = e.target.closest("[data-qr]"); if (q) { const b = L.find(z => z.id === q.dataset.qr); const o = document.createElement("div"); o.className = "qro"; o.innerHTML = `<img src="${b.qr}" alt=""><b>${esc(b.t)}</b><span>${esc(b.dt)}</span><small>화면 밝기를 올리고 보여 주세요 · 눌러서 닫기</small>`; o.onclick = () => o.remove(); document.body.appendChild(o); return; }
+    const c = e.target.closest("[data-copy]"); if (c) { try { await navigator.clipboard.writeText(c.dataset.copy); toast("복사했어요"); } catch (x) {} return; }
+    const ed = e.target.closest("[data-edit]"); if (!ed) return;
+    const b = L.find(z => z.id === ed.dataset.edit), box = bd.querySelector(`[data-b="${b.id}"]`);
+    box.innerHTML = `<h3>${esc(b.t)}</h3>
+      <select class="fld" id="fst" style="margin-top:10px"><option value="ok"${b.st === "ok" ? " selected" : ""}>확정</option><option value="todo"${b.st !== "ok" ? " selected" : ""}>할 일</option></select>
+      <textarea class="fld" id="fcd" style="margin-top:8px" placeholder="예약번호 (한 줄에 하나, 이름: 번호)">${esc((b.codes || []).map(x => x.join(": ")).join("\n"))}</textarea>
+      <textarea class="fld" id="fmm" style="margin-top:8px" placeholder="메모">${esc(b.memo || "")}</textarea>
+      <p class="note">여권번호·카드번호·비밀번호는 넣지 마세요.</p>
+      <div style="display:flex;gap:8px"><button class="btn l" id="cx" style="flex:1">취소</button><button class="btn" id="sv" style="flex:1">저장</button></div>`;
+    box.querySelector("#cx").onclick = () => bookSheet(h, bd);
+    box.querySelector("#sv").onclick = async () => {
+      const codes = box.querySelector("#fcd").value.split("\n").map(l => l.trim()).filter(Boolean).map(l => { const i = l.indexOf(":"); return i > 0 ? [l.slice(0, i).trim(), l.slice(i+1).trim()] : ["번호", l]; });
+      const row = {id: b.id, st: box.querySelector("#fst").value, codes, memo: box.querySelector("#fmm").value.trim(), by: ME};
+      const {error} = await SB.from("bookings").upsert(row); if (error) return toast("저장 못 했어요");
+      BKO[b.id] = row; toast("저장했어요"); bookSheet(h, bd);
+    };
+  };
+}
+</script>
+</body>
+</html>

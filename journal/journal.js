@@ -14,6 +14,9 @@ const W = "url(" + IMG("polaroid") + ") 50% 100%/100% 500%";
 const CODE = {sel: "ICN", nyc: "NYC", dc: "WAS", tor: "YTO"};
 const CNAME = {sel: "SEOUL", nyc: "NEW YORK", dc: "WASHINGTON DC", tor: "TORONTO"};
 const MAPS = {nyc: "map_nyc", dc: "map_dc", tor: "map_tor"};
+const CLAB = {sel: "SEOUL", nyc: "NEW YORK, NY", dc: "WASHINGTON, DC", tor: "TORONTO, ON"};
+const CC = {nyc: "#b8483d", dc: "#3d6c9a", tor: "#4f7a4a", sel: "#555"};
+const MON = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"], DOWE = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
 const TAPES = [0,1,2,3,4,5,6,7].map(i => "t" + i);
 const REAL = {f0:"flower0",f1:"flower1",f2:"flower2",f3:"flower3",f4:"flower4",f5:"flower5",f6:"flower6",f7:"flower7",f8:"flower8",f9:"flower9",
   compass:"compass",plane:"plane",clover:"clover",metro:"metro",ltag:"ltag",postcard:"postcard",envelope:"envelope",passport:"passport",
@@ -37,7 +40,7 @@ let J = null; // {el, di, members, urls}
 function css() {
   if (document.getElementById("jr-css")) return;
   const l = document.createElement("link"); l.rel = "stylesheet";
-  l.href = "https://fonts.googleapis.com/css2?family=Hi+Melody&family=Gaegu:wght@400;700&display=swap"; document.head.append(l);
+  l.href = "https://fonts.googleapis.com/css2?family=Hi+Melody&family=Gaegu:wght@300;400;700&family=Special+Elite&family=Gowun+Batang&display=swap"; document.head.append(l);
   const s = document.createElement("style"); s.id = "jr-css";
   s.textContent = `
 #jr{position:fixed;inset:0;z-index:80;overflow:auto;-webkit-overflow-scrolling:touch;color:#222226;font-family:'Hi Melody',cursive;--lead:#222226;
@@ -233,6 +236,29 @@ function css() {
 @keyframes jopen{from{transform:perspective(1400px) rotateY(-60deg) scale(.92);transform-origin:left center;opacity:0}}
 @media(max-width:760px){#jr .tmap{margin:12px -6px 0}#jr .credits{height:calc(100dvh - 220px)}}
 #jr .jt{flex-wrap:nowrap}@media(max-width:760px){#jr .jcity{font-size:18px!important}#jr .jpp{width:34px}}#jr .jcity{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#jr .jt .jb{flex:none}
+#jr .clab{font:12px 'Special Elite',monospace;letter-spacing:3px;color:var(--cc,#7a5a3a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#jr .tz{font:12px 'Gowun Batang';color:#6a645b;margin-top:2px;filter:none}
+#jr .ttl{font:32px/1.15 'Hi Melody';margin:8px 0 0;color:#1f1d1a}
+#jr .tmap .mlab{font:12.5px/1.3 'Gowun Batang';padding:2px 7px 1px}
+#jr .tmap .pin{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),transparent 40%),var(--cc,#c0392b)}
+#jr .pfoot{display:flex;justify-content:space-between;align-items:center;margin-top:30px;font:12px 'Gowun Batang';color:#6a645b}
+#jr .pfoot .pn{font:11px 'Special Elite';letter-spacing:2px;color:#6a645b;min-height:40px;padding:0 4px;display:none}
+#jr .jdt,#jr .jpen{display:none}
+@media(max-width:760px){
+ #jr{background:#ebe5d8!important}
+ #jr .jt{padding:calc(env(safe-area-inset-top) + 8px) 14px 0;gap:6px;align-items:center}
+ #jr .jx{width:40px;height:40px;background:none!important;box-shadow:none!important;font:300 26px/1 'Courier Prime',monospace;color:#3a3530;filter:none}
+ #jr .jcity,#jr .jt .jb.go,#jr .jnav,#jr .jtabs{display:none!important}
+ #jr .jdt{display:block;position:absolute;left:0;right:0;text-align:center;pointer-events:none;font:13px 'Special Elite',monospace;letter-spacing:2px;color:#3a3530}
+ #jr .jt{position:relative}
+ #jr .jpp{width:26px!important}
+ #jr .jpen{display:grid;place-items:center;width:40px;height:40px}
+ #jr .jbook{filter:none!important}
+ #jr .pg.L,#jr .pg.R{margin:0 -4px!important;border-image-width:0 18px 40px 18px!important;padding-top:14px!important;min-height:calc(100dvh - 56px)}
+ #jr .pg.L{padding-left:26px!important;padding-right:22px!important}#jr .pg.R{padding-left:22px!important;padding-right:26px!important}
+ #jr .pfoot .pn{display:block}
+ #jr .prop{display:none}
+}
 #jr .lb{background:rgba(15,10,6,.9)}
 #jr .lb img{max-width:100%;max-height:calc(100dvh - 60px);display:block;margin:auto;background:#fff;padding:10px 10px 40px}
 @media (prefers-reduced-motion:reduce){#jr *{animation:none!important;transition:none!important}}`;
@@ -346,10 +372,11 @@ function seoulNow() {
 function pageHTML(i, who, side) {
   const d = DAYS[i], dt = pdate(real(d)), e = who ? entryOf(d, who) : null, seed = d[0] + (who || side), first = side === "L";
   const tz = real(d) === tY() && d[1] !== "sel" ? `<span class="tz">${seoulNow()}</span>` : "";
-  const head = `<header class="ph"><div class="stamp"><b>${dt.getMonth() + 1}.${dt.getDate()}</b>${DOW[dt.getDay()]}요일</div><span class="who">${e2(nameOf(who))}의 페이지</span>${e ? wx(e.weather) : ""}</header>${tz}`;
+  const head = `<header class="ph"><div class="clab">${CLAB[d[1]] || CNAME[d[1]] || ""} &nbsp;—&nbsp; DAY ${String(i + 1).padStart(2, "0")}</div>${e ? wx(e.weather) : ""}</header>${tz}`;
+  const pf = `<div class="pfoot"><span>${e2(nameOf(who))}의 페이지</span><button class="pn" data-j="${first ? "next" : "prev"}">${first ? "1 / 2 &nbsp;→" : "← &nbsp;2 / 2"}</button></div>`;
   const n = who ? photosOf(d, who).length : 0;
   if (who && who !== ME && J.members.includes(ME) && !entryOf(d, ME) && (e || n))
-    return `<article class="pg ${side}">${head}<div class="env"><img src="${IMG("envelope")}" alt=""><p>${e2(nameOf(who))}의 편지가 와 있어</p><span>내 일기를 쓰면 열려요</span><button class="jb go" data-j="write">일기 쓰러 가기</button></div></article>`;
+    return `<article class="pg ${side}" style="--cc:${CC[d[1]] || "#7a5a3a"}">${head}<div class="env"><img src="${IMG("envelope")}" alt=""><p>${e2(nameOf(who))}의 편지가 와 있어</p><span>내 일기를 쓰면 열려요</span><button class="jb go" data-j="write">일기 쓰러 가기</button></div>${pf}</article>`;
   const map = first ? dayMap(i, d[0]) : "";
   const pics = who ? picsHTML(i, who, seed, !!map) : "";
   const pass = first ? passHTML(i, seed) : "";
@@ -357,7 +384,7 @@ function pageHTML(i, who, side) {
   if (!e && !pics) {
     const inner = who === ME ? `<div class="dash"><p>이날 내 페이지가 비어 있어</p><button class="jb go" data-j="write">일기 쓰러 가기</button></div>`
       : !who ? `<div class="dash"><p>짝꿍 자리</p></div>` : `<div><p>${e2(nameOf(who))}는 이날 아직 안 썼어</p></div>`;
-    return `<article class="pg ${side}">${head}${map}${pass}<div class="emp">${inner}</div></article>`;
+    return `<article class="pg ${side}" style="--cc:${CC[d[1]] || "#7a5a3a"}">${head}${map}${pass}<div class="emp">${inner}</div>${pf}</article>`;
   }
   const stk = ((e && e.stickers) || []).slice(0, 1).map((k, j) => {
     const slot = SLOTS[(hash(seed) + j) % SLOTS.length], pos = Object.entries(slot).map(([a, b]) => a + ":" + b).join(";");
@@ -367,7 +394,7 @@ function pageHTML(i, who, side) {
   const ns = notesOf(d, who);
   const notes = ns.length ? `<div class="notes">${ns.map((nt, k) => { const by = nt.id.split(":").slice(3, -1).join(":"); return `<div class="note" style="background-image:url(${IMG("postit" + k % 4)});--r:${((rnd(nt.id, 1) - .5) * 7).toFixed(1)}deg">${e2(nt.codes?.text)}<small>${e2(nameOf(by))}</small>${by === ME ? `<button data-j="delnote" data-id="${e2(nt.id)}" aria-label="떼기">✕</button>` : ""}</div>`; }).join("")}</div>` : "";
   const foot = `<div class="foot">${who === ME ? `<button class="lnk" data-j="write">${e ? "고쳐 쓰기" : "일기 쓰기"}</button>` : ""}${who && who !== ME ? `<button class="lnk" data-j="note" data-who="${e2(who)}">포스트잇 붙이기</button>` : ""}</div>`;
-  return `<article class="pg ${side}">${stk}${head}${title}${map}${pics}${pass}${e && e.text ? `<div class="txt">${e2(e.text)}</div>` : ""}${memo}${notes}${foot}</article>`;
+  return `<article class="pg ${side}" style="--cc:${CC[d[1]] || "#7a5a3a"}">${stk}${head}${title}${map}${pics}${pass}${e && e.text ? `<div class="txt">${e2(e.text)}</div>` : ""}${memo}${notes}${foot}${pf}</article>`;
 }
 /* ── 엔딩 ── */
 function endingHTML(side) {
@@ -398,7 +425,7 @@ function render() {
   const i = J.di, m = isM(), mp = J.mp || 0, end = i >= DAYS.length;
   if (end) {
     J.el.querySelector(".jcity").textContent = "THE END";
-    J.el.querySelector(".jday").textContent = "여행 엔딩";
+    J.el.querySelector(".jday").textContent = "여행 엔딩"; J.el.querySelector(".jdt").textContent = "THE END";
     J.el.querySelector("[data-j=prev]").disabled = false; J.el.querySelector("[data-j=next]").disabled = !m || mp === 1;
     J.el.querySelector(".jbook").innerHTML = endingHTML("L") + endingHTML("R");
     [...J.el.querySelector(".jbook").children].forEach((el, k) => el.classList.toggle("on", k === mp));
@@ -408,6 +435,7 @@ function render() {
   const d = DAYS[i], dt = pdate(real(d));
   J.el.querySelector(".jcity").textContent = CNAME[d[1]] || (CITY[d[1]] ? CITY[d[1]][1] : "");
   J.el.querySelector(".jday").textContent = `${dt.getMonth() + 1}월 ${dt.getDate()}일 ${DOW[dt.getDay()]}요일 · ${i + 1}일째`;
+  J.el.querySelector(".jdt").textContent = `${MON[dt.getMonth()]} ${dt.getDate()} · ${DOWE[dt.getDay()]}`;
   J.el.querySelector("[data-j=prev]").disabled = i <= 0 && (!m || mp === 0); J.el.querySelector("[data-j=next]").disabled = false;
   const [a, b] = J.members;
   J.el.querySelector(".jbook").innerHTML = pageHTML(i, a, "L") + pageHTML(i, b, "R");
@@ -542,7 +570,7 @@ async function upload(files) {
 function shell() {
   const el = document.createElement("div"); el.id = "jr";
   el.innerHTML = `${FILTERS}
-  <header class="jt"><button class="jx" data-j="close" aria-label="닫기">×</button><span class="jcity"></span><span class="jsp"></span><button class="jpp" data-j="pp" aria-label="우리 여권"><img src="${IMG("passport")}" alt=""></button><button class="jb go" data-j="write">일기 쓰기</button></header>
+  <header class="jt"><button class="jx" data-j="close" aria-label="닫기">×</button><span class="jcity"></span><span class="jdt"></span><span class="jsp"></span><button class="jpp" data-j="pp" aria-label="우리 여권"><img src="${IMG("passport")}" alt=""></button><button class="jb go" data-j="write">일기 쓰기</button><button class="jpen" data-j="write" aria-label="일기 쓰기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3a3530" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg></button></header>
   <nav class="jnav"><button class="jarw" data-j="prev" aria-label="이전 날">‹</button><div class="jday"></div><button class="jarw" data-j="next" aria-label="다음 날">›</button></nav>
   <div class="jtabs"><button data-j="mp" data-i="0"></button><button data-j="mp" data-i="1"></button></div>
   <div class="jw"><img class="prop pp" src="${IMG("compass")}" alt=""><main class="jbook"></main></div>

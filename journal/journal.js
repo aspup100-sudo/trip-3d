@@ -286,6 +286,7 @@ function css() {
 #jr.gy .t3d,#jr.gy .cov .cw{animation:none}#jr.gy .t3d{display:none}
 @media(pointer:fine){#jr .t3d{display:none}}
 #jr.gy .cov .ci{transition:transform .12s linear}
+@media(min-width:761px){#jr .jcity{font:16px/1 'Special Elite',monospace!important;letter-spacing:4px;padding:14px 22px 11px}#jr .jday{font:15px/1 'Special Elite',monospace!important;letter-spacing:2.5px;padding:14px 22px 11px}#jr .jt .jb{font:14px 'Gowun Batang',serif}}
 #jr .lb{background:rgba(15,10,6,.9)}
 #jr .lb img{max-width:100%;max-height:calc(100dvh - 60px);display:block;margin:auto;background:#fff;padding:10px 10px 40px}
 @media (prefers-reduced-motion:reduce){#jr *{animation:none!important;transition:none!important}}`;
@@ -463,7 +464,7 @@ function render() {
   const i = J.di, m = isM(), mp = J.mp || 0, end = i >= DAYS.length;
   if (end) {
     J.el.querySelector(".jcity").textContent = "THE END";
-    J.el.querySelector(".jday").textContent = "여행 엔딩"; J.el.querySelector(".jdt").textContent = "THE END";
+    J.el.querySelector(".jday").textContent = "THE END"; J.el.querySelector(".jdt").textContent = "THE END";
     J.el.querySelector("[data-j=prev]").disabled = false; J.el.querySelector("[data-j=next]").disabled = !m || mp === 1;
     J.el.querySelector(".jbook").innerHTML = endingHTML("L") + endingHTML("R");
     [...J.el.querySelector(".jbook").children].forEach((el, k) => el.classList.toggle("on", k === mp));
@@ -472,7 +473,7 @@ function render() {
   }
   const d = DAYS[i], dt = pdate(real(d));
   J.el.querySelector(".jcity").textContent = CNAME[d[1]] || (CITY[d[1]] ? CITY[d[1]][1] : "");
-  J.el.querySelector(".jday").textContent = `${dt.getMonth() + 1}월 ${dt.getDate()}일 ${DOW[dt.getDay()]}요일 · ${i + 1}일째`;
+  J.el.querySelector(".jday").textContent = `${MON[dt.getMonth()]} ${dt.getDate()} · ${DOWE[dt.getDay()]} · DAY ${String(i + 1).padStart(2, "0")}`;
   J.el.querySelector(".jdt").textContent = `${MON[dt.getMonth()]} ${dt.getDate()} · ${DOWE[dt.getDay()]}`;
   J.el.querySelector("[data-j=prev]").disabled = i <= 0 && (!m || mp === 0); J.el.querySelector("[data-j=next]").disabled = false;
   const [a, b] = J.members;

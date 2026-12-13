@@ -282,6 +282,10 @@ function css() {
 #jr .mag.on{filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
 #jr .mag.on:active{transform:rotate(var(--r)) scale(1.06)}
 #jr .ci.glb{aspect-ratio:3/3.6;background-position:50% 40%}
+#jr .t3d{position:absolute;right:8px;top:8px;font:9.5px 'Special Elite',monospace;letter-spacing:2px;color:#fff;background:rgba(30,22,14,.45);padding:4px 7px 3px;border-radius:2px;pointer-events:none}
+#jr.gy .t3d,#jr.gy .cov .cw{animation:none}#jr.gy .t3d{display:none}
+@media(pointer:fine){#jr .t3d{display:none}}
+#jr.gy .cov .ci{transition:transform .12s linear}
 #jr .lb{background:rgba(15,10,6,.9)}
 #jr .lb img{max-width:100%;max-height:calc(100dvh - 60px);display:block;margin:auto;background:#fff;padding:10px 10px 40px}
 @media (prefers-reduced-motion:reduce){#jr *{animation:none!important;transition:none!important}}`;
@@ -398,7 +402,7 @@ function coverHTML(i) {
   if (!firstDay) return `<div class="cov strip" style="background-image:url(${IMG(c)});background-position:50% ${20 + Math.round(rnd(d[0], "cv") * 50)}%" aria-hidden="true"></div>`;
   let j = i; while (DAYS[j + 1] && DAYS[j + 1][1] === d[1]) j++;
   const a = pdate(real(d)), b = pdate(real(DAYS[j])), f = x => `${MON[x.getMonth()]} ${x.getDate()}`;
-  return `<div class="cov big"><div class="cw"><div class="ci" style="background-image:url(${IMG(c)})"><span class="gl"></span></div></div><div class="cl"><b>${e2(CNAME[d[1]] || "")}</b><span>${f(a)} — ${f(b)}</span></div></div>`;
+  return `<div class="cov big"><div class="cw"><div class="ci" style="background-image:url(${IMG(c)})"><span class="gl"></span><span class="t3d">TAP · 3D</span></div></div><div class="cl"><b>${e2(CNAME[d[1]] || "")}</b><span>${f(a)} — ${f(b)}</span></div></div>`;
 }
 function pageHTML(i, who, side) {
   const d = DAYS[i], dt = pdate(real(d)), e = who ? entryOf(d, who) : null, seed = d[0] + (who || side), first = side === "L";
@@ -434,7 +438,7 @@ function endingHTML(side) {
     const cities = [...new Set(DAYS.map(d => d[1]))].filter(c => MAPS[c]);
     const maps = cities.map(c => { const list = []; DAYS.filter(d => d[1] === c).forEach(d => placesOf(d).forEach(({it}) => list.push({ll: [it[2], it[3]], name: it[1]}))); return mapHTML(c, list, "end" + c, {small: 1, nolabel: 1, tag: CITY[c] ? CITY[c][0] : c}); }).join("");
     const f = x => `${MON[x.getMonth()]} ${x.getDate()}`;
-    return `<article class="pg L end"><div class="cov big"><div class="cw"><div class="ci glb" style="background-image:url(${IMG("cover_end")})"><span class="gl"></span></div></div><div class="cl"><b>OUR TRIP</b><span>${f(a)} — ${f(b)} · ${DAYS.length} DAYS</span></div></div>${maps}</article>`;
+    return `<article class="pg L end"><div class="cov big"><div class="cw"><div class="ci glb" style="background-image:url(${IMG("cover_end")})"><span class="gl"></span><span class="t3d">TAP · 3D</span></div></div><div class="cl"><b>OUR TRIP</b><span>${f(a)} — ${f(b)} · ${DAYS.length} DAYS</span></div></div>${maps}</article>`;
   }
   const ph = (MEM || []).slice(0, 30), nP = new Set(DAYS.flatMap(d => placesOf(d).map(p => p.it[1]))).size;
   const nE = Object.keys(BKO).filter(k => k.startsWith("jr:")).length;
@@ -600,6 +604,27 @@ async function upload(files) {
   if (moved || nodate) toast([moved ? `${moved}장은 찍은 날 페이지로 갔어요` : "", nodate ? `날짜 없는 ${nodate}장은 이 페이지에 붙였어요` : ""].filter(Boolean).join(" · "));
 }
 
+/* ── 폰 기울이면 표지가 같이 기울기 ── */
+let G = null;
+function onTilt(e) {
+  if (!J || e.beta == null) return;
+  if (!G.b) G.b = [e.beta, e.gamma];
+  const cl = (v, m) => Math.max(-m, Math.min(m, v)), ry = cl((e.gamma - G.b[1]) * .7, 16), rx = 6 - cl((e.beta - G.b[0]) * .5, 12);
+  if (G.raf) return;
+  G.raf = requestAnimationFrame(() => { G.raf = 0; for (const ci of J.el.querySelectorAll(".cov.big .ci")) { ci.style.setProperty("--ry", ry.toFixed(1) + "deg"); ci.style.setProperty("--rx", rx.toFixed(1) + "deg"); ci.style.setProperty("--gx", (50 + ry * 3).toFixed(0) + "%"); ci.style.setProperty("--gy", (30 - (rx - 6) * 3).toFixed(0) + "%"); } });
+}
+function startTilt() {
+  if (G) return; G = {b: null, raf: 0};
+  addEventListener("deviceorientation", onTilt); J && J.el.classList.add("gy");
+}
+function stopTilt() { if (!G) return; removeEventListener("deviceorientation", onTilt); G = null; }
+async function askTilt() {
+  const D = window.DeviceOrientationEvent;
+  if (!D) return;
+  if (typeof D.requestPermission === "function") { try { if (await D.requestPermission() !== "denied") startTilt(); } catch (e) {} }
+  else startTilt();
+}
+
 /* ── open / close ── */
 function shell() {
   const el = document.createElement("div"); el.id = "jr";
@@ -626,6 +651,7 @@ function shell() {
   <div class="ov" id="jpo" role="dialog" aria-modal="true"><div class="sheet ppt"></div></div>
   <div class="ov lb" id="jlb" data-j="lbclose"><img alt=""></div>`;
   el.addEventListener("click", async ev => {
+    if (ev.target.closest(".cov.big")) { if (G) G.b = null; else askTilt(); return; }
     const b = ev.target.closest("[data-j],[data-zoom]"); if (!b) return;
     if (b.dataset.zoom) { const u = await (J.urls[b.dataset.zoom] || photoUrl(b.dataset.zoom)); el.querySelector("#jlb img").src = u; el.querySelector("#jlb").classList.add("on"); return; }
     const a = b.dataset.j;
@@ -674,12 +700,12 @@ export async function open() {
   if (t < 0 && real(DAYS[DAYS.length - 1]) < tY()) di = DAYS.length - 1;
   if (J && J.el.isConnected) J.el.remove();
   J = {el: shell(), di, members, urls: {}, mp: Math.max(0, members.indexOf(ME))};
-  document.body.append(J.el); render(); J.el.classList.add("op"); setTimeout(() => J && J.el.classList.remove("op"), 800);
+  document.body.append(J.el); render(); if (matchMedia("(pointer:coarse)").matches && window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== "function") startTilt(); if (G) J.el.classList.add("gy"); J.el.classList.add("op"); setTimeout(() => J && J.el.classList.remove("op"), 800);
   requestAnimationFrame(() => J.el.classList.add("on"));
   document.addEventListener("keydown", onKey);
 }
 export function close() {
-  if (!J) return; const el = J.el; el.classList.remove("on");
+  if (!J) return; stopTilt(); const el = J.el; el.classList.remove("on");
   document.removeEventListener("keydown", onKey);
   setTimeout(() => el.remove(), 250); J = null;
   if (typeof window.journalClosed === "function") window.journalClosed();

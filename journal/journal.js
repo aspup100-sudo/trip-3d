@@ -12,7 +12,7 @@ const pdate = s => { const [y, m, d] = s.split("-").map(Number); return new Date
 const W = "url(" + IMG("polaroid") + ") 50% 100%/100% 500%";
 
 const CODE = {sel: "ICN", nyc: "NYC", dc: "WAS", tor: "YTO"};
-const CNAME = {sel: "SEOUL", nyc: "NEW YORK", dc: "WASHINGTON D.C.", tor: "TORONTO"};
+const CNAME = {sel: "SEOUL", nyc: "NEW YORK", dc: "WASHINGTON DC", tor: "TORONTO"};
 const MAPS = {nyc: "map_nyc", dc: "map_dc", tor: "map_tor"};
 const TAPES = [0,1,2,3,4,5,6,7].map(i => "t" + i);
 const REAL = {f0:"flower0",f1:"flower1",f2:"flower2",f3:"flower3",f4:"flower4",f5:"flower5",f6:"flower6",f7:"flower7",f8:"flower8",f9:"flower9",
@@ -175,6 +175,64 @@ function css() {
 #jr .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:22px;align-items:center}
 #jr .acts .msg{margin-right:auto;font-size:17px;color:#4a453e}
 #jr .hint{font:18px/1.35 'Hi Melody';color:#4a453e;margin:6px 0 0}
+#jr .pg.L::before,#jr .pg.R::before{background:none!important}
+#jr .stamp b{font-size:19px}#jr .stamp{font-size:15px}#jr .who{font-size:17px;color:#5a554d}
+#jr .ttl{font-size:30px;margin:10px 0 0}#jr .tlab span{font-size:26px}
+#jr .txt{font-size:22px;line-height:1.6;margin-top:6px}#jr .R .txt{font:300 20px/1.6 'Gaegu'}
+#jr .tz{display:block;margin:0 0 2px;font:300 15px 'Gaegu';color:#6a645b;filter:url(#jpencil)}
+#jr .tmap{position:relative;aspect-ratio:100/62;margin:14px -10px 0;transform:rotate(var(--r));filter:drop-shadow(0 3px 5px rgba(50,30,10,.22))}
+#jr .tmap.sm{margin:22px 0 6px;width:94%}
+#jr .tmap .mi{position:absolute;inset:0;background-size:165%;filter:sepia(.15) contrast(.92) brightness(1.04)}
+#jr .tmap svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:url(#jpencil)}
+#jr .tmap .rt{fill:none;stroke:#26221e;stroke-width:2.6;stroke-dasharray:1 6;stroke-linecap:round;vector-effect:non-scaling-stroke}
+#jr .tmap .rv{fill:none;stroke:#fff;stroke-width:9;stroke-dasharray:1 1;stroke-dashoffset:1;animation:jdraw 1.8s .25s ease-in-out forwards}
+@keyframes jdraw{to{stroke-dashoffset:0}}
+@keyframes jpop{from{opacity:0;scale:.3}to{opacity:1;scale:1}}
+#jr .tmap .hm,#jr .tmap .pin,#jr .tmap .mlab{position:absolute;opacity:0;animation:jpop .4s var(--d) forwards}
+#jr .tmap .hm{width:24px;translate:-50% -50%;filter:url(#jpencil)}#jr .tmap .hm svg{display:block;width:100%;height:auto}
+#jr .tmap .pin{width:17px;height:17px;translate:-50% -50%;border:0;padding:0;border-radius:50%;cursor:zoom-in;background:radial-gradient(circle at 35% 30%,#ff9a8a,#c0392b 55%,#7d1f16);box-shadow:1px 3px 3px rgba(0,0,0,.35)}
+#jr .tmap .pin::after{content:'';position:absolute;inset:-14px}
+#jr .tmap .mlab{translate:14px -50%;font:400 15px/1.2 'Gaegu';color:#24211d;white-space:nowrap;background:#f6efdf;padding:2px 7px 1px;box-shadow:0 1px 2px rgba(0,0,0,.18);rotate:-2deg}
+#jr .tmap .mlab.lf{translate:calc(-100% - 12px) -50%}
+#jr .tmap .mtag{position:absolute;left:10px;top:-12px;padding:7px 18px 5px;background:center/100% 100%;font:20px 'Hi Melody';color:#222226}
+#jr .col{position:relative;margin:20px -2px 12px}
+#jr .col.over{margin-top:-34px}
+#jr .it{position:absolute;display:block;border:0;padding:0;background:none;cursor:zoom-in;transform:rotate(var(--r))}
+#jr .it .m{display:block;overflow:hidden;background:#ddd5c6}
+#jr .it img{display:block;width:100%;height:100%;object-fit:cover;filter:sepia(.16) saturate(.86) contrast(1.04) brightness(1.03)}
+#jr .it.pr{background:#fbf9f3;padding:7px;box-shadow:0 1px 1px rgba(0,0,0,.14),0 8px 18px rgba(50,30,10,.22)}
+#jr .it.pr .m{aspect-ratio:var(--ar)}
+#jr .it.po{aspect-ratio:324/391;filter:drop-shadow(0 6px 8px rgba(50,30,10,.24))}
+#jr .it.po .m{position:absolute;left:7.1%;top:5.9%;width:85.5%;height:73.5%}
+#jr .it.po::after{content:'';position:absolute;inset:0;z-index:2;background:url(${IMG("polaroid")}) 0 0/100% 100%;pointer-events:none}
+#jr .it .tp{position:absolute;z-index:4;width:30%;max-width:96px;aspect-ratio:2.3;background:center/100% 100%;opacity:.92;filter:drop-shadow(0 1px 1px rgba(0,0,0,.16))}
+#jr .it .tp.c{top:-14px;left:50%;translate:-50% 0;transform:rotate(-4deg)}#jr .it .tp.s{top:-10px;right:8%;transform:rotate(9deg)}
+#jr .pst{position:absolute;right:-1%;top:-5%;width:28%;max-width:118px;z-index:20;transform:rotate(var(--r));mix-blend-mode:multiply;opacity:.86;pointer-events:none}
+#jr .pst img{display:block;width:100%}#jr .pst b{position:absolute;left:0;right:0;top:var(--ty);translate:0 -50%;text-align:center;font:400 clamp(13px,3.6vw,17px) 'Hi Melody';color:var(--c)}
+#jr .tuck{position:absolute;left:-5%;bottom:-3%;width:30%;max-width:130px;transform:rotate(-16deg);z-index:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.22))}
+#jr .pass{margin:6px 0 10px auto;width:min(78%,360px);transform:rotate(var(--r))}
+#jr .env{display:grid;justify-items:center;text-align:center;gap:4px;padding:50px 0 30px}
+#jr .env img{width:min(270px,82%);transform:rotate(-4deg);filter:drop-shadow(0 8px 12px rgba(50,30,10,.25));margin-bottom:12px}
+#jr .env p{margin:0;font:25px 'Hi Melody';filter:url(#jpencil)}#jr .env span{font:300 17px 'Gaegu';color:#6a645b;margin-bottom:12px}
+#jr .jpp{border:0;background:none;padding:0;width:42px;cursor:pointer;transform:rotate(-8deg);filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}#jr .jpp img{display:block;width:100%}
+#jr .ppt h2{margin:0}#jr .ppt .hint{font:300 16px 'Gaegu';color:#5a554d;margin:4px 0 14px}
+#jr .pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 8px}
+#jr .pgrid .pcell{position:relative;aspect-ratio:1;border:1.5px dashed rgba(90,80,70,.28);border-radius:50%;display:grid;place-items:center}
+#jr .pgrid .pcell:not(.no){border-color:transparent}
+#jr .pgrid .pcell img{position:absolute;inset:0;width:100%;opacity:var(--o);transform:rotate(var(--r));mix-blend-mode:multiply}
+#jr .pgrid .pcell b{position:relative;font:400 15px 'Hi Melody';color:var(--c);background:rgba(239,231,214,.7);padding:0 4px;border-radius:4px}
+#jr .pgrid .pcell.no b{color:#a59c8e;background:none}
+#jr .end .sub{margin-bottom:6px}
+#jr .credits{position:relative;height:600px;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent)}
+#jr .roll{animation:jroll calc(var(--n) * 2.6s) linear infinite}
+@keyframes jroll{from{transform:translateY(600px)}to{transform:translateY(-100%)}}
+#jr .cr{width:62%;background:#fbf9f3;padding:7px 7px 26px;margin-bottom:24px;transform:rotate(var(--r));box-shadow:0 6px 14px rgba(50,30,10,.2)}
+#jr .cr img{display:block;width:100%;aspect-ratio:1;object-fit:cover;filter:sepia(.16) saturate(.86)}
+#jr .fin{text-align:center;font:25px/1.5 'Hi Melody';padding:40px 0;filter:url(#jpencil)}
+#jr.op .jbook{animation:jopen .75s cubic-bezier(.2,.7,.2,1)}
+@keyframes jopen{from{transform:perspective(1400px) rotateY(-60deg) scale(.92);transform-origin:left center;opacity:0}}
+@media(max-width:760px){#jr .tmap{margin:12px -6px 0}#jr .credits{height:calc(100dvh - 220px)}}
+#jr .jt{flex-wrap:nowrap}@media(max-width:760px){#jr .jcity{font-size:18px!important}#jr .jpp{width:34px}}#jr .jcity{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#jr .jt .jb{flex:none}
 #jr .lb{background:rgba(15,10,6,.9)}
 #jr .lb img{max-width:100%;max-height:calc(100dvh - 60px);display:block;margin:auto;background:#fff;padding:10px 10px 40px}
 @media (prefers-reduced-motion:reduce){#jr *{animation:none!important;transition:none!important}}`;
@@ -206,58 +264,151 @@ async function save(id, codes) {
 async function drop(id) { delete BKO[id]; const {error} = await SB.from("bookings").delete().eq("id", id); if (error) throw error; }
 
 /* ── page ── */
-function picsHTML(d, who, seed) {
-  const ps = photosOf(d, who), n = ps.length; if (!n) return "";
-  const mp = MAPS[d[1]], r = ((rnd(seed, "br") - .5) * 3).toFixed(1);
-  const map = mp ? `<span class="mapbit" style="background-image:url(${IMG(mp)});background-size:${300 + Math.round(rnd(seed,"ms") * 100)}%;background-position:${Math.round(rnd(seed,"bx") * 100)}% ${Math.round(rnd(seed,"by") * 100)}%;transform:rotate(${(-r * 2.2).toFixed(1)}deg)"></span>` : "";
-  return `<div class="bw">${map}<figure class="blk n${n}" style="--r:${r}deg"><span class="bt a" style="background-image:url(${IMG("tape" + hash(seed + "t") % 8)})"></span><span class="bt b" style="background-image:url(${IMG("tape" + (hash(seed + "t") % 8 + 3) % 8)})"></span><div class="bg">${ps.map(p => `<button class="bc" data-zoom="${e2(p.path)}" aria-label="사진 크게 보기"><img class="p" data-path="${e2(p.path)}" alt=""></button>`).join("")}</div></figure></div>`;
+const fly = it => typeof isFly === "function" ? isFly(it) : it[5] === "f";
+const placesOf = d => (d[3] || []).map((it, k) => ({it, k})).filter(({it}) => typeof it[2] === "number" && typeof it[3] === "number" && !isLeg(it) && !fly(it));
+const PSTC = {nyc: 0, dc: 7, tor: 4, sel: 3};
+function tornCP(seed) {
+  const p = [], N = 16, j = (k, m) => (rnd(seed, k) * m).toFixed(1);
+  for (let i = 0; i <= N; i++) p.push(`${(i / N * 100).toFixed(1)}% ${j("t" + i, 2.4)}%`);
+  for (let i = 1; i < 8; i++) p.push(`${(100 - rnd(seed, "r" + i) * 1.6).toFixed(1)}% ${(i / 8 * 100).toFixed(1)}%`);
+  for (let i = N; i >= 0; i--) p.push(`${(i / N * 100).toFixed(1)}% ${(100 - rnd(seed, "b" + i) * 2.6).toFixed(1)}%`);
+  for (let i = 7; i > 0; i--) p.push(`${j("l" + i, 1.6)}% ${(i / 8 * 100).toFixed(1)}%`);
+  return `polygon(${p.join(",")})`;
+}
+function project(pts) { // [lat,lng] → [x 0..100, y 0..62]
+  if (!pts.length) return [];
+  const c = Math.cos(pts[0][0] * Math.PI / 180), la = pts.map(p => p[0]), lo = pts.map(p => p[1]);
+  const x0 = Math.min(...lo), x1 = Math.max(...lo), y0 = Math.min(...la), y1 = Math.max(...la);
+  const w = (x1 - x0) * c, h = y1 - y0, s = Math.min(w ? 70 / w : 1e9, h ? 30 / h : 1e9);
+  return pts.map(([a, o]) => s > 1e8 ? [50, 26] : [50 + (o - (x0 + x1) / 2) * c * s, 27 - (a - (y0 + y1) / 2) * s]);
+}
+function curve(xy) {
+  if (xy.length < 2) return "";
+  let d = `M${xy[0][0].toFixed(1)},${xy[0][1].toFixed(1)}`;
+  for (let i = 0; i < xy.length - 1; i++) {
+    const p0 = xy[i - 1] || xy[i], p1 = xy[i], p2 = xy[i + 1], p3 = xy[i + 2] || p2;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1.map(v => v.toFixed(1))} ${c2.map(v => v.toFixed(1))} ${p2.map(v => v.toFixed(1))}`;
+  }
+  return d;
+}
+const HEART = '<svg viewBox="-6 -6 12 11"><path d="M0 3C-4 0-5-3-3-4.6c1.4-1 2.6-.3 3 .8.4-1.1 1.6-1.8 3-.8C5-3 4 0 0 3z" fill="none" stroke="#3a3530" stroke-width="1.2"/></svg>';
+function mapHTML(city, list, seed, opt = {}) { // list: [{ll:[lat,lng], name, zoom}]
+  const mp = MAPS[city]; if (!mp) return "";
+  const xy = project(list.map(p => p.ll)), d = curve(xy), id = "jm" + hash(seed);
+  const marks = list.map((p, k) => {
+    const [x, y] = xy[k], l = x.toFixed(1) + "%", t = (y / 62 * 100).toFixed(1) + "%", dl = (0.25 + (xy.length > 1 ? k / (xy.length - 1) : 0) * 1.5).toFixed(2) + "s";
+    const lab = opt.nolabel || k > 4 ? "" : `<span class="mlab${x > 66 ? " lf" : ""}" style="left:${l};top:${t};--d:${dl}">${e2(String(p.name).slice(0, 10))}</span>`;
+    return (p.zoom ? `<button class="pin" data-zoom="${e2(p.zoom)}" style="left:${l};top:${t};--d:${dl}" aria-label="${e2(p.name)} 사진 보기"></button>` : `<span class="hm" style="left:${l};top:${t};--d:${dl}">${HEART}</span>`) + lab;
+  }).join("");
+  return `<div class="tmap${opt.small ? " sm" : ""}" style="--r:${((rnd(seed, "mr") - .5) * 3).toFixed(1)}deg">
+    <div class="mi" style="clip-path:${tornCP(seed)};background-image:url(${IMG(mp)});background-position:${Math.round(rnd(seed, "bx") * 100)}% ${Math.round(rnd(seed, "by") * 100)}%"></div>
+    ${d ? `<svg viewBox="0 0 100 62" preserveAspectRatio="none" aria-hidden="true"><defs><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="62"><path class="rv" d="${d}" pathLength="1"/></mask></defs><path class="rt" d="${d}" mask="url(#${id})"/></svg>` : ""}
+    ${marks}${opt.tag ? `<span class="mtag" style="background-image:url(${IMG("tape" + hash(seed) % 8)})">${e2(opt.tag)}</span>` : ""}</div>`;
+}
+function dayMap(i, seed) {
+  const d = DAYS[i], mem = MEM || [];
+  const list = placesOf(d).map(({it, k}) => { const m = mem.find(x => x.day === d[0] && x.item === k); return {ll: [it[2], it[3]], name: it[1], zoom: m ? m.path : ""}; });
+  return mapHTML(d[1], list, seed);
+}
+function layFor(n, seed) {
+  const a = hash(seed + "L") % 2;
+  if (n === 1) return {H: 80, s: [["pr", 6, 4, 88, 1.3]]};
+  if (n === 2) return a ? {H: 84, s: [["po", 1, 4, 53], ["po", 45, 14, 53]]} : {H: 118, s: [["pr", 10, 3, 88, 1.32], ["po", 0, 52, 52]]};
+  if (n === 3) return a ? {H: 142, s: [["po", 0, 4, 50], ["po", 48, 14, 49], ["po", 21, 70, 57]]} : {H: 134, s: [["pr", 10, 3, 86, 1.3], ["po", 0, 60, 53], ["pr", 55, 76, 42, .76]]};
+  return {H: 136, s: [["po", 0, 3, 50], ["po", 48, 10, 49], ["po", 3, 67, 48], ["po", 50, 73, 48]]};
+}
+function picsHTML(i, who, seed, over) {
+  const d = DAYS[i], ps = photosOf(d, who), n = ps.length; if (!n) return "";
+  const L = layFor(n, seed), mv = moveOf(i), dt = pdate(real(d));
+  const items = L.s.map(([k, x, y, w, ar], j) => {
+    const p = ps[j], r = ((rnd(seed, "r" + j) - .5) * (k === "po" ? 11 : 4)).toFixed(1);
+    const tp = k === "pr" || j % 2 ? `<span class="tp ${k === "pr" && j === 0 ? "c" : "s"}" style="background-image:url(${IMG("tape" + hash(seed + j) % 8)})"></span>` : "";
+    return `<button class="it ${k}" data-zoom="${e2(p.path)}" aria-label="사진 크게 보기" style="left:${x}%;top:${(y / L.H * 100).toFixed(2)}%;width:${w}%;--r:${r}deg;z-index:${j + 2}${ar ? ";--ar:" + ar : ""}"><span class="m"><img data-path="${e2(p.path)}" alt=""></span>${tp}</button>`;
+  }).join("");
+  const k = PSTC[d[1]] ?? 3, [tx, ty, c] = PST[k] || [50, 57, "#444"];
+  const stamp = mv ? `<span class="pst" style="--r:${((rnd(seed, "sr") - .5) * 30).toFixed(0)}deg;--tx:${tx}%;--ty:${ty}%;--c:${c}"><img src="${IMG("pstamp" + k)}" alt=""><b>${dt.getMonth() + 1} · ${dt.getDate()}</b></span>` : "";
+  const tuck = !mv && hash(seed + "tk") % 2 ? `<img class="tuck" src="${IMG(["metro", "eph0", "eph3"][hash(seed) % 3])}" alt="">` : "";
+  return `<figure class="col${over ? " over" : ""}" style="aspect-ratio:100/${L.H}">${tuck}${items}${stamp}</figure>`;
 }
 function passHTML(i, seed) {
   const mv = moveOf(i); if (!mv) return "";
-  const d = DAYS[i], dt = pdate(real(d)), fn = flightNo(d);
+  const dt = pdate(real(DAYS[i]));
   const W2 = (x, y, t) => `<span class="pw" style="left:${x}%;top:${y}%">${e2(t)}</span>`;
-  return `<div class="pass" style="--r:${((rnd(seed,"ps") - .5) * 4).toFixed(1)}deg">
-    ${W2(12, 25.5, nameOf(ME) + " · " + nameOf(J.members.find(m => m !== ME)))}
-    ${W2(12, 41.5, fn || "—")}${W2(31, 41.5, `${dt.getMonth() + 1}/${dt.getDate()}`)}
-    ${W2(12, 77.5, CODE[mv[0]] || mv[0])}${W2(42, 77.5, CODE[mv[1]] || mv[1])}
-    ${W2(75, 23, fn || CODE[mv[1]] || "")}</div>`;
+  return `<div class="pass" style="--r:${((rnd(seed, "ps") - .5) * 8).toFixed(1)}deg">${W2(31, 41.5, `${dt.getMonth() + 1}/${dt.getDate()}`)}${W2(12, 77.5, CODE[mv[0]] || mv[0])}${W2(42, 77.5, CODE[mv[1]] || mv[1])}</div>`;
 }
 const PST = {0:[50,57,"#c0504a"],7:[50,57,"#3d6c9a"],3:[50,64,"#3a3a3a"],6:[50,82,"#2a2a2a"],1:[62,63,"#2d4a7a"],4:[50,58,"#7a4a9a"]};
-function pstampHTML(i, seed) {
-  const mv = moveOf(i); if (!mv) return "";
-  const dt = pdate(real(DAYS[i])), arr = [0, 7, 3, 4], k = arr[hash(seed + "st") % arr.length], [tx, ty, c] = PST[k];
-  return `<span class="pstamp" style="right:150px;bottom:40px;--s:150px;--r:${((rnd(seed,"sr") - .5) * 26).toFixed(0)}deg;--tx:${tx}%;--ty:${ty}%;--c:${c}"><img src="${IMG("pstamp" + k)}" alt=""><b>${String(dt.getDate()).padStart(2,"0")}.${String(dt.getMonth() + 1).padStart(2,"0")}.${String(dt.getFullYear()).slice(2)}</b></span>`;
+function seoulNow() {
+  const h = +new Intl.DateTimeFormat("en-US", {timeZone: "Asia/Seoul", hour: "numeric", hourCycle: "h23"}).format(new Date());
+  const w = h < 6 ? "새벽" : h < 12 ? "오전" : h < 18 ? "오후" : h < 22 ? "저녁" : "밤";
+  return `서울은 지금 ${w} ${h % 12 || 12}시`;
 }
 function pageHTML(i, who, side) {
-  const d = DAYS[i], dt = pdate(real(d)), e = who ? entryOf(d, who) : null, seed = d[0] + (who || side);
-  const head = `<header class="ph"><div class="stamp"><b>${dt.getMonth() + 1}.${dt.getDate()}</b>${DOW[dt.getDay()]}요일</div><span class="who">${e2(nameOf(who))}의 페이지</span>${e ? wx(e.weather) : ""}</header>`;
-  const pics = who ? picsHTML(d, who, seed) : "";
-  const travel = side === "L" ? passHTML(i, seed) : pstampHTML(i, seed);
+  const d = DAYS[i], dt = pdate(real(d)), e = who ? entryOf(d, who) : null, seed = d[0] + (who || side), first = side === "L";
+  const tz = real(d) === tY() && d[1] !== "sel" ? `<span class="tz">${seoulNow()}</span>` : "";
+  const head = `<header class="ph"><div class="stamp"><b>${dt.getMonth() + 1}.${dt.getDate()}</b>${DOW[dt.getDay()]}요일</div><span class="who">${e2(nameOf(who))}의 페이지</span>${e ? wx(e.weather) : ""}</header>${tz}`;
+  const n = who ? photosOf(d, who).length : 0;
+  if (who && who !== ME && J.members.includes(ME) && !entryOf(d, ME) && (e || n))
+    return `<article class="pg ${side}">${head}<div class="env"><img src="${IMG("envelope")}" alt=""><p>${e2(nameOf(who))}의 편지가 와 있어</p><span>내 일기를 쓰면 열려요</span><button class="jb go" data-j="write">일기 쓰러 가기</button></div></article>`;
+  const map = first ? dayMap(i, d[0]) : "";
+  const pics = who ? picsHTML(i, who, seed, !!map) : "";
+  const pass = first ? passHTML(i, seed) : "";
+  const title = e && e.title ? (e.tstyle === "tape" ? `<h2 class="tlab" style="--tl:url(${IMG("tape" + [3,4,5,6,7][hash(seed + "tl") % 5])});--r:${((rnd(seed,"tl") - .5) * 4).toFixed(1)}deg"><span>${e2(e.title)}</span></h2>` : `<h2 class="ttl">${e2(e.title)}</h2>`) : "";
   if (!e && !pics) {
     const inner = who === ME ? `<div class="dash"><p>이날 내 페이지가 비어 있어</p><button class="jb go" data-j="write">일기 쓰러 가기</button></div>`
       : !who ? `<div class="dash"><p>짝꿍 자리</p></div>` : `<div><p>${e2(nameOf(who))}는 이날 아직 안 썼어</p></div>`;
-    return `<article class="pg ${side}">${head}${travel}<div class="emp">${inner}</div></article>`;
+    return `<article class="pg ${side}">${head}${map}${pass}<div class="emp">${inner}</div></article>`;
   }
   const stk = ((e && e.stickers) || []).slice(0, 1).map((k, j) => {
     const slot = SLOTS[(hash(seed) + j) % SLOTS.length], pos = Object.entries(slot).map(([a, b]) => a + ":" + b).join(";");
     return `<span class="stk" style="${pos};--s:${Math.round((SSIZE[k] || 104) * (.9 + rnd(seed, "s" + j) * .2))}px;--r:${((rnd(seed, "r" + j) - .5) * (k[0] === "f" ? 70 : 24)).toFixed(0)}deg">${stkImg(k, seed + j)}</span>`;
   }).join("");
-  const title = e && e.title ? (e.tstyle === "tape" ? `<h2 class="tlab" style="--tl:url(${IMG("tape" + [3,4,5,6,7][hash(seed + "tl") % 5])});--r:${((rnd(seed,"tl") - .5) * 4).toFixed(1)}deg"><span>${e2(e.title)}</span></h2>` : `<h2 class="ttl">${e2(e.title)}</h2>`) : "";
-  const sub = typeof dayTitle === "function" && side === "L" ? `<p class="sub">${e2(CITY[d[1]] ? CITY[d[1]][0] : "")} · ${e2(dayTitle(d))}</p>` : "";
   const memo = e && e.memo ? `<div class="torn" style="--tc:url(${IMG("scrap" + [1,3,0][hash(seed + "m") % 3])});--r:${((rnd(seed,"m") - .5) * 5).toFixed(1)}deg">${e2(e.memo)}</div>` : "";
   const ns = notesOf(d, who);
-  const notes = ns.length ? `<div class="notes">${ns.map((n, k) => { const by = n.id.split(":").slice(3, -1).join(":"); return `<div class="note" style="background-image:url(${IMG("postit" + k % 4)});--r:${((rnd(n.id, 1) - .5) * 7).toFixed(1)}deg">${e2(n.codes?.text)}<small>${e2(nameOf(by))}</small>${by === ME ? `<button data-j="delnote" data-id="${e2(n.id)}" aria-label="떼기">✕</button>` : ""}</div>`; }).join("")}</div>` : "";
+  const notes = ns.length ? `<div class="notes">${ns.map((nt, k) => { const by = nt.id.split(":").slice(3, -1).join(":"); return `<div class="note" style="background-image:url(${IMG("postit" + k % 4)});--r:${((rnd(nt.id, 1) - .5) * 7).toFixed(1)}deg">${e2(nt.codes?.text)}<small>${e2(nameOf(by))}</small>${by === ME ? `<button data-j="delnote" data-id="${e2(nt.id)}" aria-label="떼기">✕</button>` : ""}</div>`; }).join("")}</div>` : "";
   const foot = `<div class="foot">${who === ME ? `<button class="lnk" data-j="write">${e ? "고쳐 쓰기" : "일기 쓰기"}</button>` : ""}${who && who !== ME ? `<button class="lnk" data-j="note" data-who="${e2(who)}">포스트잇 붙이기</button>` : ""}</div>`;
-  return `<article class="pg ${side}">${stk}${head}${title}${sub}${side === "L" ? travel : ""}${pics}${e && e.text ? `<div class="txt">${e2(e.text)}</div>` : ""}${memo}${notes}${foot}${side === "R" ? travel : ""}</article>`;
+  return `<article class="pg ${side}">${stk}${head}${title}${map}${pics}${pass}${e && e.text ? `<div class="txt">${e2(e.text)}</div>` : ""}${memo}${notes}${foot}</article>`;
+}
+/* ── 엔딩 ── */
+function endingHTML(side) {
+  const a = pdate(real(DAYS[0])), b = pdate(real(DAYS[DAYS.length - 1])), md = x => `${x.getMonth() + 1}.${x.getDate()}`;
+  if (side === "L") {
+    const cities = [...new Set(DAYS.map(d => d[1]))].filter(c => MAPS[c]);
+    const maps = cities.map(c => { const list = []; DAYS.filter(d => d[1] === c).forEach(d => placesOf(d).forEach(({it}) => list.push({ll: [it[2], it[3]], name: it[1]}))); return mapHTML(c, list, "end" + c, {small: 1, nolabel: 1, tag: CITY[c] ? CITY[c][0] : c}); }).join("");
+    return `<article class="pg L end"><h2 class="ttl">우리의 여행</h2><p class="sub">${md(a)} – ${md(b)} · ${DAYS.length}일</p>${maps}</article>`;
+  }
+  const ph = (MEM || []).slice(0, 30), nP = new Set(DAYS.flatMap(d => placesOf(d).map(p => p.it[1]))).size;
+  const nE = Object.keys(BKO).filter(k => k.startsWith("jr:")).length;
+  const roll = ph.map((p, k) => `<div class="cr" style="--r:${((rnd(p.path, "c") - .5) * 8).toFixed(1)}deg;margin-left:${Math.round(rnd(p.path, "x") * 30)}%"><img data-path="${e2(p.path)}" alt=""></div>`).join("");
+  return `<article class="pg R end"><div class="credits"><div class="roll" style="--n:${Math.max(ph.length, 4)}">${roll}<p class="fin">${DAYS.length}일 · 장소 ${nP}곳<br>사진 ${(MEM || []).length}장 · 일기 ${nE}장<br><br>the end ♡</p></div></div></article>`;
+}
+/* ── 여권 ── */
+function passportHTML() {
+  let full = 0;
+  const cells = DAYS.map(d => {
+    const w = J.members.filter(m => entryOf(d, m)).length, need = Math.max(1, J.members.length), dt = pdate(real(d)), k = PSTC[d[1]] ?? 3, c = (PST[k] || [0, 0, "#444"])[2];
+    if (w >= need) full++;
+    return `<div class="pcell${w ? "" : " no"}" style="--r:${((rnd(d[0], "pp") - .5) * 30).toFixed(0)}deg;--o:${w >= need ? .9 : w ? .35 : 0};--c:${c}">${w ? `<img src="${IMG("pstamp" + k)}" alt="">` : ""}<b>${dt.getMonth() + 1}.${dt.getDate()}</b></div>`;
+  }).join("");
+  return `<h2>우리 여권</h2><p class="hint">둘 다 일기를 쓴 날마다 도장이 찍혀요 · ${full} / ${DAYS.length}</p><div class="pgrid">${cells}</div><div class="acts"><button class="jb" data-j="ppclose">닫기</button></div>`;
 }
 
 /* ── render ── */
 function render() {
-  const i = J.di, d = DAYS[i], dt = pdate(real(d));
+  const i = J.di, m = isM(), mp = J.mp || 0, end = i >= DAYS.length;
+  if (end) {
+    J.el.querySelector(".jcity").textContent = "THE END";
+    J.el.querySelector(".jday").textContent = "여행 엔딩";
+    J.el.querySelector("[data-j=prev]").disabled = false; J.el.querySelector("[data-j=next]").disabled = !m || mp === 1;
+    J.el.querySelector(".jbook").innerHTML = endingHTML("L") + endingHTML("R");
+    [...J.el.querySelector(".jbook").children].forEach((el, k) => el.classList.toggle("on", k === mp));
+    [...J.el.querySelector(".jtabs").children].forEach((t, k) => { t.textContent = ["지도", "크레딧"][k]; t.setAttribute("aria-pressed", k === mp); });
+    fillPhotos(J.el.querySelector(".jbook")); return;
+  }
+  const d = DAYS[i], dt = pdate(real(d));
   J.el.querySelector(".jcity").textContent = CNAME[d[1]] || (CITY[d[1]] ? CITY[d[1]][1] : "");
   J.el.querySelector(".jday").textContent = `${dt.getMonth() + 1}월 ${dt.getDate()}일 ${DOW[dt.getDay()]}요일 · ${i + 1}일째`;
-  const m = isM(), mp = J.mp || 0;
-  J.el.querySelector("[data-j=prev]").disabled = i <= 0 && (!m || mp === 0); J.el.querySelector("[data-j=next]").disabled = i >= DAYS.length - 1 && (!m || mp === 1);
+  J.el.querySelector("[data-j=prev]").disabled = i <= 0 && (!m || mp === 0); J.el.querySelector("[data-j=next]").disabled = false;
   const [a, b] = J.members;
   J.el.querySelector(".jbook").innerHTML = pageHTML(i, a, "L") + pageHTML(i, b, "R");
   [...J.el.querySelector(".jbook").children].forEach((el, k) => el.classList.toggle("on", k === mp));
@@ -265,7 +416,7 @@ function render() {
   fillPhotos(J.el.querySelector(".jbook"));
   requestAnimationFrame(snap);
 }
-function snap() { if (!J) return; for (const pg of J.el.querySelectorAll(".jbook .pg.R")) { const st = parseFloat(getComputedStyle(pg, "::before").top) || 52; for (const t of pg.querySelectorAll(".txt")) { t.style.marginTop = "0px"; const off = (t.offsetTop - st) % 32; t.style.marginTop = ((32 - off) % 32) + "px"; } } }
+function snap() { return; if (!J) return; for (const pg of J.el.querySelectorAll(".jbook .pg.R")) { const st = parseFloat(getComputedStyle(pg, "::before").top) || 52; for (const t of pg.querySelectorAll(".txt")) { t.style.marginTop = "0px"; const off = (t.offsetTop - st) % 32; t.style.marginTop = ((32 - off) % 32) + "px"; } } }
 async function fillPhotos(root) {
   for (const im of root.querySelectorAll("img[data-path]")) {
     const p = im.dataset.path;
@@ -280,7 +431,7 @@ function turn(dir) {
   if (isM() && ((dir === "next" && (J.mp || 0) === 0) || (dir === "prev" && J.mp === 1))) {
     J.mp = dir === "next" ? 1 : 0; const bk = J.el.querySelector(".jbook"); render(); bk.className = "jbook in-" + dir; J.el.scrollTo({top: 0}); setTimeout(() => bk.className = "jbook", 420); return;
   }
-  const i = J.di + (dir === "prev" ? -1 : 1); if (!DAYS[i]) return;
+  const i = J.di + (dir === "prev" ? -1 : 1); if (i < 0 || i > DAYS.length) return;
   if (isM()) J.mp = dir === "next" ? 0 : 1;
   const book = J.el.querySelector(".jbook");
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) { J.di = i; render(); return; }
@@ -326,36 +477,72 @@ function openEditor() {
   chips(q("#jts"), [["pen", '<span style="font:22px Hi Melody">연필 글씨</span>', "연필 글씨"], ["tape", `<span style="display:block;background:url(${IMG("tape5")}) center/100% 100%;padding:6px 16px;font:21px Hi Melody">테이프 라벨</span>`, "테이프 라벨"]], false, 0, "tstyle");
   chips(q("#jst"), Object.keys(REAL).map(k => [k, stkImg(k, k), k]), true, 1);
   const n = photosOf(d, ME).length;
-  q("#jph").textContent = n ? `이날 내가 사진 탭에 올린 사진 ${n}장이 자동으로 붙어 있어요.` : "사진 탭에 이날 사진을 올리면 자동으로 붙어요. 여기서 바로 올려도 돼요.";
+  q("#jph").textContent = n ? `이날 내가 사진 탭에 올린 사진 ${n}장이 자동으로 붙어 있어요.` : "여러 날 사진을 한 번에 골라도 찍은 날 페이지에 알아서 들어가요.";
   q(".msg").textContent = ""; ov.classList.add("on");
 }
 async function saveEditor() {
   const ov = J.el.querySelector("#jed"), q = s => ov.querySelector(s), d = DAYS[J.di];
   const codes = {title: q("#jti").value.trim(), text: q("#jtx").value.replace(/\s+$/, ""), memo: q("#jme").value.trim(), weather: ed.weather, tstyle: ed.tstyle, stickers: ed.stickers.slice(0, 3), at: Date.now()};
   q(".msg").textContent = "붙이는 중…";
-  try { await save("jr:" + d[0] + ":" + ME, codes); ov.classList.remove("on"); render(); toast("일기를 붙였어요"); }
+  const sealed = !entryOf(d, ME) && J.members.some(m => m !== ME && (entryOf(d, m) || photosOf(d, m).length));
+  try { await save("jr:" + d[0] + ":" + ME, codes); ov.classList.remove("on"); render(); toast(sealed ? "일기를 붙였어요 · 짝꿍 편지가 열렸어요" : "일기를 붙였어요"); }
   catch (err) { q(".msg").textContent = ""; toast("저장 못 했어요. 인터넷을 확인해 주세요"); }
 }
+async function exifOf(file) {
+  try {
+    const v = new DataView(await file.slice(0, 262144).arrayBuffer());
+    if (v.getUint16(0) !== 0xFFD8) return {};
+    for (let o = 2; o < v.byteLength - 10;) {
+      const mk = v.getUint16(o), len = v.getUint16(o + 2);
+      if (mk === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) {
+        const t = o + 10, le = v.getUint16(t) === 0x4949, u16 = p => v.getUint16(p, le), u32 = p => v.getUint32(p, le);
+        const ifd = p => { const r = {}, n = u16(p); for (let i = 0; i < n; i++) { const e = p + 2 + i * 12; r[u16(e)] = {n: u32(e + 4), at: e + 8}; } return r; };
+        const str = en => { const p = en.n > 4 ? t + u32(en.at) : en.at; let x = ""; for (let i = 0; i < en.n - 1; i++) x += String.fromCharCode(v.getUint8(p + i)); return x; };
+        const rat = p => u32(p) / (u32(p + 4) || 1), out = {}, i0 = ifd(t + u32(t + 4));
+        if (i0[0x8769]) { const ex = ifd(t + u32(i0[0x8769].at)), en = ex[0x9003] || ex[0x9004]; if (en) out.dt = str(en); }
+        if (!out.dt && i0[0x0132]) out.dt = str(i0[0x0132]);
+        if (i0[0x8825]) { const g = ifd(t + u32(i0[0x8825].at)); if (g[2] && g[4]) { const dms = en => { const p = t + u32(en.at); return rat(p) + rat(p + 8) / 60 + rat(p + 16) / 3600; };
+          let la = dms(g[2]), lo = dms(g[4]); if (g[1] && v.getUint8(g[1].at) === 83) la = -la; if (g[3] && v.getUint8(g[3].at) === 87) lo = -lo; if (la || lo) out.ll = [la, lo]; } }
+        return out;
+      }
+      if ((mk & 0xFF00) !== 0xFF00) break; o += 2 + len;
+    }
+  } catch (e) {}
+  return {};
+}
+const distKm = (a, b) => { const r = Math.PI / 180, x = (b[1] - a[1]) * r * Math.cos((a[0] + b[0]) / 2 * r), y = (b[0] - a[0]) * r; return Math.hypot(x, y) * 6371; };
+async function sortPhoto(f) { // → {day, item}
+  const ex = await exifOf(f);
+  let date = ex.dt && /^\d{4}:\d\d:\d\d/.test(ex.dt) ? ex.dt.slice(0, 10).replace(/:/g, "-") : "";
+  if (!date && f.lastModified) date = new Intl.DateTimeFormat("en-CA", {timeZone: "America/New_York"}).format(new Date(f.lastModified));
+  const d = DAYS.find(x => real(x) === date); if (!d) return null;
+  let item = null;
+  if (ex.ll) { let best = 0.8; placesOf(d).forEach(({it, k}) => { const km = distKm(ex.ll, [it[2], it[3]]); if (km < best) { best = km; item = k; } }); }
+  return {day: d[0], item};
+}
 async function upload(files) {
-  const d = DAYS[J.di], ov = J.el.querySelector("#jed"); let k = 0;
+  const cur = DAYS[J.di], ov = J.el.querySelector("#jed"); let k = 0, moved = 0, nodate = 0;
   for (const f of files) {
-    k++; ov.querySelector(".msg").textContent = `사진 올리는 중 ${k}/${files.length}`;
+    k++; ov.querySelector(".msg").textContent = `사진 정리하는 중 ${k}/${files.length}`;
     try {
-      const blob = await shrink(f), path = `${d[0]}/${crypto.randomUUID()}.jpg`;
+      const where = await sortPhoto(f), day = where ? where.day : cur[0];
+      if (!where) nodate++; else if (day !== cur[0]) moved++;
+      const blob = await shrink(f), path = `${day}/${crypto.randomUUID()}.jpg`;
       const up = await SB.storage.from("photos").upload(path, blob, {contentType: "image/jpeg"}); if (up.error) throw up.error;
-      const {data, error} = await SB.from("memories").insert({day: d[0], item: null, path, by: ME}).select().single(); if (error) throw error;
+      const {data, error} = await SB.from("memories").insert({day, item: where ? where.item : null, path, by: ME}).select().single(); if (error) throw error;
       MEM.push(data);
     } catch (err) { toast("올리지 못한 사진이 있어요"); }
   }
-  ov.querySelector(".msg").textContent = ""; const n = photosOf(d, ME).length;
+  ov.querySelector(".msg").textContent = ""; const n = photosOf(cur, ME).length;
   ov.querySelector("#jph").textContent = `이날 내 사진 ${n}장이 붙어 있어요.`; render();
+  if (moved || nodate) toast([moved ? `${moved}장은 찍은 날 페이지로 갔어요` : "", nodate ? `날짜 없는 ${nodate}장은 이 페이지에 붙였어요` : ""].filter(Boolean).join(" · "));
 }
 
 /* ── open / close ── */
 function shell() {
   const el = document.createElement("div"); el.id = "jr";
   el.innerHTML = `${FILTERS}
-  <header class="jt"><button class="jx" data-j="close" aria-label="닫기">×</button><span class="jcity"></span><span class="jsp"></span><button class="jb go" data-j="write">일기 쓰기</button></header>
+  <header class="jt"><button class="jx" data-j="close" aria-label="닫기">×</button><span class="jcity"></span><span class="jsp"></span><button class="jpp" data-j="pp" aria-label="우리 여권"><img src="${IMG("passport")}" alt=""></button><button class="jb go" data-j="write">일기 쓰기</button></header>
   <nav class="jnav"><button class="jarw" data-j="prev" aria-label="이전 날">‹</button><div class="jday"></div><button class="jarw" data-j="next" aria-label="다음 날">›</button></nav>
   <div class="jtabs"><button data-j="mp" data-i="0"></button><button data-j="mp" data-i="1"></button></div>
   <div class="jw"><img class="prop pp" src="${IMG("compass")}" alt=""><main class="jbook"></main></div>
@@ -365,7 +552,7 @@ function shell() {
     <span class="fl">제목 스타일</span><div class="row" id="jts"></div>
     <span class="fl">날씨</span><div class="row" id="jwx"></div>
     <span class="fl">사진</span><p class="hint" id="jph"></p>
-    <label class="jb" style="display:inline-block;margin-top:8px">＋ 사진 올리기<input type="file" accept="image/*" multiple id="jup" style="position:absolute;width:1px;height:1px;opacity:0"></label>
+    <label class="jb" style="display:inline-block;margin-top:8px">＋ 사진 올리기 (날짜 자동)<input type="file" accept="image/*" multiple id="jup" style="position:absolute;width:1px;height:1px;opacity:0"></label>
     <label class="fl" for="jtx">오늘 있었던 일</label><textarea class="in" id="jtx" maxlength="3000" placeholder="생각나는 대로 적어줘"></textarea>
     <label class="fl" for="jme">찢은 메모지 (먹은 것, 들은 노래, 하고 싶은 말…)</label><textarea class="in" id="jme" maxlength="300" style="min-height:96px"></textarea>
     <span class="fl">스티커 (하나만)</span><div class="row" id="jst"></div>
@@ -374,6 +561,7 @@ function shell() {
   <div class="ov" id="jno" role="dialog" aria-modal="true"><div class="sheet" style="width:min(380px,100%);background:url(${IMG("postit0")}) center/100% 100%">
     <h2>포스트잇 답장</h2><textarea class="in" id="jnt" maxlength="140" style="min-height:120px;background-image:none"></textarea>
     <div class="acts"><button class="jb" data-j="noclose">닫기</button><button class="jb go" data-j="nosave">붙이기</button></div></div></div>
+  <div class="ov" id="jpo" role="dialog" aria-modal="true"><div class="sheet ppt"></div></div>
   <div class="ov lb" id="jlb" data-j="lbclose"><img alt=""></div>`;
   el.addEventListener("click", async ev => {
     const b = ev.target.closest("[data-j],[data-zoom]"); if (!b) return;
@@ -383,6 +571,8 @@ function shell() {
     if (a === "prev" || a === "next") return turn(a);
     if (a === "mp") { const k = +b.dataset.i; if (k !== (J.mp || 0)) turn(k > (J.mp || 0) ? "next" : "prev"); return; }
     if (a === "write") { if (b.closest(".jt")) { const t = DAYS.findIndex(d => real(d) === tY()); if (t >= 0 && t !== J.di) { J.di = t; render(); } } return openEditor(); }
+    if (a === "pp") { el.querySelector("#jpo .sheet").innerHTML = passportHTML(); return el.querySelector("#jpo").classList.add("on"); }
+    if (a === "ppclose") return el.querySelector("#jpo").classList.remove("on");
     if (a === "edclose") return el.querySelector("#jed").classList.remove("on");
     if (a === "edsave") return saveEditor();
     if (a === "note") { J.noteTo = b.dataset.who; el.querySelector("#jnt").value = ""; return el.querySelector("#jno").classList.add("on"); }
@@ -418,7 +608,7 @@ export async function open() {
   if (t < 0 && real(DAYS[DAYS.length - 1]) < tY()) di = DAYS.length - 1;
   if (J && J.el.isConnected) J.el.remove();
   J = {el: shell(), di, members, urls: {}, mp: Math.max(0, members.indexOf(ME))};
-  document.body.append(J.el); render();
+  document.body.append(J.el); render(); J.el.classList.add("op"); setTimeout(() => J && J.el.classList.remove("op"), 800);
   requestAnimationFrame(() => J.el.classList.add("on"));
   document.addEventListener("keydown", onKey);
 }

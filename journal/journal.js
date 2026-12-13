@@ -58,7 +58,7 @@ function css() {
 #jr .jarw{width:46px;height:46px;background:url(${IMG("scrap0")}) 50% 50%/300%;font:30px/1 'Hi Melody';color:#2a2018;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));clip-path:polygon(4% 8%,96% 0,100% 90%,6% 100%)}
 #jr .jarw:disabled{opacity:.35}
 #jr .jw{position:relative;max-width:1290px;margin:0 auto;padding-bottom:calc(env(safe-area-inset-bottom) + 70px)}
-#jr .jbook{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:1200px;margin:0 auto;padding:0 16px;perspective:2600px;filter:drop-shadow(0 14px 16px rgba(30,15,5,.32));touch-action:pan-y}
+#jr .jbook{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:1480px;margin:0 auto;padding:0 16px;perspective:2600px;filter:drop-shadow(0 14px 16px rgba(30,15,5,.32));touch-action:pan-y}
 #jr .pg{position:relative;min-height:680px;border-style:solid;border-width:0;border-image-repeat:stretch;color:var(--lead)}
 #jr .pg.L{padding:44px 40px 56px 58px;border-image-source:url(${IMG("pageL")});border-image-slice:70 40 70 50 fill;border-image-width:84px 48px 84px 60px}
 #jr .pg.R{padding:44px 128px 56px 44px;border-image-source:url(${IMG("pageR")});border-image-slice:70 110 70 30 fill;border-image-width:84px 132px 84px 36px}
@@ -126,11 +126,19 @@ function css() {
 #jr .prop{position:absolute;pointer-events:none;filter:drop-shadow(4px 8px 6px rgba(20,10,0,.35));z-index:0}
 #jr .pp{right:-2px;top:70px;width:130px;transform:rotate(12deg)}#jr .pc{left:-26px;bottom:60px;width:110px;transform:rotate(-14deg);z-index:2}
 @media(max-width:1300px){#jr .pp{display:none}}
+#jr .jtabs{display:none;justify-content:center;gap:4px;margin:-8px 0 8px}
+#jr .jtabs button{font:19px 'Hi Melody';color:#2b1d12;opacity:.6;padding:4px 12px;min-height:36px}
+#jr .jtabs button[aria-pressed=true]{opacity:1;text-decoration:underline wavy;text-underline-offset:6px}
 @media(max-width:760px){
- #jr .jbook{grid-template-columns:minmax(0,1fr);gap:18px}
- #jr .pg{min-height:0}
- #jr .pg.L{padding:34px 22px 40px 30px;border-image-width:60px 30px 60px 36px}
- #jr .pg.R{padding:34px 74px 40px 26px;border-image-width:60px 86px 60px 24px}
+ #jr .jw{padding-bottom:0}
+ #jr .jbook{display:block;padding:0;filter:drop-shadow(0 -4px 10px rgba(30,15,5,.25))}
+ #jr .jbook>.pg{display:none}#jr .jbook>.pg.on{display:block}
+ #jr .pg{min-height:calc(100dvh - 140px)}
+ #jr .pg.L{margin:0 -4px 0 -10px;padding:30px 22px calc(40px + env(safe-area-inset-bottom)) 34px;border-image-width:56px 26px 56px 40px}
+ #jr .pg.R{margin:0 -10px 0 -4px;padding:30px 70px calc(40px + env(safe-area-inset-bottom)) 26px;border-image-width:56px 84px 56px 22px}
+ #jr .jtabs{display:flex}
+ #jr .jt{padding:calc(env(safe-area-inset-top) + 10px) 12px 4px}#jr .jcity{font-size:22px;padding:10px 16px 7px}#jr .jb{font-size:19px;padding:8px 12px 6px}
+ #jr .jnav{margin:4px auto 14px}#jr .pp,#jr .pc{display:none}
  #jr .emp{min-height:240px}#jr .ttl{font-size:34px}#jr .jday{font-size:22px;min-width:0}#jr .pc{display:none}
 }
 #jr .ov{position:fixed;inset:0;z-index:90;background:rgba(28,20,14,.6);display:none;place-items:center;padding:16px;overflow:auto}
@@ -243,9 +251,12 @@ function render() {
   const i = J.di, d = DAYS[i], dt = pdate(real(d));
   J.el.querySelector(".jcity").textContent = CNAME[d[1]] || (CITY[d[1]] ? CITY[d[1]][1] : "");
   J.el.querySelector(".jday").textContent = `${dt.getMonth() + 1}월 ${dt.getDate()}일 ${DOW[dt.getDay()]}요일 · ${i + 1}일째`;
-  J.el.querySelector("[data-j=prev]").disabled = i <= 0; J.el.querySelector("[data-j=next]").disabled = i >= DAYS.length - 1;
+  const m = isM(), mp = J.mp || 0;
+  J.el.querySelector("[data-j=prev]").disabled = i <= 0 && (!m || mp === 0); J.el.querySelector("[data-j=next]").disabled = i >= DAYS.length - 1 && (!m || mp === 1);
   const [a, b] = J.members;
   J.el.querySelector(".jbook").innerHTML = pageHTML(i, a, "L") + pageHTML(i, b, "R");
+  [...J.el.querySelector(".jbook").children].forEach((el, k) => el.classList.toggle("on", k === mp));
+  [...J.el.querySelector(".jtabs").children].forEach((t, k) => { t.textContent = nameOf(J.members[k]) + "의 페이지"; t.setAttribute("aria-pressed", k === mp); });
   fillPhotos(J.el.querySelector(".jbook"));
 }
 async function fillPhotos(root) {
@@ -256,8 +267,14 @@ async function fillPhotos(root) {
   }
 }
 let flipping = false;
+const isM = () => matchMedia("(max-width:760px)").matches;
 function turn(dir) {
-  const i = J.di + (dir === "prev" ? -1 : 1); if (!DAYS[i] || flipping) return;
+  if (flipping) return;
+  if (isM() && ((dir === "next" && (J.mp || 0) === 0) || (dir === "prev" && J.mp === 1))) {
+    J.mp = dir === "next" ? 1 : 0; const bk = J.el.querySelector(".jbook"); render(); bk.className = "jbook in-" + dir; J.el.scrollTo({top: 0}); setTimeout(() => bk.className = "jbook", 420); return;
+  }
+  const i = J.di + (dir === "prev" ? -1 : 1); if (!DAYS[i]) return;
+  if (isM()) J.mp = dir === "next" ? 0 : 1;
   const book = J.el.querySelector(".jbook");
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) { J.di = i; render(); return; }
   flipping = true;
@@ -331,8 +348,9 @@ async function upload(files) {
 function shell() {
   const el = document.createElement("div"); el.id = "jr";
   el.innerHTML = `${FILTERS}
-  <header class="jt"><button class="jx" data-j="close" aria-label="닫기">×</button><span class="jcity"></span><span class="jsp"></span><button class="jb go" data-j="write">오늘 일기 쓰기</button></header>
+  <header class="jt"><button class="jx" data-j="close" aria-label="닫기">×</button><span class="jcity"></span><span class="jsp"></span><button class="jb go" data-j="write">일기 쓰기</button></header>
   <nav class="jnav"><button class="jarw" data-j="prev" aria-label="이전 날">‹</button><div class="jday"></div><button class="jarw" data-j="next" aria-label="다음 날">›</button></nav>
+  <div class="jtabs"><button data-j="mp" data-i="0"></button><button data-j="mp" data-i="1"></button></div>
   <div class="jw"><img class="prop pp" src="${IMG("compass")}" alt=""><img class="prop pc" src="${IMG("plane")}" alt=""><main class="jbook"></main></div>
   <div class="ov" id="jed" role="dialog" aria-modal="true"><div class="sheet">
     <h2></h2>
@@ -356,6 +374,7 @@ function shell() {
     const a = b.dataset.j;
     if (a === "close") return close();
     if (a === "prev" || a === "next") return turn(a);
+    if (a === "mp") { const k = +b.dataset.i; if (k !== (J.mp || 0)) turn(k > (J.mp || 0) ? "next" : "prev"); return; }
     if (a === "write") { if (b.closest(".jt")) { const t = DAYS.findIndex(d => real(d) === tY()); if (t >= 0 && t !== J.di) { J.di = t; render(); } } return openEditor(); }
     if (a === "edclose") return el.querySelector("#jed").classList.remove("on");
     if (a === "edsave") return saveEditor();
@@ -391,7 +410,7 @@ export async function open() {
   let di = t >= 0 ? t : 0;
   if (t < 0 && real(DAYS[DAYS.length - 1]) < tY()) di = DAYS.length - 1;
   if (J && J.el.isConnected) J.el.remove();
-  J = {el: shell(), di, members, urls: {}};
+  J = {el: shell(), di, members, urls: {}, mp: Math.max(0, members.indexOf(ME))};
   document.body.append(J.el); render();
   requestAnimationFrame(() => J.el.classList.add("on"));
   document.addEventListener("keydown", onKey);

@@ -60,11 +60,15 @@ function css() {
 #jr .jw{position:relative;max-width:1290px;margin:0 auto;padding-bottom:calc(env(safe-area-inset-bottom) + 70px)}
 #jr .jbook{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:1480px;margin:0 auto;padding:0 16px;perspective:2600px;filter:drop-shadow(0 14px 16px rgba(30,15,5,.32));touch-action:pan-y}
 #jr .pg{position:relative;min-height:680px;border-style:solid;border-width:0;border-image-repeat:stretch;color:var(--lead)}
-#jr .pg.L{padding:44px 40px 56px 58px;border-image-source:url(${IMG("pageL")});border-image-slice:70 40 70 50 fill;border-image-width:84px 48px 84px 60px}
-#jr .pg.R{padding:44px 128px 56px 44px;border-image-source:url(${IMG("pageR")});border-image-slice:70 110 70 30 fill;border-image-width:84px 132px 84px 36px}
+#jr .pg{isolation:isolate}
+#jr .pg::before{content:'';position:absolute;z-index:-1;pointer-events:none}
+#jr .pg.L::before{inset:26px 26px 30px 46px;background:radial-gradient(circle,rgba(110,96,78,.42) 1px,transparent 1.45px) 0 0/20px 20px}
+#jr .pg.R::before{inset:52px 102px 34px 36px;background:repeating-linear-gradient(transparent 0 31px,rgba(98,100,112,.34) 31px 32.2px)}
+#jr .pg.L{padding:44px 40px 56px 58px;border-image-source:url(${IMG("pageL2")});border-image-slice:70 40 70 50 fill;border-image-width:84px 48px 84px 60px}
+#jr .pg.R{padding:44px 128px 56px 44px;border-image-source:url(${IMG("pageR2")});border-image-slice:70 110 70 30 fill;border-image-width:84px 132px 84px 36px}
 #jr .ph{display:flex;align-items:center;gap:12px;margin-bottom:6px}
-#jr .stamp{display:inline-grid;place-items:center;border:2.5px solid #b23a30;color:#b23a30;filter:url(#jink);border-radius:6px;padding:2px 9px 3px;font:12px/1.1 'Gaegu';transform:rotate(-7deg);opacity:.85}
-#jr .stamp b{font:700 22px/1 'Gaegu'}
+#jr .stamp{display:inline-flex;gap:6px;align-items:baseline;color:#6c665e;filter:url(#jpencil);font:18px 'Hi Melody'}
+#jr .stamp b{font:400 26px/1 'Hi Melody';color:#38383d}
 #jr .who{font:24px/1 'Hi Melody';color:#6c665e}
 #jr .wx{margin-left:auto;width:34px;height:34px}
 #jr .who,#jr .ttl,#jr .txt,#jr .torn,#jr .cap,#jr .tag,#jr .note,#jr .emp p,#jr .wx,#jr .pw,#jr .sub{filter:url(#jpencil)}
@@ -76,6 +80,18 @@ function css() {
 #jr .sub{font:21px/1.3 'Hi Melody';color:#6c665e;margin:2px 0 0}
 #jr .txt{font:26px/34px 'Hi Melody';white-space:pre-wrap;overflow-wrap:anywhere}
 #jr .R .txt{font:400 22px/32px 'Gaegu';color:#303035}
+#jr .bw{position:relative;margin:24px 4px 18px}
+#jr .mapbit{position:absolute;z-index:0;inset:-14px -10px auto auto;width:62%;height:70%;opacity:.95;filter:drop-shadow(0 2px 3px rgba(0,0,0,.22));background-repeat:no-repeat;clip-path:polygon(2% 4%,30% 0,62% 3%,98% 0,100% 40%,97% 72%,100% 97%,60% 100%,28% 96%,0 100%,3% 60%,0 30%)}
+#jr .blk{position:relative;z-index:1;margin:0;padding:9px;background:#fbfaf5;transform:rotate(var(--r));box-shadow:0 1px 2px rgba(0,0,0,.12),0 6px 14px -8px rgba(0,0,0,.35)}
+#jr .blk .bg{display:grid;gap:5px;aspect-ratio:1.35}
+#jr .blk.n1 .bg{aspect-ratio:4/3}
+#jr .blk.n2 .bg{grid-template-columns:1fr 1fr;aspect-ratio:1.5}
+#jr .blk.n3 .bg{grid-template-columns:1.25fr 1fr;grid-template-rows:1fr 1fr}#jr .blk.n3 .bc:first-child{grid-row:span 2}
+#jr .blk.n4 .bg{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;aspect-ratio:1.25}
+#jr .bc{display:block;padding:0;background:#ddd5c6;cursor:zoom-in;overflow:hidden;min-height:0}
+#jr .bc img{display:block;width:100%;height:100%;object-fit:cover;filter:sepia(.14) saturate(.85) contrast(.95) brightness(1.03)}
+#jr .bt{position:absolute;z-index:3;width:88px;height:34px;background:center/100% 100%;opacity:.88;mix-blend-mode:multiply}
+#jr .bt.a{top:-12px;left:-22px;transform:rotate(-38deg)}#jr .bt.b{bottom:-12px;right:-22px;transform:rotate(-38deg)}
 #jr .pics{position:relative;height:0;padding-bottom:var(--h);margin:16px -6px 26px}
 #jr .pic{position:absolute;left:var(--x);top:var(--y);width:var(--w);transform:rotate(var(--r));z-index:var(--z);cursor:zoom-in}
 #jr .pic img.p{display:block;width:100%;aspect-ratio:var(--ar);object-fit:cover;background:#ddd5c6;filter:sepia(.16) saturate(.86) contrast(.95) brightness(1.03)}
@@ -135,10 +151,13 @@ function css() {
  #jr .jbook>.pg{display:none}#jr .jbook>.pg.on{display:block}
  #jr .pg{min-height:calc(100dvh - 140px)}
  #jr .pg.L{margin:0 -4px 0 -10px;padding:30px 22px calc(40px + env(safe-area-inset-bottom)) 34px;border-image-width:56px 26px 56px 40px}
+ #jr .pg.L::before{inset:22px 18px 26px 34px}#jr .pg.R::before{right:64px;left:24px}
+ #jr .pstamp{position:relative!important;display:block;right:auto!important;bottom:auto!important;margin:18px 6px 0 auto;--s:120px!important}
+ #jr .ph{gap:8px}#jr .stamp,#jr .who{white-space:nowrap}#jr .who{font-size:20px}
  #jr .pg.R{margin:0 -10px 0 -4px;padding:30px 70px calc(40px + env(safe-area-inset-bottom)) 26px;border-image-width:56px 84px 56px 22px}
  #jr .jtabs{display:flex}
  #jr .jt{padding:calc(env(safe-area-inset-top) + 10px) 12px 4px}#jr .jcity{font-size:22px;padding:10px 16px 7px}#jr .jb{font-size:19px;padding:8px 12px 6px}
- #jr .jnav{margin:4px auto 14px}#jr .pp,#jr .pc{display:none}
+ #jr .jnav{margin:4px auto 14px}#jr .jday{white-space:nowrap;font-size:19px;padding:10px 12px 7px}#jr .pp,#jr .pc{display:none}
  #jr .emp{min-height:240px}#jr .ttl{font-size:34px}#jr .jday{font-size:22px;min-width:0}#jr .pc{display:none}
 }
 #jr .ov{position:fixed;inset:0;z-index:90;background:rgba(28,20,14,.6);display:none;place-items:center;padding:16px;overflow:auto}
@@ -189,23 +208,9 @@ async function drop(id) { delete BKO[id]; const {error} = await SB.from("booking
 /* ── page ── */
 function picsHTML(d, who, seed) {
   const ps = photosOf(d, who), n = ps.length; if (!n) return "";
-  const L = LAY[n][hash(seed + "L") % 2], KINDS = ["pola","tape","clipf","stampf","pola","tape"];
-  const kinds = ps.map((p, i) => KINDS[hash(seed + i) % KINDS.length]), ars = L.s.map((sl, i) => kinds[i] === "pola" ? 324/391 : sl[3]);
-  const H = Math.max(...L.s.map(([x, y, w], i) => y + w / ars[i])) + (kinds.includes("stampf") ? 10 : 6);
-  const city = d[1], mp = MAPS[city];
-  const under = mp ? `<span class="mapbit" style="left:${rnd(seed,"mx") < .5 ? "-6%" : "50%"};top:${Math.round(rnd(seed,"my") * 30)}%;width:56%;aspect-ratio:1.15;background-image:url(${IMG(mp)});background-size:${260 + Math.round(rnd(seed,"ms") * 120)}%;background-position:${Math.round(rnd(seed,"bx") * 100)}% ${Math.round(rnd(seed,"by") * 100)}%;transform:rotate(${((rnd(seed,"mr") - .5) * 12).toFixed(0)}deg);clip-path:polygon(2% 4%,30% 0,62% 3%,98% 0,100% 40%,97% 72%,100% 97%,60% 100%,28% 96%,0 100%,3% 60%,0 30%)"></span>` : "";
-  const md = pdate(real(d));
-  return `<div class="pics" style="--h:${H.toFixed(1)}%">${under}${ps.map((p, i) => {
-    const [x, y, w] = L.s[i], ar = ars[i].toFixed(3), kind = kinds[i], r = ((rnd(seed, i) - .5) * (n === 1 ? 5 : 10)).toFixed(1);
-    const st = `--x:${x}%;--y:${y}%;--w:${w}%;--r:${r}deg;--ar:${ar};--z:${i + 1};--tape:url(${IMG("tape" + hash(seed + "t" + i) % 8)});--tr:${((rnd(seed, i + 9) - .5) * 16).toFixed(1)}deg`;
-    const img = `<img class="p" data-path="${e2(p.path)}" alt="">`;
-    let body;
-    if (kind === "stampf") body = `<span class="sf">${img}</span>`;
-    else if (kind === "clipf") body = `<img class="clipi" src="${IMG("clip")}" alt="">` + img;
-    else body = (kind === "tape" || (kind === "pola" && hash(seed + "pt" + i) % 2) ? '<span class="wt"></span>' : "") + img;
-    const cap = kind === "pola" && i === 0 ? `<span class="cap">${md.getMonth() + 1}.${md.getDate()}</span>` : "";
-    return `<button class="pic ${kind}" data-zoom="${e2(p.path)}" style="${st}" aria-label="사진 크게 보기">${body}${cap}</button>`;
-  }).join("")}</div>`;
+  const mp = MAPS[d[1]], r = ((rnd(seed, "br") - .5) * 3).toFixed(1);
+  const map = mp ? `<span class="mapbit" style="background-image:url(${IMG(mp)});background-size:${300 + Math.round(rnd(seed,"ms") * 100)}%;background-position:${Math.round(rnd(seed,"bx") * 100)}% ${Math.round(rnd(seed,"by") * 100)}%;transform:rotate(${(-r * 2.2).toFixed(1)}deg)"></span>` : "";
+  return `<div class="bw">${map}<figure class="blk n${n}" style="--r:${r}deg"><span class="bt a" style="background-image:url(${IMG("tape" + hash(seed + "t") % 8)})"></span><span class="bt b" style="background-image:url(${IMG("tape" + (hash(seed + "t") % 8 + 3) % 8)})"></span><div class="bg">${ps.map(p => `<button class="bc" data-zoom="${e2(p.path)}" aria-label="사진 크게 보기"><img class="p" data-path="${e2(p.path)}" alt=""></button>`).join("")}</div></figure></div>`;
 }
 function passHTML(i, seed) {
   const mv = moveOf(i); if (!mv) return "";
@@ -233,17 +238,17 @@ function pageHTML(i, who, side) {
       : !who ? `<div class="dash"><p>짝꿍 자리</p></div>` : `<div><p>${e2(nameOf(who))}는 이날 아직 안 썼어</p></div>`;
     return `<article class="pg ${side}">${head}${travel}<div class="emp">${inner}</div></article>`;
   }
-  const stk = ((e && e.stickers) || []).slice(0, 3).map((k, j) => {
+  const stk = ((e && e.stickers) || []).slice(0, 1).map((k, j) => {
     const slot = SLOTS[(hash(seed) + j) % SLOTS.length], pos = Object.entries(slot).map(([a, b]) => a + ":" + b).join(";");
     return `<span class="stk" style="${pos};--s:${Math.round((SSIZE[k] || 104) * (.9 + rnd(seed, "s" + j) * .2))}px;--r:${((rnd(seed, "r" + j) - .5) * (k[0] === "f" ? 70 : 24)).toFixed(0)}deg">${stkImg(k, seed + j)}</span>`;
   }).join("");
-  const title = e && e.title ? (e.tstyle !== "pen" ? `<h2 class="tlab" style="--tl:url(${IMG("tape" + [3,4,5,6,7][hash(seed + "tl") % 5])});--r:${((rnd(seed,"tl") - .5) * 4).toFixed(1)}deg"><span>${e2(e.title)}</span></h2>` : `<h2 class="ttl">${e2(e.title)}</h2>`) : "";
+  const title = e && e.title ? (e.tstyle === "tape" ? `<h2 class="tlab" style="--tl:url(${IMG("tape" + [3,4,5,6,7][hash(seed + "tl") % 5])});--r:${((rnd(seed,"tl") - .5) * 4).toFixed(1)}deg"><span>${e2(e.title)}</span></h2>` : `<h2 class="ttl">${e2(e.title)}</h2>`) : "";
   const sub = typeof dayTitle === "function" && side === "L" ? `<p class="sub">${e2(CITY[d[1]] ? CITY[d[1]][0] : "")} · ${e2(dayTitle(d))}</p>` : "";
   const memo = e && e.memo ? `<div class="torn" style="--tc:url(${IMG("scrap" + [1,3,0][hash(seed + "m") % 3])});--r:${((rnd(seed,"m") - .5) * 5).toFixed(1)}deg">${e2(e.memo)}</div>` : "";
   const ns = notesOf(d, who);
   const notes = ns.length ? `<div class="notes">${ns.map((n, k) => { const by = n.id.split(":").slice(3, -1).join(":"); return `<div class="note" style="background-image:url(${IMG("postit" + k % 4)});--r:${((rnd(n.id, 1) - .5) * 7).toFixed(1)}deg">${e2(n.codes?.text)}<small>${e2(nameOf(by))}</small>${by === ME ? `<button data-j="delnote" data-id="${e2(n.id)}" aria-label="떼기">✕</button>` : ""}</div>`; }).join("")}</div>` : "";
   const foot = `<div class="foot">${who === ME ? `<button class="lnk" data-j="write">${e ? "고쳐 쓰기" : "일기 쓰기"}</button>` : ""}${who && who !== ME ? `<button class="lnk" data-j="note" data-who="${e2(who)}">포스트잇 붙이기</button>` : ""}</div>`;
-  return `<article class="pg ${side}">${stk}${head}${title}${sub}${travel}${pics}${e && e.text ? `<div class="txt">${e2(e.text)}</div>` : ""}${memo}${notes}${foot}</article>`;
+  return `<article class="pg ${side}">${stk}${head}${title}${sub}${side === "L" ? travel : ""}${pics}${e && e.text ? `<div class="txt">${e2(e.text)}</div>` : ""}${memo}${notes}${foot}${side === "R" ? travel : ""}</article>`;
 }
 
 /* ── render ── */
@@ -258,7 +263,9 @@ function render() {
   [...J.el.querySelector(".jbook").children].forEach((el, k) => el.classList.toggle("on", k === mp));
   [...J.el.querySelector(".jtabs").children].forEach((t, k) => { t.textContent = nameOf(J.members[k]) + "의 페이지"; t.setAttribute("aria-pressed", k === mp); });
   fillPhotos(J.el.querySelector(".jbook"));
+  requestAnimationFrame(snap);
 }
+function snap() { if (!J) return; for (const pg of J.el.querySelectorAll(".jbook .pg.R")) { const st = parseFloat(getComputedStyle(pg, "::before").top) || 52; for (const t of pg.querySelectorAll(".txt")) { t.style.marginTop = "0px"; const off = (t.offsetTop - st) % 32; t.style.marginTop = ((32 - off) % 32) + "px"; } } }
 async function fillPhotos(root) {
   for (const im of root.querySelectorAll("img[data-path]")) {
     const p = im.dataset.path;
@@ -310,14 +317,14 @@ function chips(el, items, multi, max, key) {
 }
 function openEditor() {
   const d = DAYS[J.di], e = entryOf(d, ME);
-  ed = e ? JSON.parse(JSON.stringify(e)) : {title: "", text: "", memo: "", weather: "sun", tstyle: "tape", stickers: ["f" + Date.now() % 10]};
+  ed = e ? JSON.parse(JSON.stringify(e)) : {title: "", text: "", memo: "", weather: "sun", tstyle: "pen", stickers: []};
   ed.stickers = ed.stickers || [];
   const ov = J.el.querySelector("#jed"), q = s => ov.querySelector(s), dt = pdate(real(d));
   q("h2").textContent = `${dt.getMonth() + 1}월 ${dt.getDate()}일 일기`;
   q("#jti").value = ed.title || ""; q("#jtx").value = ed.text || ""; q("#jme").value = ed.memo || "";
   chips(q("#jwx"), Object.keys(WX).map(k => [k, `<svg viewBox="0 0 40 40" fill="none" stroke="#45454a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${WX[k]}</svg>`, WXN[k]]), false, 0, "weather");
   chips(q("#jts"), [["pen", '<span style="font:22px Hi Melody">연필 글씨</span>', "연필 글씨"], ["tape", `<span style="display:block;background:url(${IMG("tape5")}) center/100% 100%;padding:6px 16px;font:21px Hi Melody">테이프 라벨</span>`, "테이프 라벨"]], false, 0, "tstyle");
-  chips(q("#jst"), Object.keys(REAL).map(k => [k, stkImg(k, k), k]), true, 3);
+  chips(q("#jst"), Object.keys(REAL).map(k => [k, stkImg(k, k), k]), true, 1);
   const n = photosOf(d, ME).length;
   q("#jph").textContent = n ? `이날 내가 사진 탭에 올린 사진 ${n}장이 자동으로 붙어 있어요.` : "사진 탭에 이날 사진을 올리면 자동으로 붙어요. 여기서 바로 올려도 돼요.";
   q(".msg").textContent = ""; ov.classList.add("on");
@@ -351,7 +358,7 @@ function shell() {
   <header class="jt"><button class="jx" data-j="close" aria-label="닫기">×</button><span class="jcity"></span><span class="jsp"></span><button class="jb go" data-j="write">일기 쓰기</button></header>
   <nav class="jnav"><button class="jarw" data-j="prev" aria-label="이전 날">‹</button><div class="jday"></div><button class="jarw" data-j="next" aria-label="다음 날">›</button></nav>
   <div class="jtabs"><button data-j="mp" data-i="0"></button><button data-j="mp" data-i="1"></button></div>
-  <div class="jw"><img class="prop pp" src="${IMG("compass")}" alt=""><img class="prop pc" src="${IMG("plane")}" alt=""><main class="jbook"></main></div>
+  <div class="jw"><img class="prop pp" src="${IMG("compass")}" alt=""><main class="jbook"></main></div>
   <div class="ov" id="jed" role="dialog" aria-modal="true"><div class="sheet">
     <h2></h2>
     <label class="fl" for="jti">한 줄 제목</label><input class="in big" id="jti" maxlength="40" placeholder="오늘은 어떤 날이었어?">
@@ -361,7 +368,7 @@ function shell() {
     <label class="jb" style="display:inline-block;margin-top:8px">＋ 사진 올리기<input type="file" accept="image/*" multiple id="jup" style="position:absolute;width:1px;height:1px;opacity:0"></label>
     <label class="fl" for="jtx">오늘 있었던 일</label><textarea class="in" id="jtx" maxlength="3000" placeholder="생각나는 대로 적어줘"></textarea>
     <label class="fl" for="jme">찢은 메모지 (먹은 것, 들은 노래, 하고 싶은 말…)</label><textarea class="in" id="jme" maxlength="300" style="min-height:96px"></textarea>
-    <span class="fl">스티커 (3개까지)</span><div class="row" id="jst"></div>
+    <span class="fl">스티커 (하나만)</span><div class="row" id="jst"></div>
     <div class="acts"><span class="msg"></span><button class="jb" data-j="edclose">닫기</button><button class="jb go" data-j="edsave">붙이기</button></div>
   </div></div>
   <div class="ov" id="jno" role="dialog" aria-modal="true"><div class="sheet" style="width:min(380px,100%);background:url(${IMG("postit0")}) center/100% 100%">

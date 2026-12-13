@@ -14,15 +14,17 @@ const W = "url(" + IMG("polaroid") + ") 50% 100%/100% 500%";
 const CODE = {sel: "ICN", nyc: "NYC", dc: "WAS", tor: "YTO"};
 const CNAME = {sel: "SEOUL", nyc: "NEW YORK", dc: "WASHINGTON DC", tor: "TORONTO"};
 const MAPS = {nyc: "map_nyc", dc: "map_dc", tor: "map_tor"};
+const COVER = {nyc: "cover_nyc"};
+const MAG = {nyc: ["mg_liberty", "mg_taxi", "mg_empire"], dc: ["mg_capitol"], tor: ["mg_cntower", "mg_maple"]};
 const CLAB = {sel: "SEOUL", nyc: "NEW YORK, NY", dc: "WASHINGTON, DC", tor: "TORONTO, ON"};
 const CC = {nyc: "#b8483d", dc: "#3d6c9a", tor: "#4f7a4a", sel: "#555"};
 const MON = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"], DOWE = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
 const TAPES = [0,1,2,3,4,5,6,7].map(i => "t" + i);
 const REAL = {f0:"flower0",f1:"flower1",f2:"flower2",f3:"flower3",f4:"flower4",f5:"flower5",f6:"flower6",f7:"flower7",f8:"flower8",f9:"flower9",
   compass:"compass",plane:"plane",clover:"clover",metro:"metro",ltag:"ltag",postcard:"postcard",envelope:"envelope",passport:"passport",
-  ticket:"eph0",tag:"eph1",sleeve:"eph2",bus:"eph3",bow:"eph5",label:"eph6",heart:"",stamp:"stamp",film:"film",clip:"clip"};
+  ticket:"eph0",tag:"eph1",sleeve:"eph2",bus:"eph3",bow:"eph5",label:"eph6",heart:"",stamp:"stamp",film:"film",clip:"clip",liberty:"mg_liberty",taxi:"mg_taxi",empire:"mg_empire",capitol:"mg_capitol",cntower:"mg_cntower",maple:"mg_maple"};
 const SSIZE = {heart:60,ticket:118,tag:84,sleeve:120,bus:70,bow:90,label:118,stamp:60,film:140,clip:34,f3:70,f7:70,f1:88,f9:84,
-  compass:80,plane:110,clover:78,metro:104,ltag:84,postcard:130,envelope:126,passport:84};
+  compass:80,plane:110,clover:78,metro:104,ltag:84,postcard:130,envelope:126,passport:84,liberty:62,taxi:96,empire:56,capitol:100,cntower:62,maple:80};
 const stkImg = (k, seed) => { const f = k === "heart" ? "heart" + hash(seed || k) % 6 : (REAL[k] || "flower" + hash(seed || k) % 10); return `<img src="${IMG(f)}" alt="" style="width:100%">`; };
 const SLOTS = [{top:"12px",right:"24px"},{top:"40%",left:"-18px"},{bottom:"20px",right:"40px"},{top:"64%",right:"-14px"}];
 const WX = {sun:'<circle cx="20" cy="20" r="7"/><path d="M20 4v5M20 31v5M4 20h5M31 20h5M8.5 8.5l3.5 3.5M28 28l3.5 3.5M8.5 31.5l3.5-3.5M28 12l3.5-3.5"/>',
@@ -259,6 +261,27 @@ function css() {
  #jr .pfoot .pn{display:block}
  #jr .prop{display:none}
 }
+#jr .cov{position:relative;margin:-24px -20px 16px}
+#jr .cov.strip{height:130px;background-size:cover;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent);opacity:.95}
+#jr .cov.big{margin:-10px -6px 22px;perspective:900px}
+#jr .cov .cw{animation:jsway 8s ease-in-out infinite;transform-style:preserve-3d}
+@keyframes jsway{0%,100%{transform:rotateY(-3deg) rotateX(2deg)}50%{transform:rotateY(3deg) rotateX(-1deg)}}
+#jr .cov .ci{position:relative;aspect-ratio:4/3.6;background:50% 42%/cover;border-radius:3px;transform:rotateX(var(--rx,6deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out;box-shadow:0 2px 3px rgba(0,0,0,.2),0 22px 34px -8px rgba(40,25,10,.45)}
+#jr .cov .gl{position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at var(--gx,30%) var(--gy,20%),rgba(255,250,235,.35),transparent 55%);mix-blend-mode:soft-light;pointer-events:none}
+#jr .cov .cl{position:absolute;left:50%;bottom:-14px;translate:-50% 0;rotate:-1.5deg;background:#f5eedf;padding:9px 20px 7px;text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.2);white-space:nowrap}
+#jr .cov .cl b{display:block;font:400 21px/1.1 'Special Elite',monospace;letter-spacing:6px;color:#1f1d1a}
+#jr .cov .cl span{display:block;margin-top:3px;font:10.5px 'Special Elite',monospace;letter-spacing:2.5px;color:var(--cc,#7a5a3a)}
+@media(max-width:760px){#jr .cov{margin:-14px -22px 14px}#jr .cov.big{margin:-4px -6px 26px}}
+#jr .jpp{width:30px!important;transform:rotate(-6deg)}
+#jr .ppt{width:min(420px,100%)}
+#jr .board{position:relative;height:150px;margin:8px 0 18px}
+#jr .board .bm{position:absolute;inset:14px 0 0;background:50% 50%/150%;filter:sepia(.18) contrast(.9) brightness(1.05) drop-shadow(0 2px 3px rgba(0,0,0,.2))}
+#jr .board .bl{position:absolute;left:6px;top:0;z-index:2;background:#f5eedf;padding:4px 10px 2px;font:11px 'Special Elite',monospace;letter-spacing:2px;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+#jr .mag{position:absolute;bottom:6px;height:120px;width:auto;padding:0;transform:rotate(var(--r));filter:grayscale(1) brightness(1.15) opacity(.28);transition:filter .3s,transform .3s}
+#jr .mag img{height:100%;width:auto;display:block}
+#jr .mag.on{filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
+#jr .mag.on:active{transform:rotate(var(--r)) scale(1.06)}
+#jr .ci.glb{aspect-ratio:3/3.6;background-position:50% 40%}
 #jr .lb{background:rgba(15,10,6,.9)}
 #jr .lb img{max-width:100%;max-height:calc(100dvh - 60px);display:block;margin:auto;background:#fff;padding:10px 10px 40px}
 @media (prefers-reduced-motion:reduce){#jr *{animation:none!important;transition:none!important}}`;
@@ -369,6 +392,14 @@ function seoulNow() {
   const w = h < 6 ? "새벽" : h < 12 ? "오전" : h < 18 ? "오후" : h < 22 ? "저녁" : "밤";
   return `서울은 지금 ${w} ${h % 12 || 12}시`;
 }
+function coverHTML(i) {
+  const d = DAYS[i], c = COVER[d[1]]; if (!c) return "";
+  const firstDay = i === 0 || DAYS[i - 1][1] !== d[1];
+  if (!firstDay) return `<div class="cov strip" style="background-image:url(${IMG(c)});background-position:50% ${20 + Math.round(rnd(d[0], "cv") * 50)}%" aria-hidden="true"></div>`;
+  let j = i; while (DAYS[j + 1] && DAYS[j + 1][1] === d[1]) j++;
+  const a = pdate(real(d)), b = pdate(real(DAYS[j])), f = x => `${MON[x.getMonth()]} ${x.getDate()}`;
+  return `<div class="cov big"><div class="cw"><div class="ci" style="background-image:url(${IMG(c)})"><span class="gl"></span></div></div><div class="cl"><b>${e2(CNAME[d[1]] || "")}</b><span>${f(a)} — ${f(b)}</span></div></div>`;
+}
 function pageHTML(i, who, side) {
   const d = DAYS[i], dt = pdate(real(d)), e = who ? entryOf(d, who) : null, seed = d[0] + (who || side), first = side === "L";
   const tz = real(d) === tY() && d[1] !== "sel" ? `<span class="tz">${seoulNow()}</span>` : "";
@@ -377,14 +408,14 @@ function pageHTML(i, who, side) {
   const n = who ? photosOf(d, who).length : 0;
   if (who && who !== ME && J.members.includes(ME) && !entryOf(d, ME) && (e || n))
     return `<article class="pg ${side}" style="--cc:${CC[d[1]] || "#7a5a3a"}">${head}<div class="env"><img src="${IMG("envelope")}" alt=""><p>${e2(nameOf(who))}의 편지가 와 있어</p><span>내 일기를 쓰면 열려요</span><button class="jb go" data-j="write">일기 쓰러 가기</button></div>${pf}</article>`;
-  const map = first ? dayMap(i, d[0]) : "";
+  const map = first ? dayMap(i, d[0]) : "", cov = first ? coverHTML(i) : "";
   const pics = who ? picsHTML(i, who, seed, !!map) : "";
   const pass = first ? passHTML(i, seed) : "";
   const title = e && e.title ? (e.tstyle === "tape" ? `<h2 class="tlab" style="--tl:url(${IMG("tape" + [3,4,5,6,7][hash(seed + "tl") % 5])});--r:${((rnd(seed,"tl") - .5) * 4).toFixed(1)}deg"><span>${e2(e.title)}</span></h2>` : `<h2 class="ttl">${e2(e.title)}</h2>`) : "";
   if (!e && !pics) {
     const inner = who === ME ? `<div class="dash"><p>이날 내 페이지가 비어 있어</p><button class="jb go" data-j="write">일기 쓰러 가기</button></div>`
       : !who ? `<div class="dash"><p>짝꿍 자리</p></div>` : `<div><p>${e2(nameOf(who))}는 이날 아직 안 썼어</p></div>`;
-    return `<article class="pg ${side}" style="--cc:${CC[d[1]] || "#7a5a3a"}">${head}${map}${pass}<div class="emp">${inner}</div>${pf}</article>`;
+    return `<article class="pg ${side}" style="--cc:${CC[d[1]] || "#7a5a3a"}">${cov}${head}${map}${pass}<div class="emp">${inner}</div>${pf}</article>`;
   }
   const stk = ((e && e.stickers) || []).slice(0, 1).map((k, j) => {
     const slot = SLOTS[(hash(seed) + j) % SLOTS.length], pos = Object.entries(slot).map(([a, b]) => a + ":" + b).join(";");
@@ -394,7 +425,7 @@ function pageHTML(i, who, side) {
   const ns = notesOf(d, who);
   const notes = ns.length ? `<div class="notes">${ns.map((nt, k) => { const by = nt.id.split(":").slice(3, -1).join(":"); return `<div class="note" style="background-image:url(${IMG("postit" + k % 4)});--r:${((rnd(nt.id, 1) - .5) * 7).toFixed(1)}deg">${e2(nt.codes?.text)}<small>${e2(nameOf(by))}</small>${by === ME ? `<button data-j="delnote" data-id="${e2(nt.id)}" aria-label="떼기">✕</button>` : ""}</div>`; }).join("")}</div>` : "";
   const foot = `<div class="foot">${who === ME ? `<button class="lnk" data-j="write">${e ? "고쳐 쓰기" : "일기 쓰기"}</button>` : ""}${who && who !== ME ? `<button class="lnk" data-j="note" data-who="${e2(who)}">포스트잇 붙이기</button>` : ""}</div>`;
-  return `<article class="pg ${side}" style="--cc:${CC[d[1]] || "#7a5a3a"}">${stk}${head}${title}${map}${pics}${pass}${e && e.text ? `<div class="txt">${e2(e.text)}</div>` : ""}${memo}${notes}${foot}${pf}</article>`;
+  return `<article class="pg ${side}" style="--cc:${CC[d[1]] || "#7a5a3a"}">${cov}${stk}${head}${title}${map}${pics}${pass}${e && e.text ? `<div class="txt">${e2(e.text)}</div>` : ""}${memo}${notes}${foot}${pf}</article>`;
 }
 /* ── 엔딩 ── */
 function endingHTML(side) {
@@ -402,22 +433,25 @@ function endingHTML(side) {
   if (side === "L") {
     const cities = [...new Set(DAYS.map(d => d[1]))].filter(c => MAPS[c]);
     const maps = cities.map(c => { const list = []; DAYS.filter(d => d[1] === c).forEach(d => placesOf(d).forEach(({it}) => list.push({ll: [it[2], it[3]], name: it[1]}))); return mapHTML(c, list, "end" + c, {small: 1, nolabel: 1, tag: CITY[c] ? CITY[c][0] : c}); }).join("");
-    return `<article class="pg L end"><h2 class="ttl">우리의 여행</h2><p class="sub">${md(a)} – ${md(b)} · ${DAYS.length}일</p>${maps}</article>`;
+    const f = x => `${MON[x.getMonth()]} ${x.getDate()}`;
+    return `<article class="pg L end"><div class="cov big"><div class="cw"><div class="ci glb" style="background-image:url(${IMG("cover_end")})"><span class="gl"></span></div></div><div class="cl"><b>OUR TRIP</b><span>${f(a)} — ${f(b)} · ${DAYS.length} DAYS</span></div></div>${maps}</article>`;
   }
   const ph = (MEM || []).slice(0, 30), nP = new Set(DAYS.flatMap(d => placesOf(d).map(p => p.it[1]))).size;
   const nE = Object.keys(BKO).filter(k => k.startsWith("jr:")).length;
   const roll = ph.map((p, k) => `<div class="cr" style="--r:${((rnd(p.path, "c") - .5) * 8).toFixed(1)}deg;margin-left:${Math.round(rnd(p.path, "x") * 30)}%"><img data-path="${e2(p.path)}" alt=""></div>`).join("");
   return `<article class="pg R end"><div class="credits"><div class="roll" style="--n:${Math.max(ph.length, 4)}">${roll}<p class="fin">${DAYS.length}일 · 장소 ${nP}곳<br>사진 ${(MEM || []).length}장 · 일기 ${nE}장<br><br>the end ♡</p></div></div></article>`;
 }
-/* ── 여권 ── */
+/* ── 자석 모으기 ── */
 function passportHTML() {
-  let full = 0;
-  const cells = DAYS.map(d => {
-    const w = J.members.filter(m => entryOf(d, m)).length, need = Math.max(1, J.members.length), dt = pdate(real(d)), k = PSTC[d[1]] ?? 3, c = (PST[k] || [0, 0, "#444"])[2];
-    if (w >= need) full++;
-    return `<div class="pcell${w ? "" : " no"}" style="--r:${((rnd(d[0], "pp") - .5) * 30).toFixed(0)}deg;--o:${w >= need ? .9 : w ? .35 : 0};--c:${c}">${w ? `<img src="${IMG("pstamp" + k)}" alt="">` : ""}<b>${dt.getMonth() + 1}.${dt.getDate()}</b></div>`;
+  const need = Math.max(1, J.members.length), cities = [...new Set(DAYS.map(d => d[1]))].filter(c => MAG[c]);
+  let got = 0, all = 0;
+  const boards = cities.map(c => {
+    const idx = DAYS.map((d, i) => d[1] === c ? i : -1).filter(i => i >= 0), done = idx.filter(i => J.members.filter(m => entryOf(DAYS[i], m)).length >= need).length;
+    const ms = MAG[c], on = done ? Math.max(1, Math.ceil(done / idx.length * ms.length)) : 0; got += on; all += ms.length;
+    const mags = ms.map((m, k) => `<button class="mag${k < on ? " on" : ""}" data-j="goday" data-i="${idx[0]}" style="--r:${((rnd(c + m, "r") - .5) * 18).toFixed(0)}deg;left:${12 + k * (76 / Math.max(1, ms.length))}%" aria-label="${e2(CITY[c] ? CITY[c][0] : c)} 페이지로"><img src="${IMG(m)}" alt=""></button>`).join("");
+    return `<div class="board"><div class="bm" style="background-image:url(${IMG(MAPS[c])});clip-path:${tornCP("bd" + c)}"></div><span class="bl" style="color:${CC[c]}">${e2(CLAB[c] || c)} · ${done}/${idx.length}</span>${mags}</div>`;
   }).join("");
-  return `<h2>우리 여권</h2><p class="hint">둘 다 일기를 쓴 날마다 도장이 찍혀요 · ${full} / ${DAYS.length}</p><div class="pgrid">${cells}</div><div class="acts"><button class="jb" data-j="ppclose">닫기</button></div>`;
+  return `<h2>우리 자석</h2><p class="hint">그 도시에서 둘 다 일기를 쓰면 자석이 붙어요 · ${got} / ${all}</p>${boards}<div class="acts"><button class="jb" data-j="ppclose">닫기</button></div>`;
 }
 
 /* ── render ── */
@@ -570,7 +604,7 @@ async function upload(files) {
 function shell() {
   const el = document.createElement("div"); el.id = "jr";
   el.innerHTML = `${FILTERS}
-  <header class="jt"><button class="jx" data-j="close" aria-label="닫기">×</button><span class="jcity"></span><span class="jdt"></span><span class="jsp"></span><button class="jpp" data-j="pp" aria-label="우리 여권"><img src="${IMG("passport")}" alt=""></button><button class="jb go" data-j="write">일기 쓰기</button><button class="jpen" data-j="write" aria-label="일기 쓰기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3a3530" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg></button></header>
+  <header class="jt"><button class="jx" data-j="close" aria-label="닫기">×</button><span class="jcity"></span><span class="jdt"></span><span class="jsp"></span><button class="jpp" data-j="pp" aria-label="우리 자석"><img src="${IMG("mg_liberty")}" alt=""></button><button class="jb go" data-j="write">일기 쓰기</button><button class="jpen" data-j="write" aria-label="일기 쓰기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3a3530" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg></button></header>
   <nav class="jnav"><button class="jarw" data-j="prev" aria-label="이전 날">‹</button><div class="jday"></div><button class="jarw" data-j="next" aria-label="다음 날">›</button></nav>
   <div class="jtabs"><button data-j="mp" data-i="0"></button><button data-j="mp" data-i="1"></button></div>
   <div class="jw"><img class="prop pp" src="${IMG("compass")}" alt=""><main class="jbook"></main></div>
@@ -600,6 +634,7 @@ function shell() {
     if (a === "mp") { const k = +b.dataset.i; if (k !== (J.mp || 0)) turn(k > (J.mp || 0) ? "next" : "prev"); return; }
     if (a === "write") { if (b.closest(".jt")) { const t = DAYS.findIndex(d => real(d) === tY()); if (t >= 0 && t !== J.di) { J.di = t; render(); } } return openEditor(); }
     if (a === "pp") { el.querySelector("#jpo .sheet").innerHTML = passportHTML(); return el.querySelector("#jpo").classList.add("on"); }
+    if (a === "goday") { el.querySelector("#jpo").classList.remove("on"); J.di = +b.dataset.i; J.mp = 0; render(); J.el.scrollTo({top: 0}); return; }
     if (a === "ppclose") return el.querySelector("#jpo").classList.remove("on");
     if (a === "edclose") return el.querySelector("#jed").classList.remove("on");
     if (a === "edsave") return saveEditor();
@@ -611,6 +646,9 @@ function shell() {
     if (a === "lbclose" && !ev.target.closest("img")) el.querySelector("#jlb").classList.remove("on");
   });
   el.querySelector("#jup").onchange = e => { const f = [...e.target.files]; e.target.value = ""; if (f.length) upload(f); };
+  el.addEventListener("pointermove", e => { const ci = e.target.closest(".cov.big .ci"); if (!ci) return; const r = ci.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    ci.style.setProperty("--ry", ((x - .5) * 16).toFixed(1) + "deg"); ci.style.setProperty("--rx", (6 - (y - .5) * 14).toFixed(1) + "deg"); ci.style.setProperty("--gx", (x * 100).toFixed(0) + "%"); ci.style.setProperty("--gy", (y * 100).toFixed(0) + "%"); });
+  el.addEventListener("pointerout", e => { const ci = e.target.closest && e.target.closest(".cov.big .ci"); if (ci && !ci.contains(e.relatedTarget)) ["--rx", "--ry", "--gx", "--gy"].forEach(p => ci.style.removeProperty(p)); });
   let sx = null, sy = 0;
   el.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" || !e.target.closest(".jbook")) return; sx = e.clientX; sy = e.clientY; });
   el.addEventListener("pointerup", e => { if (sx == null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) turn(dx < 0 ? "next" : "prev"); });

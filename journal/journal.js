@@ -40,7 +40,7 @@ function css() {
   l.href = "https://fonts.googleapis.com/css2?family=Hi+Melody&family=Gaegu:wght@400;700&display=swap"; document.head.append(l);
   const s = document.createElement("style"); s.id = "jr-css";
   s.textContent = `
-#jr{position:fixed;inset:0;z-index:80;overflow:auto;-webkit-overflow-scrolling:touch;color:#38383d;font-family:'Hi Melody',cursive;--lead:#38383d;
+#jr{position:fixed;inset:0;z-index:80;overflow:auto;-webkit-overflow-scrolling:touch;color:#222226;font-family:'Hi Melody',cursive;--lead:#222226;
  background:linear-gradient(rgba(0,0,0,.04),rgba(0,0,0,.04)),url(${IMG("desk").replace(".webp",".jpg")}) center/cover fixed #b88a5f;opacity:0;transition:opacity .25s}
 #jr.on{opacity:1}
 #jr *{box-sizing:border-box;min-width:0}
@@ -67,9 +67,9 @@ function css() {
 #jr .pg.L{padding:44px 40px 56px 58px;border-image-source:url(${IMG("pageL2")});border-image-slice:70 40 70 50 fill;border-image-width:84px 48px 84px 60px}
 #jr .pg.R{padding:44px 128px 56px 44px;border-image-source:url(${IMG("pageR2")});border-image-slice:70 110 70 30 fill;border-image-width:84px 132px 84px 36px}
 #jr .ph{display:flex;align-items:center;gap:12px;margin-bottom:6px}
-#jr .stamp{display:inline-flex;gap:6px;align-items:baseline;color:#6c665e;filter:url(#jpencil);font:18px 'Hi Melody'}
-#jr .stamp b{font:400 26px/1 'Hi Melody';color:#38383d}
-#jr .who{font:24px/1 'Hi Melody';color:#6c665e}
+#jr .stamp{display:inline-flex;gap:6px;align-items:baseline;color:#4a453e;filter:url(#jpencil);font:18px 'Hi Melody'}
+#jr .stamp b{font:400 26px/1 'Hi Melody';color:#222226}
+#jr .who{font:24px/1 'Hi Melody';color:#4a453e}
 #jr .wx{margin-left:auto;width:34px;height:34px}
 #jr .who,#jr .ttl,#jr .txt,#jr .torn,#jr .cap,#jr .tag,#jr .note,#jr .emp p,#jr .wx,#jr .pw,#jr .sub{filter:url(#jpencil)}
 #jr .tlab{display:inline-block;margin:12px 0 6px -10px;padding:14px 34px 12px;background:var(--tl) center/100% 100%;transform:rotate(var(--r));max-width:100%}
@@ -77,9 +77,9 @@ function css() {
 #jr .R .tlab span{font:700 28px/1.15 'Gaegu'}
 #jr .ttl{margin:8px 0 2px;font:400 42px/1.1 'Hi Melody'}
 #jr .R .ttl{font:700 34px/1.1 'Gaegu'}
-#jr .sub{font:21px/1.3 'Hi Melody';color:#6c665e;margin:2px 0 0}
+#jr .sub{font:21px/1.3 'Hi Melody';color:#4a453e;margin:2px 0 0}
 #jr .txt{font:26px/34px 'Hi Melody';white-space:pre-wrap;overflow-wrap:anywhere}
-#jr .R .txt{font:400 22px/32px 'Gaegu';color:#303035}
+#jr .R .txt{font:400 22px/32px 'Gaegu';color:#1c1c20}
 #jr .bw{position:relative;margin:24px 4px 18px}
 #jr .mapbit{position:absolute;z-index:0;inset:-14px -10px auto auto;width:62%;height:70%;opacity:.95;filter:drop-shadow(0 2px 3px rgba(0,0,0,.22));background-repeat:no-repeat;clip-path:polygon(2% 4%,30% 0,62% 3%,98% 0,100% 40%,97% 72%,100% 97%,60% 100%,28% 96%,0 100%,3% 60%,0 30%)}
 #jr .blk{position:relative;z-index:1;margin:0;padding:9px;background:#fbfaf5;transform:rotate(var(--r));box-shadow:0 1px 2px rgba(0,0,0,.12),0 6px 14px -8px rgba(0,0,0,.35)}
@@ -122,7 +122,7 @@ function css() {
 #jr .note small{display:block;margin-top:6px;font:15px 'Hi Melody';opacity:.7}
 #jr .note button{position:absolute;top:2px;right:4px;width:32px;height:32px;opacity:.5}
 #jr .foot{display:flex;gap:6px;flex-wrap:wrap;margin-top:26px}
-#jr .lnk{color:#5c574f;text-decoration:underline wavy rgba(70,70,75,.5) 1px;text-underline-offset:5px;min-height:44px;padding:0 8px;font:19px 'Hi Melody'}
+#jr .lnk{color:#3d3832;text-decoration:underline wavy rgba(70,70,75,.5) 1px;text-underline-offset:5px;min-height:44px;padding:0 8px;font:19px 'Hi Melody'}
 #jr .emp{display:grid;place-items:center;text-align:center;min-height:380px}
 #jr .emp p{font:28px/1.25 'Hi Melody';margin:0 0 16px}
 #jr .dash{padding:38px 22px;width:min(330px,100%);background:${W};transform:rotate(-1.5deg);filter:drop-shadow(0 3px 4px rgba(0,0,0,.22))}
@@ -164,8 +164,8 @@ function css() {
 #jr .ov.on{display:grid}
 #jr .sheet{background:url(${IMG("pageL")}) center/100% 100%;width:min(600px,100%);padding:30px 30px 24px;filter:drop-shadow(0 20px 24px rgba(0,0,0,.45));max-height:calc(100dvh - 32px);overflow:auto}
 #jr .sheet h2{margin:0 0 10px;font:400 34px/1 'Hi Melody';filter:url(#jpencil)}
-#jr .fl{display:block;font:19px 'Hi Melody';color:#6c665e;margin:16px 0 4px}
-#jr .in{width:100%;font:18px 'Hi Melody';color:#38383d;background:transparent;border:0;border-bottom:1.5px solid rgba(70,70,75,.35);padding:8px 2px;min-height:44px}
+#jr .fl{display:block;font:19px 'Hi Melody';color:#4a453e;margin:16px 0 4px}
+#jr .in{width:100%;font:18px 'Hi Melody';color:#222226;background:transparent;border:0;border-bottom:1.5px solid rgba(70,70,75,.35);padding:8px 2px;min-height:44px}
 #jr .in.big{font:28px/1.1 'Hi Melody'}
 #jr textarea.in{min-height:170px;resize:vertical;font:21px/32px 'Hi Melody';background-image:repeating-linear-gradient(transparent 0 31px,rgba(120,110,95,.35) 31px 32px);background-attachment:local;border:0;padding-top:0}
 #jr .row{display:flex;gap:8px;flex-wrap:wrap}
@@ -173,15 +173,15 @@ function css() {
 #jr .chip[aria-pressed=true]{opacity:1;background:url(${IMG("scrap0")}) 50% 50%/300%;transform:rotate(-3deg) scale(1.06)}
 #jr .chip img{width:42px;height:42px;object-fit:contain}#jr .chip svg{width:32px;height:32px}
 #jr .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:22px;align-items:center}
-#jr .acts .msg{margin-right:auto;font-size:17px;color:#6c665e}
-#jr .hint{font:18px/1.35 'Hi Melody';color:#6c665e;margin:6px 0 0}
+#jr .acts .msg{margin-right:auto;font-size:17px;color:#4a453e}
+#jr .hint{font:18px/1.35 'Hi Melody';color:#4a453e;margin:6px 0 0}
 #jr .lb{background:rgba(15,10,6,.9)}
 #jr .lb img{max-width:100%;max-height:calc(100dvh - 60px);display:block;margin:auto;background:#fff;padding:10px 10px 40px}
 @media (prefers-reduced-motion:reduce){#jr *{animation:none!important;transition:none!important}}`;
   document.head.append(s);
 }
 
-const FILTERS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="jpencil" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5 0 0 0 1.45" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="g"/><feDisplacementMap in="g" in2="n" scale="1.3" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="jink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" seed="8" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.6 0 0 0 2.05" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="g"/><feDisplacementMap in="g" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`;
+const FILTERS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="jpencil" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5 0 0 0 1.75" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="g"/><feDisplacementMap in="g" in2="n" scale="1.3" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="jink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" seed="8" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.6 0 0 0 2.05" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="g"/><feDisplacementMap in="g" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`;
 
 /* ── data ── */
 const real = d => sd(d[0]);

@@ -40,7 +40,7 @@ export async function mountGlobe(el, opt) {
   R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
   const fit = () => { const hf = 2 * Math.atan(Math.tan(16 * Math.PI / 180) * C.aspect), f = Math.min(hf, 32 * Math.PI / 180); return 1.18 / Math.sin(f / 2); };
   let dist = fit() * (opt.zoom || 1); C.position.set(0, 0, dist);
-  S.add(new T.HemisphereLight(0xfffaf0, 0xb8a88f, 2.0));
+  const hemi = new T.HemisphereLight(0xfffaf0, 0xb8a88f, 2.0); S.add(hemi);
   const sun = new T.DirectionalLight(0xfff4e2, 1.6); sun.position.set(-3, 2.5, 4); S.add(sun); S.add(sun.target);
   sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -.0004; Object.assign(sun.shadow.camera, {left: -.16, right: .16, top: .16, bottom: -.16, near: .01, far: 3});
 
@@ -104,10 +104,12 @@ float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i)
   cv.addEventListener("pointermove", e => { if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
     if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (B) { B.d = Math.max(.25, Math.min(1.2, B.d0 * pinch0 / d)); return; } dist = Math.min(fit() * 1.6, Math.max(1.5, dist0 * pinch0 / d)); return; }
     if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; drag = [e.clientX, e.clientY]; moved += Math.abs(dx) + Math.abs(dy);
-    if (B) { B.yaw -= dx * .006; B.tilt = Math.max(.35, Math.min(1.2, B.tilt + dy * .004)); return; }
+    if (B) { B.user = true; B.yaw -= dx * .006; B.tilt = Math.max(.35, Math.min(1.2, B.tilt + dy * .004)); return; }
     const k = .0024 * (dist - 1) / 2.4; vy = dx * k; vx = dy * k; ry += vy; rx = Math.max(-1.4, Math.min(1.4, rx + vx)); });
   const up = e => { ptrs.delete(e.pointerId);
     if (drag && moved < 8 && !B) pick(e);
+    else if (drag && moved < 8 && B && B.D.doll) { const r = cv.getBoundingClientRect(), rc = new T.Raycaster(); rc.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), C);
+      if (rc.intersectObject(B.D.doll, true).length) B.D.poke(); }
     drag = null; };
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", e => { ptrs.delete(e.pointerId); drag = null; });
   cv.addEventListener("wheel", e => { e.preventDefault(); auto = false; if (B) { B.d = Math.max(.25, Math.min(1.2, B.d * (1 + e.deltaY * .001))); return; } dist = Math.min(fit() * 1.6, Math.max(1.5, dist * (1 + e.deltaY * .0012))); }, {passive: false});
@@ -123,16 +125,18 @@ float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i)
   const homePos = new T.Vector3(), lookCur = new T.Vector3();
   function burstCam(now) {
     const dt = Math.min(.1, (now - (burstCam.last || now)) / 1000); burstCam.last = now;
-    if (B) { camK = Math.min(1, camK + dt / 1.5); B.holder.getWorldPosition(cw); }
+    if (B && B.rf) { const u = Math.min(1, (now - B.rf.ts) / 1100), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; rx = B.rf.rx0 + (B.rf.rx1 - B.rf.rx0) * e; ry = B.rf.ry0 + (B.rf.ry1 - B.rf.ry0) * e; apply(); if (u >= 1) B.rf = null; }
+    if (B) { camK = Math.min(1, camK + dt / 1.9); B.holder.getWorldPosition(cw);
+      if (B.t0 && !B.user) B.yaw = B.yaw0 + Math.sin((now - B.t0) / 1000 * .22) * .2; } // 다 올라오면 천천히 둘러보기
     else { camK = Math.max(0, camK - dt / 1.1); }
-    const k = camK * camK * (3 - 2 * camK);
+    const k = camK < .5 ? 4 * camK * camK * camK : 1 - Math.pow(-2 * camK + 2, 3) / 2;
     if (B || Bold) { (B || Bold).holder.getWorldPosition(cw); nW.copy(cw).normalize(); uW.set(0, 1, 0).addScaledVector(nW, -nW.y).normalize(); eW.crossVectors(uW, nW);
       const st = B || Bold; const dir = new T.Vector3().addScaledVector(nW, Math.cos(st.tilt)).addScaledVector(uW, -Math.sin(st.tilt) * Math.cos(st.yaw)).addScaledVector(eW, Math.sin(st.tilt) * Math.sin(st.yaw));
       tp.copy(cw).addScaledVector(dir, st.d); tl.copy(cw).addScaledVector(nW, .012);
       homePos.set(0, 0, dist);
       C.position.lerpVectors(homePos, tp, k); lookCur.lerpVectors(new T.Vector3(), tl, k); up0.set(0, 1, 0).lerp(nW, k).normalize(); C.up.copy(up0); C.lookAt(lookCur);
       const sh = (opt.shift || .16) * k; if (sh > .001) C.setViewOffset(W(), H(), 0, H() * sh, W(), H()); else C.clearViewOffset(); deco.forEach(o => o.visible = k < .3);
-      sun.position.copy(cw).addScaledVector(nW, .7).addScaledVector(uW, .35).addScaledVector(eW, -.35); sun.target.position.copy(cw); sun.castShadow = k > .5;
+      sun.position.copy(cw).addScaledVector(nW, .7).addScaledVector(uW, .35).addScaledVector(eW, -.35); sun.target.position.copy(cw); sun.castShadow = k > .5; hemi.intensity = 2.0 + k * .9; sun.intensity = 1.6 - k * .45; // 그림자는 은은하게
       if (B && k >= 1 && !B.t0) B.t0 = now;
       if (B && B.t0 && Dmod) Dmod.tick((now - B.t0) / 1000 * (window.__burstSlow || 1));
       if (!B && camK <= 0 && Bold) { C.clearViewOffset(); deco.forEach(o => o.visible = true); Bold.D.dispose(); Bold.holder.removeFromParent(); Bold = null; sun.position.set(-3, 2.5, 4); sun.target.position.set(0, 0, 0); sun.castShadow = false; picks.forEach(p => p.visible = true); }
@@ -153,9 +157,10 @@ float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i)
     try { holder.traverse(o => { const ms = o.material ? [].concat(o.material) : []; ms.forEach(m => m.map && R.initTexture(m.map)); }); if (R.compileAsync) await R.compileAsync(holder, C, S); } catch (e) {} // 줌 들어가기 전에 미리 준비
     G.add(holder); Dmod = D;
     // 지구본을 도시가 정면에 오게 돌리고 고정
-    auto = false; vx = vy = 0; ry = -(lng + 90) * Math.PI / 180; rx = lat * Math.PI / 180 * .85; apply();
+    auto = false; vx = vy = 0; let ry1 = -(lng + 90) * Math.PI / 180; const rx1 = lat * Math.PI / 180 * .85; ry1 += Math.round((ry - ry1) / (Math.PI * 2)) * Math.PI * 2; // 지구본을 부드럽게 돌려서 도시를 앞으로
+    const rf = {rx0: rx, ry0: ry, rx1, ry1, ts: performance.now()};
     picks.forEach(p => p.visible = false); burstCam.last = performance.now();
-    B = {holder, D, yaw: opt2.yaw ?? .35, tilt: .95, d: .62, d0: .62, t0: 0};
+    B = {holder, D, rf, yaw: opt2.yaw ?? .35, yaw0: opt2.yaw ?? .35, tilt: .95, d: .62, d0: .62, t0: 0, user: false};
   }
   function unburst(now) { if (!B) return; Bold = B; B = null; burstCam.last = performance.now(); if (now) { camK = 0; burstCam(performance.now()); } }
   const wp = new T.Vector3(), cd = new T.Vector3();

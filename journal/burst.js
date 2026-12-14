@@ -154,7 +154,7 @@ export async function buildDiorama(TT, opt) {
       const [a, r, v] = f.flat[i], rr = rimAt(a), L = rr * FL * f.pl, s = v * L, s0 = L * (1 - k), cl = f.cz * L;
       let dx = 0, dy = 0; const n = 12;
       for (let j = 0; j < n; j++) { const sg = (j + .5) / n * s, al = f.max * clamp01((sg - s0) / cl) * Math.min(1, k * 3); dx += Math.cos(al) * s / n; dy += Math.sin(al) * s / n; }
-      const ra = rr - dx, X = Math.cos(a) * ra, Z = Math.sin(a) * ra; p.setXYZ(i, X, Math.max(.004, dy * .85) + .002 - cv(X, Z), Z);
+      const ra = rr - dx, X = Math.cos(a) * ra, Z = Math.sin(a) * ra; p.setXYZ(i, X, Math.max(GLOBE ? .009 : .004, dy * .85) + .002 - cv(X, Z), Z);
     }
     p.needsUpdate = true; f.g.computeVertexNormals();
   }
@@ -170,10 +170,10 @@ export async function buildDiorama(TT, opt) {
   if (!GLOBE) { pit = new T.Mesh(new T.CylinderGeometry(R0 * 1.1, R0 * 1.1, 2, 48, 1, true), new T.MeshStandardMaterial({color: 0x3a3128, side: T.BackSide, roughness: 1})); pit.position.y = -1.0; S.add(pit); }
   else { const g = new T.RingGeometry(.001, 1, 96, 14); g.rotateX(-Math.PI / 2); // 안쪽까지 촘촘해야 지구본 곡면 위로 덮임
     { const p = g.attributes.position; for (let k = 0; k < p.count; k++) { const x = p.getX(k), z = p.getZ(k), a = Math.atan2(z, x), r = Math.hypot(x, z) * (rimAt(a) - .01); p.setXYZ(k, Math.cos(a) * r, 0, Math.sin(a) * r); } } const p = g.attributes.position; for (let k = 0; k < p.count; k++) p.setY(k, .003 - cv(p.getX(k), p.getZ(k)));
-    pit = new T.Mesh(g, new T.MeshBasicMaterial({color: 0x2e241b, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4})); pit.renderOrder = 2; S.add(pit); }
+    pit = new T.Mesh(g, new T.MeshBasicMaterial({color: 0x2e241b, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1})); pit.renderOrder = 2; S.add(pit); }
   if (GLOBE) { // 구멍 둘레 그림자 (깊이감)
     const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d"), gr = x.createRadialGradient(128, 128, 128 * .44, 128, 128, 128);
-    gr.addColorStop(0, "rgba(40,28,16,0)"); gr.addColorStop(.02, "rgba(40,28,16,.5)"); gr.addColorStop(.18, "rgba(40,28,16,.26)"); gr.addColorStop(.5, "rgba(40,28,16,.08)"); gr.addColorStop(1, "rgba(40,28,16,0)");
+    gr.addColorStop(0, "rgba(40,28,16,0)"); gr.addColorStop(.015, "rgba(40,28,16,.22)"); gr.addColorStop(.1, "rgba(40,28,16,.1)"); gr.addColorStop(.35, "rgba(40,28,16,.03)"); gr.addColorStop(1, "rgba(40,28,16,0)");
     x.fillStyle = gr; x.fillRect(0, 0, 256, 256); const t = new T.CanvasTexture(c);
     const g = new T.PlaneGeometry(R0 * 4.4, R0 * 4.4, 24, 24); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let k = 0; k < p.count; k++) p.setY(k, .0015 - cv(p.getX(k), p.getZ(k)));
     const ao = new T.Mesh(g, new T.MeshBasicMaterial({map: t, transparent: true, depthWrite: false})); ao.renderOrder = 1; S.add(ao); ao.userData.ao = 1; var AO = ao; AO.material.opacity = 0; }
@@ -243,15 +243,17 @@ export async function buildDiorama(TT, opt) {
       bits.push({m, x: Math.cos(a) * r, z: Math.sin(a) * r, vx: Math.cos(a) * (.4 + rand() * .9), vz: Math.sin(a) * (.4 + rand() * .9), vy: 1.4 + rand() * 1.8, t0: .15 + rand() * .45, sp: [rand() * 9, rand() * 9, rand() * 9]}); } }
   const TEAR = 1.1, RISE = [.9, 2.0], GROW = [1.4, 3.4], TOP = GLOBE ? (city ? .07 : .03) : 0;
   function tick(t) {
-    if (GLOBE) { const o = clamp01((t - .35) / .4) * .92; pit.visible = o > .01; pit.material.opacity = o; if (AO) AO.material.opacity = clamp01((t - .3) / .8); }
+    if (GLOBE) { const o = clamp01((t - .35) / .4) * .92 * (city ? 1 - clamp01((t - 1.95) / .25) : 1); pit.visible = o > .01; pit.material.opacity = o; if (AO) AO.material.opacity = clamp01((t - 1.6) / 1.2); }
     if (t < TEAR + .2) flaps.forEach(f => bend(f, clamp01(t / TEAR)));
     for (const q of bits) { const u = t - q.t0; if (u < 0 || u > 2.2) { q.m.visible = false; continue; } q.m.visible = true;
       let y = q.vy * u - 2.6 * u * u; const X = q.x + q.vx * u, Z = q.z + q.vz * u, gnd = .004 - cv(X, Z); if (y < gnd) y = gnd;
       q.m.position.set(X, Math.max(gnd, y), Z); const sp = y > gnd + .01 ? u * 7 : 1.4; q.m.rotation.set(q.sp[0] + sp, q.sp[1] + sp * .7, y > gnd + .01 ? q.sp[2] + sp * 1.3 : 0); if (y <= gnd + .001) q.m.rotation.x = 0; }
     if (center.visible) { const k = clamp01(t / (GLOBE ? .45 : TEAR * .8)); center.position.y = .003 - k * k * 1.2; center.rotation.z = k * .5; center.material.opacity = 1 - k; if (k >= 1) center.visible = false; }
     const rk = ease.back(clamp01((t - RISE[0]) / (RISE[1] - RISE[0]))); plat.position.y = -1.3 + rk * (1.3 + TOP); plat.visible = rk > 0;
-    if (city && t < GROW[1] + .6) { const k = ease.back(clamp01((t - (GLOBE ? 1.75 : GROW[0])) / 1.1)); city.scale.set(1, Math.max(.0001, k), 1); }
-    if (doll && t < GROW[1] + 1.6) { const k = ease.back(clamp01((t - 2.75) / .7)); doll.visible = t > 2.7; doll.rotation.x = (1 - k) * -Math.PI / 2; const sm = doll.userData.sh; if (sm) { sm.visible = doll.visible; sm.material.opacity = clamp01(k); } }
+    if (city && t < GROW[1] + .6) { const k = ease.back(clamp01((t - (GLOBE ? 2.0 : GROW[0])) / 1.1)); city.scale.set(1, Math.max(.0001, k), 1); }
+    lastT = t;
+    if (doll && doll.userData.p0 != null) { const u = t - doll.userData.p0; if (u < 1.4) { const d = Math.exp(-u * 3.2); doll.rotation.z = Math.sin(u * 22) * .16 * d; doll.position.y = .01 + Math.max(0, Math.sin(u * 9)) * .12 * d; } else { doll.rotation.z = 0; doll.position.y = .01; doll.userData.p0 = null; } }
+    if (doll && t < GROW[1] + 1.6) { const k = ease.back(clamp01((t - 3.0) / .7)); doll.visible = t > 2.95; doll.rotation.x = (1 - k) * -Math.PI / 2; const sm = doll.userData.sh; if (sm) { sm.visible = doll.visible; sm.material.opacity = clamp01(k); } }
     if (!city && t < GROW[1] + .6) {
       bl.forEach((b, i) => { const k = ease.back(clamp01((t - GROW[0] - b.d * .45 - (i % 7) * .02) / .55)); Sc.set(b.w, Math.max(.0001, b.h * k), b.dz); V.set(b.x, b.h * k / 2, b.z); M4.compose(V, Q, Sc); im.setMatrixAt(i, M4); });
       im.instanceMatrix.needsUpdate = true;
@@ -260,8 +262,8 @@ export async function buildDiorama(TT, opt) {
       stands.forEach((s, i) => { const k = ease.back(clamp01((t - GROW[0] - 1 - i * .2) / .6)); s.rotation.x = (1 - k) * -Math.PI / 2; });
     }
   }
-  tick(0);
-  return {root: S, tick, dispose() { S.traverse(o => { if (o.geometry) o.geometry.dispose(); }); S.removeFromParent(); }};
+  let lastT = 0; tick(0);
+  return {root: S, tick, doll, poke() { if (doll && doll.visible) doll.userData.p0 = lastT; }, dispose() { S.traverse(o => { if (o.geometry) o.geometry.dispose(); }); S.removeFromParent(); }};
 }
 
 export async function mountBurst(el, opt) {

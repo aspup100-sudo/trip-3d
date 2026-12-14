@@ -110,32 +110,32 @@ export async function buildDiorama(TT, opt) {
     g.setAttribute("uv", new T.BufferAttribute(u, 2)); const m = new T.Mesh(g, pmat); m.receiveShadow = true; S.add(m);
   }
   // 조각: 테두리에서 가운데까지의 쐐기, 테두리를 축으로 말려 올라감
-  const flaps = [], SEGU = 6, SEGV = 14;
+  const flaps = [], SEGU = 6, SEGV = 16, FL = GLOBE ? .36 : .5;
   for (let i = 0; i < N; i++) {
     const a0 = rim[i][0], a1 = rim[(i + 1) % N][0] + (i === N - 1 ? Math.PI * 2 : 0);
     const g = new T.BufferGeometry(), cnt = (SEGU + 1) * (SEGV + 1), pos = new Float32Array(cnt * 3), uvs = new Float32Array(cnt * 2), idx = [];
     const flat = [];
     for (let v = 0; v <= SEGV; v++) for (let u = 0; u <= SEGU; u++) {
-      const a = a0 + (a1 - a0) * (u / SEGU), r = rimAt(a) * (1 - .5 * v / SEGV), x = Math.cos(a) * r, z = Math.sin(a) * r;
+      const a = a0 + (a1 - a0) * (u / SEGU), r = rimAt(a) * (1 - FL * v / SEGV), x = Math.cos(a) * r, z = Math.sin(a) * r;
       flat.push([a, r, v / SEGV]); const [s, t] = uv(x, z); const k = v * (SEGU + 1) + u; uvs[k * 2] = s; uvs[k * 2 + 1] = t;
     }
     for (let v = 0; v < SEGV; v++) for (let u = 0; u < SEGU; u++) { const k = v * (SEGU + 1) + u; idx.push(k, k + SEGU + 1, k + 1, k + 1, k + SEGU + 1, k + SEGU + 2); }
     g.setAttribute("position", new T.BufferAttribute(pos, 3)); g.setAttribute("uv", new T.BufferAttribute(uvs, 2)); g.setIndex(idx);
     const m = new T.Mesh(g, pmat); m.castShadow = true; m.receiveShadow = true; S.add(m);
-    flaps.push({m, g, flat, delay: rand() * .25, max: Math.PI * (1.02 + rand() * .1), cz: .22 + rand() * .12});
+    flaps.push({m, g, flat, delay: rand() * .25, max: Math.PI * (1.02 + rand() * .1), cz: GLOBE ? .32 + rand() * .1 : .44 + rand() * .24});
   }
-  function bend(f, t) { // t 0..1
-    const th = f.max * ease.out(clamp01((t - f.delay) / (1 - f.delay))), p = f.g.attributes.position;
-    for (let k = 0; k < f.flat.length; k++) {
-      const [a, r, v] = f.flat[k], rr = rimAt(a), L = rr * .5, s = v * L; // s: 테두리에서 안쪽으로 거리
-      // 호를 따라 적분: 각도 α(σ)=th*σ/L → 안쪽(-)과 위(+)로
-      let dx = 0, dy = 0; const n = 10; for (let j = 0; j < n; j++) { const sg = (j + .5) / n * s, al = th * Math.min(1, sg / (f.cz * 2 * L)); dx += Math.cos(al) * s / n; dy += Math.sin(al) * s / n; }
-      const ra = rr - dx, X = Math.cos(a) * ra, Z = Math.sin(a) * ra; p.setXYZ(k, X, Math.max(.004, dy * .85) + .002 - cv(X, Z), Z);
+  function bend(f, t) { // 끝(가운데 쪽)부터 말려 올라가며 테두리 쪽으로 굴러감
+    const k = ease.io(clamp01((t - f.delay) / (1 - f.delay))), p = f.g.attributes.position;
+    for (let i = 0; i < f.flat.length; i++) {
+      const [a, r, v] = f.flat[i], rr = rimAt(a), L = rr * FL, s = v * L, s0 = L * (1 - k), cl = f.cz * L;
+      let dx = 0, dy = 0; const n = 12;
+      for (let j = 0; j < n; j++) { const sg = (j + .5) / n * s, al = f.max * clamp01((sg - s0) / cl) * Math.min(1, k * 3); dx += Math.cos(al) * s / n; dy += Math.sin(al) * s / n; }
+      const ra = rr - dx, X = Math.cos(a) * ra, Z = Math.sin(a) * ra; p.setXYZ(i, X, Math.max(.004, dy * .85) + .002 - cv(X, Z), Z);
     }
     p.needsUpdate = true; f.g.computeVertexNormals();
   }
   flaps.forEach(f => bend(f, 0));
-  let center; { const sh = new T.Shape(); for (let k = 0; k <= 90; k++) { const a = k / 90 * Math.PI * 2, r = rimAt(a) * .5 + .01; k ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+  let center; { const sh = new T.Shape(); for (let k = 0; k <= 90; k++) { const a = k / 90 * Math.PI * 2, r = rimAt(a) * (1 - FL) + .01; k ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
     const g = new T.ShapeGeometry(sh, 4); g.rotateX(-Math.PI / 2); const p = g.attributes.position, u = new Float32Array(p.count * 2); for (let k = 0; k < p.count; k++) { const [a, b] = uv(p.getX(k), p.getZ(k)); u[k * 2] = a; u[k * 2 + 1] = b; }
     for (let k = 0; k < p.count; k++) p.setY(k, p.getY(k) - cv(p.getX(k), p.getZ(k)));
     g.setAttribute("uv", new T.BufferAttribute(u, 2)); const cm = paperBack(new T.MeshStandardMaterial({map: surf, roughness: .95, side: T.DoubleSide, transparent: true}));
@@ -146,10 +146,10 @@ export async function buildDiorama(TT, opt) {
   if (!GLOBE) { pit = new T.Mesh(new T.CylinderGeometry(R0 * 1.1, R0 * 1.1, 2, 48, 1, true), new T.MeshStandardMaterial({color: 0x3a3128, side: T.BackSide, roughness: 1})); pit.position.y = -1.0; S.add(pit); }
   else { const sh = new T.Shape(); for (let k = 0; k <= 120; k++) { const a = k / 120 * Math.PI * 2, r = rimAt(a) - .01; k ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
     const g = new T.ShapeGeometry(sh, 6); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let k = 0; k < p.count; k++) p.setY(k, .003 - cv(p.getX(k), p.getZ(k)));
-    pit = new T.Mesh(g, new T.MeshBasicMaterial({color: 0x2c241c})); S.add(pit); }
+    pit = new T.Mesh(g, new T.MeshBasicMaterial({color: 0x4a3c2e, transparent: true, opacity: 0})); S.add(pit); }
   const plat = new T.Group(); S.add(plat);
   const gt = groundTexture(opt.city, R0);
-  const disc = new T.Mesh(new T.CylinderGeometry(R0 * 1.14, R0 * 1.08, .22, 64), [new T.MeshStandardMaterial({color: 0x7a6a55, roughness: 1}), new T.MeshStandardMaterial({map: gt, roughness: .95}), new T.MeshStandardMaterial({color: 0x6a5a48})]);
+  const disc = new T.Mesh(new T.CylinderGeometry(R0 * (GLOBE ? 1.0 : 1.14), R0 * (GLOBE ? .96 : 1.08), .22, 64), [new T.MeshStandardMaterial({color: 0x7a6a55, roughness: 1}), new T.MeshStandardMaterial({map: gt, roughness: .95}), new T.MeshStandardMaterial({color: 0x6a5a48})]);
   disc.position.y = -.122; disc.receiveShadow = true; plat.add(disc);
   for (const [x, z, w, d] of cfg.water || []) { // 물
     const sh = new T.Shape(); sh.moveTo(x, z); sh.lineTo(x + w, z); sh.lineTo(x + w, z + d); sh.lineTo(x, z + d);
@@ -185,9 +185,9 @@ export async function buildDiorama(TT, opt) {
         const k = md.h / sz.y; o.scale.setScalar(k); o.position.set(md.x, -box.min.y * k, md.z); o.rotation.y = md.ry || 0; shadowy(o); plat.add(o); lms.push(o); } } catch (e) {}
   }
 
-  const TEAR = .9, RISE = [.75, 1.9], GROW = [1.3, 3.3], TOP = GLOBE ? .03 : 0;
+  const TEAR = 1.1, RISE = [.9, 2.0], GROW = [1.4, 3.4], TOP = GLOBE ? .03 : 0;
   function tick(t) {
-    if (GLOBE) pit.visible = t > .02;
+    if (GLOBE) { const o = clamp01((t - .55) / .5) * .85; pit.visible = o > .01; pit.material.opacity = o; }
     if (t < TEAR + .2) flaps.forEach(f => bend(f, clamp01(t / TEAR)));
     if (center.visible) { const k = clamp01(t / (TEAR * .8)); center.position.y = .003 - k * k * 1.2; center.rotation.z = k * .5; center.material.opacity = 1 - k; if (k >= 1) center.visible = false; }
     const rk = ease.back(clamp01((t - RISE[0]) / (RISE[1] - RISE[0]))); plat.position.y = -1.3 + rk * (1.3 + TOP); plat.visible = rk > 0;

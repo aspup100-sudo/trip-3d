@@ -17,7 +17,7 @@ const MAPS = {nyc: "map_nyc", dc: "map_dc", tor: "map_tor"};
 const COVER = {nyc: "cover_nyc"}, SHOW_COVER = false;
 const BURST = {};
 const MODELS = {};
-const CITYGLB = {}; // 예: {nyc: "nyc.glb"} → journal/models/nyc.glb // 예: {nyc: [{file: "liberty.glb", x: -1, z: .9, h: .6}]}
+const CITYGLB = {nyc: "nyc.glb", tor: "tor.glb", dc: "dc.glb"}; // 예: {nyc: "nyc.glb"} → journal/models/nyc.glb // 예: {nyc: [{file: "liberty.glb", x: -1, z: .9, h: .6}]}
 const C3D = {nyc: [40.7527, -73.9772, 30], dc: [38.8893, -77.0198, 80], tor: [43.6426, -79.3871, 330]};
 const CLL = {sel: [37.56, 126.98], nyc: [40.71, -74.0], dc: [38.9, -77.04], tor: [43.65, -79.38]};
 const MOFF = {nyc: [40.4, -68.5], dc: [35.4, -79.5], tor: [46.6, -84]};

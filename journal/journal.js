@@ -15,6 +15,10 @@ const CODE = {sel: "ICN", nyc: "NYC", dc: "WAS", tor: "YTO"};
 const CNAME = {sel: "SEOUL", nyc: "NEW YORK", dc: "WASHINGTON DC", tor: "TORONTO"};
 const MAPS = {nyc: "map_nyc", dc: "map_dc", tor: "map_tor"};
 const COVER = {nyc: "cover_nyc"};
+const BURST = {};
+const C3D = {nyc: [40.7527, -73.9772, 30], dc: [38.8893, -77.0198, 80], tor: [43.6426, -79.3871, 330]};
+const CLL = {sel: [37.56, 126.98], nyc: [40.71, -74.0], dc: [38.9, -77.04], tor: [43.65, -79.38]};
+const MOFF = {nyc: [40.4, -68.5], dc: [35.4, -79.5], tor: [46.6, -84]};
 const MAG = {nyc: ["mg_liberty", "mg_taxi", "mg_empire"], dc: ["mg_capitol"], tor: ["mg_cntower", "mg_maple"]};
 const CLAB = {sel: "SEOUL", nyc: "NEW YORK, NY", dc: "WASHINGTON, DC", tor: "TORONTO, ON"};
 const CC = {nyc: "#b8483d", dc: "#3d6c9a", tor: "#4f7a4a", sel: "#555"};
@@ -287,6 +291,34 @@ function css() {
 @media(pointer:fine){#jr .t3d{display:none}}
 #jr.gy .cov .ci{transition:transform .12s linear}
 @media(min-width:761px){#jr .jcity{font:16px/1 'Special Elite',monospace!important;letter-spacing:4px;padding:14px 22px 11px}#jr .jday{font:15px/1 'Special Elite',monospace!important;letter-spacing:2.5px;padding:14px 22px 11px}#jr .jt .jb{font:14px 'Gowun Batang',serif}}
+#jr .jg{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;background:radial-gradient(ellipse at 50% 45%,#f4efe4,#e6dfd0 70%,#dcd3c1);padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 18px)}
+#jr .jg.on{display:flex;animation:jfade .35s}
+@keyframes jfade{from{opacity:0}}
+#jr .gtop{position:relative;width:100%;text-align:center;padding-top:8px}
+#jr .gtop b{display:block;font:400 26px/1 'Special Elite',monospace;letter-spacing:8px;color:#1f1d1a}
+#jr .gtop .gd{display:block;margin-top:8px;font:11px 'Special Elite',monospace;letter-spacing:3px;color:#8a6a4a}
+#jr .gx{position:absolute;left:0;top:0;width:40px;height:40px;border:0;background:none;font:300 26px/1 'Courier Prime',monospace;color:#3a3530;cursor:pointer}
+#jr .gcv{position:relative;flex:1;width:100%;max-width:760px;min-height:300px}
+#jr .gcv::after{content:'';position:absolute;left:22%;right:22%;bottom:4%;height:24px;border-radius:50%;background:radial-gradient(rgba(60,40,20,.28),transparent 70%);pointer-events:none;z-index:-1}
+#jr .gcv canvas{position:absolute;inset:0;width:100%!important;height:100%!important;cursor:grab}
+#jr .ghint{margin:0 0 10px;font:12px 'Gowun Batang',serif;color:#6a645b}
+#jr .gerr{position:absolute;inset:0;display:grid;place-items:center;font:14px 'Gowun Batang';color:#6a645b}
+#jr .gpop{display:none;width:min(420px,100%);background:#f7f1e3;box-shadow:0 6px 18px rgba(50,30,10,.2);padding:12px 14px 6px;margin-bottom:12px;rotate:-.6deg}
+#jr .gpop.on{display:block;animation:jfade .25s}
+#jr .gph{font:12px 'Special Elite',monospace;letter-spacing:3px;margin-bottom:6px}
+#jr .gl2{display:grid;max-height:30vh;overflow:auto}
+#jr .grow{display:flex;align-items:center;gap:12px;border:0;border-top:1px dashed rgba(90,80,70,.25);background:none;padding:10px 2px;text-align:left;cursor:pointer;min-height:44px}
+#jr .grow b{font:12px 'Special Elite',monospace;letter-spacing:1.5px;color:#3a3530;width:56px;flex:none}
+#jr .grow span{flex:1;font:300 18px 'Gaegu';color:#24211d}
+#jr .grow.no span{color:#a59c8e;font-size:15px}
+#jr .grow i{font-style:normal;color:#b8483d}
+#jr .gopen{min-width:220px}
+#jr .gbur{width:100%;aspect-ratio:16/10;background:50% 45%/cover;margin:-2px 0 10px;animation:jburst .75s cubic-bezier(.2,1.35,.45,1) both;filter:drop-shadow(0 6px 10px rgba(50,30,10,.3))}
+@keyframes jburst{from{transform:scale(.12) rotate(-10deg);opacity:0}60%{opacity:1}}
+#jr .jg.pop .ghint{display:none}
+#jr .g3d{position:relative;width:100%;aspect-ratio:16/11;margin:-2px 0 10px;background:#cfc6b3;animation:jburst .75s cubic-bezier(.2,1.35,.45,1) both;overflow:hidden}
+#jr .g3d gmp-map-3d{position:absolute;inset:0;width:100%;height:100%;filter:sepia(.32) saturate(.82) contrast(.96) brightness(1.04)}
+#jr .g3d::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 40px rgba(60,40,20,.35)}
 #jr .lb{background:rgba(15,10,6,.9)}
 #jr .lb img{max-width:100%;max-height:calc(100dvh - 60px);display:block;margin:auto;background:#fff;padding:10px 10px 40px}
 @media (prefers-reduced-motion:reduce){#jr *{animation:none!important;transition:none!important}}`;
@@ -606,6 +638,53 @@ async function upload(files) {
   if (moved || nodate) toast([moved ? `${moved}장은 찍은 날 페이지로 갔어요` : "", nodate ? `날짜 없는 ${nodate}장은 이 페이지에 붙였어요` : ""].filter(Boolean).join(" · "));
 }
 
+/* ── 3D 지구본 ── */
+let GB = null;
+function globeCities() {
+  const cs = [...new Set(DAYS.map(d => d[1]))].filter(c => CLL[c] && c !== "sel");
+  return cs.map(c => { const idx = DAYS.map((d, i) => d[1] === c ? i : -1).filter(i => i >= 0), on = idx.some(i => J.members.some(m => entryOf(DAYS[i], m)));
+    return {key: c, lat: CLL[c][0], lng: CLL[c][1], mlat: (MOFF[c] || CLL[c])[0], mlng: (MOFF[c] || CLL[c])[1], img: MAG[c] ? IMG(MAG[c][0]) : "", on, color: CC[c], h: .26}; });
+}
+function globeRoute() {
+  const seq = []; DAYS.forEach(d => { if (CLL[d[1]] && seq[seq.length - 1] !== d[1]) seq.push(d[1]); });
+  if (seq[0] !== "sel") seq.unshift("sel"); if (seq[seq.length - 1] !== "sel") seq.push("sel");
+  return seq.map(c => CLL[c]);
+}
+function globePop(c) {
+  const idx = DAYS.map((d, i) => d[1] === c ? i : -1).filter(i => i >= 0);
+  const rows = idx.map(i => { const d = DAYS[i], dt = pdate(real(d)), es = J.members.map(m => entryOf(d, m)).filter(Boolean), t = (es.find(e => e.title) || {}).title || "";
+    return `<button class="grow${es.length ? "" : " no"}" data-j="goday" data-i="${i}"><b>${MON[dt.getMonth()]} ${dt.getDate()}</b><span>${es.length ? e2(t || "일기 있음") : "아직 비어 있어"}</span>${es.length ? "<i>♡</i>" : ""}</button>`; }).join("");
+  const img = BURST[c] || COVER[c], p = J.el.querySelector("#jg .gpop");
+  const g3 = !!(window.google && google.maps && google.maps.importLibrary && C3D[c]);
+  p.innerHTML = `${g3 ? `<div class="g3d" style="clip-path:${tornCP("gb" + c)}"></div>` : img ? `<div class="gbur" style="background-image:url(${IMG(img)});clip-path:${tornCP("gb" + c)}"></div>` : ""}<div class="gph" style="color:${CC[c]}">${e2(CLAB[c] || c)}</div><div class="gl2">${rows}</div>`; p.classList.remove("on"); void p.offsetWidth; p.classList.add("on"); J.el.querySelector("#jg").classList.add("pop");
+  if (g3) city3D(p.querySelector(".g3d"), C3D[c]);
+}
+async function openGlobe() {
+  const ov = J.el.querySelector("#jg"); ov.classList.add("on"); ov.classList.remove("pop"); ov.querySelector(".gpop").classList.remove("on");
+  const a = pdate(real(DAYS[0])), b = pdate(real(DAYS[DAYS.length - 1]));
+  ov.querySelector(".gd").textContent = `${MON[a.getMonth()]} ${a.getDate()} — ${MON[b.getMonth()]} ${b.getDate()}`;
+  if (GB) { GB.dispose(); GB = null; }
+  try {
+    const {mountGlobe} = await import("./globe.js?v=1");
+    GB = await mountGlobe(ov.querySelector(".gcv"), {texture: IMG("globe_tex").replace(".webp", ".jpg"), cities: globeCities(), route: globeRoute(), focus: [40, -80], zoom: .92,
+      onPick: c => { globePop(c); GB && GB.focus(CLL[c][0], CLL[c][1]); }});
+  } catch (e) { ov.querySelector(".gcv").innerHTML = `<p class="gerr">지구본을 불러오지 못했어요</p>`; }
+  try { localStorage.setItem("jr-globe", tY()); } catch (e) {}
+}
+let M3D = null;
+async function city3D(box, [lat, lng, hd]) { // 진짜 3D 건물이 솟아오르기 (앱의 Google 3D 지도)
+  try {
+    const M3 = await google.maps.importLibrary("maps3d");
+    if (M3D) { M3D.remove(); M3D = null; }
+    const m = new M3.Map3DElement({center: {lat, lng, altitude: 0}, range: 5200, tilt: 0, heading: hd, mode: "SATELLITE", defaultUIHidden: true});
+    box.appendChild(m); M3D = m;
+    const cam = {center: {lat, lng, altitude: 0}, range: 1500, tilt: 67, heading: hd + 25};
+    setTimeout(() => { if (M3D !== m) return; m.flyCameraTo({endCamera: cam, durationMillis: 3600});
+      m.addEventListener("gmp-animationend", () => { if (M3D === m) m.flyCameraAround?.({camera: cam, durationMillis: 40000, repeatCount: 1}); }, {once: true}); }, 500);
+  } catch (e) { box.classList.add("err"); }
+}
+function closeGlobe() { if (M3D) { M3D.remove(); M3D = null; } const ov = J.el.querySelector("#jg"); ov.classList.remove("on"); setTimeout(() => { if (GB && !ov.classList.contains("on")) { GB.dispose(); GB = null; } }, 400); }
+
 /* ── 폰 기울이면 표지가 같이 기울기 ── */
 let G = null;
 function onTilt(e) {
@@ -631,7 +710,7 @@ async function askTilt() {
 function shell() {
   const el = document.createElement("div"); el.id = "jr";
   el.innerHTML = `${FILTERS}
-  <header class="jt"><button class="jx" data-j="close" aria-label="닫기">×</button><span class="jcity"></span><span class="jdt"></span><span class="jsp"></span><button class="jpp" data-j="pp" aria-label="우리 자석"><img src="${IMG("mg_liberty")}" alt=""></button><button class="jb go" data-j="write">일기 쓰기</button><button class="jpen" data-j="write" aria-label="일기 쓰기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3a3530" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg></button></header>
+  <header class="jt"><button class="jx" data-j="close" aria-label="닫기">×</button><span class="jcity"></span><span class="jdt"></span><span class="jsp"></span><button class="jpp" data-j="pp" aria-label="여행 지구본"><img src="${IMG("mg_liberty")}" alt=""></button><button class="jb go" data-j="write">일기 쓰기</button><button class="jpen" data-j="write" aria-label="일기 쓰기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3a3530" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg></button></header>
   <nav class="jnav"><button class="jarw" data-j="prev" aria-label="이전 날">‹</button><div class="jday"></div><button class="jarw" data-j="next" aria-label="다음 날">›</button></nav>
   <div class="jtabs"><button data-j="mp" data-i="0"></button><button data-j="mp" data-i="1"></button></div>
   <div class="jw"><img class="prop pp" src="${IMG("compass")}" alt=""><main class="jbook"></main></div>
@@ -650,6 +729,7 @@ function shell() {
   <div class="ov" id="jno" role="dialog" aria-modal="true"><div class="sheet" style="width:min(380px,100%);background:url(${IMG("postit0")}) center/100% 100%">
     <h2>포스트잇 답장</h2><textarea class="in" id="jnt" maxlength="140" style="min-height:120px;background-image:none"></textarea>
     <div class="acts"><button class="jb" data-j="noclose">닫기</button><button class="jb go" data-j="nosave">붙이기</button></div></div></div>
+  <div class="jg" id="jg" role="dialog" aria-modal="true" aria-label="여행 지구본"><div class="gtop"><button class="gx" data-j="gclose" aria-label="닫기">×</button><b>OUR TRIP</b><span class="gd"></span></div><div class="gcv"></div><p class="ghint">손가락으로 돌려보세요 · 자석을 누르면 그 도시 일기로</p><div class="gpop"></div><button class="jb go gopen" data-j="gclose">오늘 페이지 펼치기</button></div>
   <div class="ov" id="jpo" role="dialog" aria-modal="true"><div class="sheet ppt"></div></div>
   <div class="ov lb" id="jlb" data-j="lbclose"><img alt=""></div>`;
   el.addEventListener("click", async ev => {
@@ -661,8 +741,9 @@ function shell() {
     if (a === "prev" || a === "next") return turn(a);
     if (a === "mp") { const k = +b.dataset.i; if (k !== (J.mp || 0)) turn(k > (J.mp || 0) ? "next" : "prev"); return; }
     if (a === "write") { if (b.closest(".jt")) { const t = DAYS.findIndex(d => real(d) === tY()); if (t >= 0 && t !== J.di) { J.di = t; render(); } } return openEditor(); }
-    if (a === "pp") { el.querySelector("#jpo .sheet").innerHTML = passportHTML(); return el.querySelector("#jpo").classList.add("on"); }
-    if (a === "goday") { el.querySelector("#jpo").classList.remove("on"); J.di = +b.dataset.i; J.mp = 0; render(); J.el.scrollTo({top: 0}); return; }
+    if (a === "pp") return openGlobe();
+    if (a === "gclose") return closeGlobe();
+    if (a === "goday") { el.querySelector("#jpo").classList.remove("on"); closeGlobe(); J.di = +b.dataset.i; J.mp = 0; render(); J.el.scrollTo({top: 0}); return; }
     if (a === "ppclose") return el.querySelector("#jpo").classList.remove("on");
     if (a === "edclose") return el.querySelector("#jed").classList.remove("on");
     if (a === "edsave") return saveEditor();
@@ -703,11 +784,12 @@ export async function open() {
   if (J && J.el.isConnected) J.el.remove();
   J = {el: shell(), di, members, urls: {}, mp: Math.max(0, members.indexOf(ME))};
   document.body.append(J.el); render(); if (matchMedia("(pointer:coarse)").matches && window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== "function") startTilt(); if (G) J.el.classList.add("gy"); J.el.classList.add("op"); setTimeout(() => J && J.el.classList.remove("op"), 800);
+  let seen = ""; try { seen = localStorage.getItem("jr-globe") || ""; } catch (e) {} if (seen !== tY()) openGlobe();
   requestAnimationFrame(() => J.el.classList.add("on"));
   document.addEventListener("keydown", onKey);
 }
 export function close() {
-  if (!J) return; stopTilt(); const el = J.el; el.classList.remove("on");
+  if (!J) return; stopTilt(); if (GB) { GB.dispose(); GB = null; } const el = J.el; el.classList.remove("on");
   document.removeEventListener("keydown", onKey);
   setTimeout(() => el.remove(), 250); J = null;
   if (typeof window.journalClosed === "function") window.journalClosed();

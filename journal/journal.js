@@ -143,6 +143,11 @@ function css() {
 #jr .frame0::before{content:'';position:absolute;inset:14px 14px 56px;border:2px dashed rgba(90,80,70,.28);border-radius:2px}
 #jr .frame0 span{font:300 54px/1 'Gaegu';color:rgba(90,80,70,.4);margin-bottom:-30px}
 #jr .frame0 em{position:absolute;left:0;right:0;bottom:16px;font:300 22px 'Hi Melody';font-style:normal;color:#5a5148;filter:url(#jpencil)}
+#jr .wait{width:min(230px,64%);aspect-ratio:1;background-size:100% 100%;display:grid;place-content:center;gap:10px;transform:rotate(var(--r));filter:drop-shadow(0 3px 4px rgba(0,0,0,.18))}
+#jr .wait p{font:300 25px/1.25 'Hi Melody';margin:0;color:#3a332c}
+#jr .wait .dots{display:flex;gap:7px;justify-content:center}#jr .wait .dots i{width:7px;height:7px;border-radius:50%;background:#6a5d50;animation:jdot 1.2s ease-in-out infinite}
+#jr .wait .dots i:nth-child(2){animation-delay:.18s}#jr .wait .dots i:nth-child(3){animation-delay:.36s}
+@keyframes jdot{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-6px);opacity:1}}
 @keyframes jin{from{opacity:0;transform:translateY(4px)}}
 #jr .emp p{font:28px/1.25 'Hi Melody';margin:0 0 16px}
 #jr .dash{padding:38px 22px;width:min(330px,100%);background:${W};transform:rotate(-1.5deg);filter:drop-shadow(0 3px 4px rgba(0,0,0,.22))}
@@ -218,7 +223,10 @@ function css() {
 #jr .col{position:relative;margin:20px -2px 12px}
 #jr .col.over{margin-top:-34px}
 #jr .it{position:absolute;display:block;border:0;padding:0;background:none;cursor:zoom-in;transform:rotate(var(--r))}
-#jr .it .m{display:block;overflow:hidden;background:#ddd5c6}
+#jr .it .m{display:block;overflow:hidden;background:#e6dfd2 linear-gradient(105deg,rgba(255,255,255,0) 35%,rgba(255,252,244,.75) 50%,rgba(255,255,255,0) 65%) 0 0/250% 100% no-repeat;animation:jsh 1.6s ease-in-out infinite}
+#jr .it .m.ld{animation:none;background:#e6dfd2}
+#jr .it .m img,#jr .grow .th img{opacity:0;transition:opacity .45s}#jr .it .m.ld img,#jr .grow .th.ld img{opacity:1}
+@keyframes jsh{0%{background-position:120% 0}100%{background-position:-120% 0}}
 #jr .it img{display:block;width:100%;height:100%;object-fit:cover;filter:sepia(.16) saturate(.86) contrast(1.04) brightness(1.03)}
 #jr .it.pr{background:#fbf9f3;padding:7px;box-shadow:0 1px 1px rgba(0,0,0,.14),0 8px 18px rgba(50,30,10,.22)}
 #jr .it.pr .m{aspect-ratio:var(--ar)}
@@ -484,8 +492,9 @@ function pageHTML(i, who, side) {
     const pl = placesOf(d).map(({it}) => String(it[1] || "").trim()).filter(Boolean).slice(0, 4), future = real(d) > tY();
     const plan = pl.length ? `<div class="plan" style="--r:${((rnd(seed, "pl") - .5) * 4).toFixed(1)}deg"><b>${future ? "이날 갈 곳" : "이날 간 곳"}</b>${pl.map((t, k) => `<span style="--d:${k * .12}s"><i></i>${e2(t)}</span>`).join("")}</div>` : "";
     const inner = who === ME ? `${plan}<button class="frame0" data-j="write" style="--r:${((rnd(seed, "f0") - .5) * 6).toFixed(1)}deg"><span>＋</span><em>${future ? "여기에 첫 사진" : "사진 한 장 붙이기"}</em></button><button class="lnk" data-j="write">일기 쓰기</button>`
-      : !who ? `<div class="dash"><p>짝꿍 자리</p></div>` : `<div><p>${e2(nameOf(who))}는 이날 아직 안 썼어</p></div>`;
-    return `<article class="pg ${side}" style="--cc:${CC[d[1]] || "#7a5a3a"}">${cov}${head}${map}${pass}<div class="emp">${inner}</div>${pf}</article>`;
+      : !who ? `<div class="dash"><p>짝꿍 자리</p></div>` : `<div class="wait" style="--r:${((rnd(seed, "wt") - .5) * 6).toFixed(1)}deg;background-image:url(${IMG("postit" + hash(seed) % 4)})"><p>${e2(nameOf(who))}는<br>아직 쓰는 중…</p><span class="dots"><i></i><i></i><i></i></span></div><button class="lnk" data-j="note" data-who="${e2(who)}">먼저 한마디 붙여 두기</button>`;
+    const ns0 = who ? notesOf(d, who) : [], nt0 = ns0.length ? `<div class="notes">${ns0.map((nt, k) => { const by = nt.id.split(":").slice(3, -1).join(":"); return `<div class="note" style="background-image:url(${IMG("postit" + k % 4)});--r:${((rnd(nt.id, 1) - .5) * 7).toFixed(1)}deg">${e2(nt.codes?.text)}<small>${e2(nameOf(by))}</small>${by === ME ? `<button data-j="delnote" data-id="${e2(nt.id)}" aria-label="떼기">✕</button>` : ""}</div>`; }).join("")}</div>` : "";
+    return `<article class="pg ${side}" style="--cc:${CC[d[1]] || "#7a5a3a"}">${cov}${head}${map}${pass}<div class="emp">${inner}</div>${nt0}${pf}</article>`;
   }
   const stk = ((e && e.stickers) || []).slice(0, 1).map((k, j) => {
     const slot = SLOTS[(hash(seed) + j) % SLOTS.length], pos = Object.entries(slot).map(([a, b]) => a + ":" + b).join(";");
@@ -559,6 +568,7 @@ async function fillPhotos(root) {
   for (const im of root.querySelectorAll("img[data-path]")) {
     const p = im.dataset.path;
     if (!J.urls[p]) J.urls[p] = photoUrl(p).catch(() => "");
+    im.onload = () => im.parentNode && im.parentNode.classList.add("ld"); // 다 불러오면 반짝임 멈추고 사진이 스르륵
     J.urls[p].then(u => { if (u) im.src = u; });
   }
 }

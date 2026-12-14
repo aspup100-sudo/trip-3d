@@ -125,9 +125,13 @@ export async function mountGlobe(el, opt) {
   async function burst(lat, lng, opt2) {
     if (B) unburst(true);
     const {buildDiorama} = await import(opt.burstUrl);
-    const sc = .052, D = await buildDiorama(T, {...opt2, curv: 1 / sc});
-    const holder = new T.Group(); holder.position.copy(v3(lat, lng, 1.0005));
+    const sc = .052, holder = new T.Group(); holder.position.copy(v3(lat, lng, 1.0005));
     holder.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), holder.position.clone().normalize()); holder.scale.setScalar(sc);
+    const q = holder.quaternion, tv = new T.Vector3();
+    const uvAt = (x, z) => { tv.set(x, 0, z).applyQuaternion(q).multiplyScalar(sc).add(holder.position).normalize();
+      const la = 90 - Math.acos(Math.max(-1, Math.min(1, tv.y))) * 180 / Math.PI, ln = Math.atan2(tv.z, -tv.x) * 180 / Math.PI - 180;
+      return [(((ln + 180) / 360) % 1 + 1) % 1, (la + 90) / 180]; };
+    const D = await buildDiorama(T, {...opt2, curv: 1 / sc, uvAt, surfTex: tex});
     holder.add(D.root); G.add(holder); Dmod = D;
     // 지구본을 도시가 정면에 오게 돌리고 고정
     auto = false; vx = vy = 0; ry = -(lng + 90) * Math.PI / 180; rx = lat * Math.PI / 180 * .85; apply();

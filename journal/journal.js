@@ -14,7 +14,7 @@ const W = "url(" + IMG("polaroid") + ") 50% 100%/100% 500%";
 const CODE = {sel: "ICN", nyc: "NYC", dc: "WAS", tor: "YTO"};
 const CNAME = {sel: "SEOUL", nyc: "NEW YORK", dc: "WASHINGTON DC", tor: "TORONTO"};
 const MAPS = {nyc: "map_nyc", dc: "map_dc", tor: "map_tor"};
-const COVER = {nyc: "cover_nyc"};
+const COVER = {nyc: "cover_nyc"}, SHOW_COVER = false;
 const BURST = {};
 const MODELS = {}; // 예: {nyc: [{file: "liberty.glb", x: -1, z: .9, h: .6}]}
 const C3D = {nyc: [40.7527, -73.9772, 30], dc: [38.8893, -77.0198, 80], tor: [43.6426, -79.3871, 330]};
@@ -443,7 +443,7 @@ function seoulNow() {
   return `서울은 지금 ${w} ${h % 12 || 12}시`;
 }
 function coverHTML(i) {
-  const d = DAYS[i], c = COVER[d[1]]; if (!c) return "";
+  const d = DAYS[i], c = COVER[d[1]]; if (!c || !SHOW_COVER) return "";
   const firstDay = i === 0 || DAYS[i - 1][1] !== d[1];
   if (true) return `<div class="cov strip" style="background-image:url(${IMG(c)});background-position:50% ${20 + Math.round(rnd(d[0], "cv") * 50)}%" aria-hidden="true"></div>`;
   let j = i; while (DAYS[j + 1] && DAYS[j + 1][1] === d[1]) j++;
@@ -678,9 +678,9 @@ async function openGlobe() {
   ov.querySelector(".gd").textContent = `${MON[a.getMonth()]} ${a.getDate()} — ${MON[b.getMonth()]} ${b.getDate()}`;
   if (GB) { GB.dispose(); GB = null; }
   try {
-    const {mountGlobe} = await import("./globe.js?v=6");
+    const {mountGlobe} = await import("./globe.js?v=7");
     GB = await mountGlobe(ov.querySelector(".gcv"), {texture: IMG("globe_tex").replace(".webp", ".jpg"), cities: globeCities(), route: globeRoute(), focus: [40, -78], zoom: isM() ? .9 : .7,
-      burstUrl: BASE + "burst.js?v=3", onPick: c => globePop(c)});
+      burstUrl: BASE + "burst.js?v=4", onPick: c => globePop(c)});
   } catch (e) { ov.querySelector(".gcv").innerHTML = `<p class="gerr">지구본을 불러오지 못했어요</p>`; }
   try { localStorage.setItem("jr-globe", tY()); } catch (e) {}
 }

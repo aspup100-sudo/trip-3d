@@ -100,8 +100,8 @@ export async function buildDiorama(TT, opt) {
   const SZ = 9, N = 11, rim = [];
   for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2 + (rand() - .5) * .25; rim.push([a, R0 * (.86 + rand() * .26)]); }
   const rimAt = a => { a = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2); let i = rim.findIndex(r => r[0] > a); if (i < 0) i = N; const p = rim[(i - 1 + N) % N], q = rim[i % N]; let pa = p[0], qa = q[0]; if (qa < pa) qa += Math.PI * 2; let aa = a; if (aa < pa) aa += Math.PI * 2; const t = (aa - pa) / (qa - pa || 1); return p[1] + (q[1] - p[1]) * t + Math.sin(a * 37) * .03; };
-  const uv = (x, z) => [x / SZ + .5, .5 - z / SZ];
-  const pmat = paperBack(new T.MeshStandardMaterial({map: mapTex, roughness: .95, side: T.DoubleSide}));
+  const uv = opt.uvAt || ((x, z) => [x / SZ + .5, .5 - z / SZ]), surf = opt.surfTex || mapTex;
+  const pmat = paperBack(new T.MeshStandardMaterial({map: surf, roughness: .95, side: T.DoubleSide}));
   if (!GLOBE) { // 바닥 (구멍)
     const sh = new T.Shape(); sh.moveTo(-SZ / 2, -SZ / 2); sh.lineTo(SZ / 2, -SZ / 2); sh.lineTo(SZ / 2, SZ / 2); sh.lineTo(-SZ / 2, SZ / 2);
     const hole = new T.Path(); for (let k = 0; k <= 120; k++) { const a = k / 120 * Math.PI * 2, r = rimAt(a); k ? hole.lineTo(Math.cos(a) * r, Math.sin(a) * r) : hole.moveTo(Math.cos(a) * r, Math.sin(a) * r); } sh.holes.push(hole);
@@ -138,7 +138,7 @@ export async function buildDiorama(TT, opt) {
   let center; { const sh = new T.Shape(); for (let k = 0; k <= 90; k++) { const a = k / 90 * Math.PI * 2, r = rimAt(a) * .5 + .01; k ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
     const g = new T.ShapeGeometry(sh, 4); g.rotateX(-Math.PI / 2); const p = g.attributes.position, u = new Float32Array(p.count * 2); for (let k = 0; k < p.count; k++) { const [a, b] = uv(p.getX(k), p.getZ(k)); u[k * 2] = a; u[k * 2 + 1] = b; }
     for (let k = 0; k < p.count; k++) p.setY(k, p.getY(k) - cv(p.getX(k), p.getZ(k)));
-    g.setAttribute("uv", new T.BufferAttribute(u, 2)); const cm = paperBack(new T.MeshStandardMaterial({map: mapTex, roughness: .95, side: T.DoubleSide, transparent: true}));
+    g.setAttribute("uv", new T.BufferAttribute(u, 2)); const cm = paperBack(new T.MeshStandardMaterial({map: surf, roughness: .95, side: T.DoubleSide, transparent: true}));
     center = new T.Mesh(g, cm); center.position.y = .003; S.add(center); }
 
   // 구멍 속 + 솟아오르는 받침
@@ -187,6 +187,7 @@ export async function buildDiorama(TT, opt) {
 
   const TEAR = .9, RISE = [.75, 1.9], GROW = [1.3, 3.3], TOP = GLOBE ? .03 : 0;
   function tick(t) {
+    if (GLOBE) pit.visible = t > .02;
     if (t < TEAR + .2) flaps.forEach(f => bend(f, clamp01(t / TEAR)));
     if (center.visible) { const k = clamp01(t / (TEAR * .8)); center.position.y = .003 - k * k * 1.2; center.rotation.z = k * .5; center.material.opacity = 1 - k; if (k >= 1) center.visible = false; }
     const rk = ease.back(clamp01((t - RISE[0]) / (RISE[1] - RISE[0]))); plat.position.y = -1.3 + rk * (1.3 + TOP); plat.visible = rk > 0;

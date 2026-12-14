@@ -1,0 +1,218 @@
+// 지도 종이가 찢어지고 미니어처 도시가 솟아오르는 3D 장면 (three.js)
+const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/+esm";
+let T = null;
+
+const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+const ease = {out: t => 1 - Math.pow(1 - t, 3), back: t => { const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); }, io: t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2};
+const clamp01 = v => Math.max(0, Math.min(1, v));
+
+function paperBack(mat) { // 종이 뒷면은 지도 대신 크림색
+  mat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n if (!gl_FrontFacing) diffuseColor.rgb = vec3(.93,.89,.80);"); };
+  return mat;
+}
+
+function groundTexture(city, R) {
+  const c = document.createElement("canvas"); c.width = c.height = 512; const x = c.getContext("2d");
+  x.fillStyle = "#d9cfb9"; x.fillRect(0, 0, 512, 512);
+  x.strokeStyle = "#bfb39c"; x.lineWidth = 7;
+  for (let i = 0; i <= 512; i += 46) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 60, 512); x.stroke(); }
+  for (let j = 0; j <= 512; j += 34) { x.beginPath(); x.moveTo(0, j); x.lineTo(512, j); x.stroke(); }
+  if (city === "nyc") { x.fillStyle = "#e9ecea"; x.save(); x.translate(300, 150); x.rotate(.12); x.fillRect(-45, -110, 90, 220); x.restore(); }
+  if (city === "dc") { x.fillStyle = "#cfd6c6"; x.fillRect(120, 236, 300, 40); x.fillStyle = "#9db3bd"; x.fillRect(150, 246, 120, 20); }
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
+}
+
+function windowsTexture() {
+  const c = document.createElement("canvas"); c.width = 64; c.height = 128; const x = c.getContext("2d");
+  x.fillStyle = "#fff"; x.fillRect(0, 0, 64, 128); x.fillStyle = "rgba(60,50,40,.28)";
+  for (let j = 6; j < 128; j += 12) for (let i = 6; i < 64; i += 12) x.fillRect(i, j, 6, 7);
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; return t;
+}
+
+/* ── 랜드마크 (단순한 건 직접 3D로) ── */
+function mat(c, o = {}) { return new T.MeshStandardMaterial({color: c, roughness: .85, ...o}); }
+function shadowy(g) { g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return g; }
+function empire() {
+  const g = new T.Group(), m = mat(0xd8cdb8), tiers = [[.34, .55], [.28, .35], [.22, .35], [.16, .22], [.1, .14]]; let y = 0;
+  for (const [w, h] of tiers) { const b = new T.Mesh(new T.BoxGeometry(w, h, w * .8), m); b.position.y = y + h / 2; g.add(b); y += h; }
+  const sp = new T.Mesh(new T.CylinderGeometry(.012, .03, .32, 8), mat(0xc9c0ad)); sp.position.y = y + .16; g.add(sp);
+  return shadowy(g);
+}
+function obelisk() {
+  const g = new T.Group(), m = mat(0xf1ece2), h = 1.5;
+  const s = new T.Mesh(new T.CylinderGeometry(.045, .07, h, 4, 1), m); s.rotation.y = Math.PI / 4; s.position.y = h / 2; g.add(s);
+  const tip = new T.Mesh(new T.ConeGeometry(.032, .09, 4), m); tip.rotation.y = Math.PI / 4; tip.position.y = h + .045; g.add(tip);
+  return shadowy(g);
+}
+function capitol() {
+  const g = new T.Group(), w = mat(0xf3eee4);
+  const base = new T.Mesh(new T.BoxGeometry(1.0, .16, .34), w); base.position.y = .08; g.add(base);
+  const mid = new T.Mesh(new T.BoxGeometry(.38, .26, .3), w); mid.position.y = .21; g.add(mid);
+  const drum = new T.Mesh(new T.CylinderGeometry(.11, .12, .16, 24), w); drum.position.y = .42; g.add(drum);
+  const dome = new T.Mesh(new T.SphereGeometry(.12, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), w); dome.scale.y = 1.25; dome.position.y = .5; g.add(dome);
+  const st = new T.Mesh(new T.CylinderGeometry(.008, .018, .08, 8), mat(0x8a8a80)); st.position.y = .69; g.add(st);
+  return shadowy(g);
+}
+function cntower() {
+  const g = new T.Group(), c = mat(0xd9d4ca);
+  const sh = new T.Mesh(new T.CylinderGeometry(.03, .09, 1.5, 3), c); sh.position.y = .75; g.add(sh);
+  const pod = new T.Mesh(new T.SphereGeometry(.09, 20, 10), mat(0xcfc8bb)); pod.scale.y = .6; pod.position.y = 1.18; g.add(pod);
+  const ring = new T.Mesh(new T.TorusGeometry(.1, .018, 8, 24), mat(0x8b6f5a)); ring.rotation.x = Math.PI / 2; ring.position.y = 1.18; g.add(ring);
+  const sp = new T.Mesh(new T.CylinderGeometry(.006, .02, .55, 8), mat(0xb7b0a3)); sp.position.y = 1.62; g.add(sp);
+  return shadowy(g);
+}
+function bridge(len = 1.6) {
+  const g = new T.Group(), s = mat(0x9c8a72), deck = new T.Mesh(new T.BoxGeometry(len, .025, .09), s); deck.position.y = .16; g.add(deck);
+  for (const x of [-len * .3, len * .3]) { const t = new T.Mesh(new T.BoxGeometry(.06, .4, .1), mat(0xb59f80)); t.position.set(x, .2, 0); g.add(t); }
+  const pts = []; for (let i = 0; i <= 20; i++) { const u = i / 20, x = (u - .5) * len; const y = .38 - Math.abs(Math.cos((u - .5) * Math.PI * 1.67)) * .2; pts.push(new T.Vector3(x, Math.max(.17, y), 0)); }
+  const cab = new T.Line(new T.BufferGeometry().setFromPoints(pts), new T.LineBasicMaterial({color: 0x6e5d48})); g.add(cab);
+  return shadowy(g);
+}
+function standee(img, h) { // 자석 그림을 종이 인형처럼 세우기 (모델 없을 때)
+  const tex = new T.TextureLoader().load(img); tex.colorSpace = T.SRGBColorSpace;
+  const m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshStandardMaterial({map: tex, transparent: true, alphaTest: .4, side: T.DoubleSide, roughness: .9}));
+  m.castShadow = true; const g = new T.Group(); g.add(m); g.userData.fit = (a) => { m.scale.set(h * a, h, 1); m.position.y = h / 2; };
+  tex.onUpdate = null; const im = new Image(); im.onload = () => g.userData.fit(im.width / im.height); im.src = img; return g;
+}
+
+const CITY = {
+  nyc: {tall: 1, park: [.32, -.55, .26, .62], water: [[-2.2, .9, 4.4, .8]], lm: g => {
+    const e = empire(); e.position.set(.05, 0, .25); g.add(e);
+    const b = bridge(1.05); b.position.set(-.25, 0, 1.15); b.rotation.y = .25; g.add(b);
+    return [e, b]; }, stand: [["mg_liberty", -1.05, .95, .55]]},
+  dc: {tall: .35, water: [[-.7, .55, 1.1, .16]], lm: g => {
+    const c = capitol(); c.position.set(.75, 0, -.1); c.rotation.y = -Math.PI / 2; g.add(c);
+    const o = obelisk(); o.position.set(-.35, 0, .62); g.add(o); return [c, o]; }, stand: []},
+  tor: {tall: .8, water: [[-2.2, 1.0, 4.4, .9]], lm: g => {
+    const c = cntower(); c.position.set(.2, 0, .5); g.add(c);
+    const dm = new T.Mesh(new T.SphereGeometry(.28, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xe8e4dc)); dm.scale.y = .45; dm.position.set(.65, 0, .55); shadowy(dm); g.add(dm);
+    return [c, dm]; }, stand: [["mg_maple", -1.1, .2, .35]]},
+};
+
+export async function mountBurst(el, opt) {
+  T = T || await import(THREE_URL);
+  const cfg = CITY[opt.city] || CITY.nyc, R0 = 1.75, rand = rnd(opt.seed || 7);
+  const W = () => el.clientWidth, H = () => el.clientHeight;
+  const Rn = new T.WebGLRenderer({antialias: true, alpha: true}); Rn.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); Rn.setSize(W(), H());
+  Rn.outputColorSpace = T.SRGBColorSpace; Rn.shadowMap.enabled = true; Rn.shadowMap.type = T.PCFSoftShadowMap;
+  el.appendChild(Rn.domElement); Rn.domElement.style.touchAction = "none";
+  const S = new T.Scene(), C = new T.PerspectiveCamera(34, W() / H(), .1, 60);
+  S.add(new T.HemisphereLight(0xfff8ec, 0x9a8a72, 1.5));
+  const sun = new T.DirectionalLight(0xfff0d8, 2.0); sun.position.set(-3, 6, 3); sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, {left: -3, right: 3, top: 3, bottom: -3, near: 1, far: 15}); sun.shadow.bias = -.0005; S.add(sun);
+
+  // 지도 종이 (구멍 뚫린 바닥 + 찢어지는 조각들)
+  const mapTex = await new T.TextureLoader().loadAsync(opt.map); mapTex.colorSpace = T.SRGBColorSpace;
+  const SZ = 9, N = 11, rim = [];
+  for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2 + (rand() - .5) * .25; rim.push([a, R0 * (.86 + rand() * .26)]); }
+  const rimAt = a => { a = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2); let i = rim.findIndex(r => r[0] > a); if (i < 0) i = N; const p = rim[(i - 1 + N) % N], q = rim[i % N]; let pa = p[0], qa = q[0]; if (qa < pa) qa += Math.PI * 2; let aa = a; if (aa < pa) aa += Math.PI * 2; const t = (aa - pa) / (qa - pa || 1); return p[1] + (q[1] - p[1]) * t + Math.sin(a * 37) * .03; };
+  const uv = (x, z) => [x / SZ + .5, .5 - z / SZ];
+  const pmat = paperBack(new T.MeshStandardMaterial({map: mapTex, roughness: .95, side: T.DoubleSide}));
+  { // 바닥 (구멍)
+    const sh = new T.Shape(); sh.moveTo(-SZ / 2, -SZ / 2); sh.lineTo(SZ / 2, -SZ / 2); sh.lineTo(SZ / 2, SZ / 2); sh.lineTo(-SZ / 2, SZ / 2);
+    const hole = new T.Path(); for (let k = 0; k <= 120; k++) { const a = k / 120 * Math.PI * 2, r = rimAt(a); k ? hole.lineTo(Math.cos(a) * r, Math.sin(a) * r) : hole.moveTo(Math.cos(a) * r, Math.sin(a) * r); } sh.holes.push(hole);
+    const g = new T.ShapeGeometry(sh, 4); g.rotateX(-Math.PI / 2);
+    const p = g.attributes.position, u = new Float32Array(p.count * 2); for (let k = 0; k < p.count; k++) { const [a, b] = uv(p.getX(k), p.getZ(k)); u[k * 2] = a; u[k * 2 + 1] = b; }
+    g.setAttribute("uv", new T.BufferAttribute(u, 2)); const m = new T.Mesh(g, pmat); m.receiveShadow = true; S.add(m);
+  }
+  // 조각: 테두리에서 가운데까지의 쐐기, 테두리를 축으로 말려 올라감
+  const flaps = [], SEGU = 6, SEGV = 14;
+  for (let i = 0; i < N; i++) {
+    const a0 = rim[i][0], a1 = rim[(i + 1) % N][0] + (i === N - 1 ? Math.PI * 2 : 0);
+    const g = new T.BufferGeometry(), cnt = (SEGU + 1) * (SEGV + 1), pos = new Float32Array(cnt * 3), uvs = new Float32Array(cnt * 2), idx = [];
+    const flat = [];
+    for (let v = 0; v <= SEGV; v++) for (let u = 0; u <= SEGU; u++) {
+      const a = a0 + (a1 - a0) * (u / SEGU), r = rimAt(a) * (1 - .5 * v / SEGV), x = Math.cos(a) * r, z = Math.sin(a) * r;
+      flat.push([a, r, v / SEGV]); const [s, t] = uv(x, z); const k = v * (SEGU + 1) + u; uvs[k * 2] = s; uvs[k * 2 + 1] = t;
+    }
+    for (let v = 0; v < SEGV; v++) for (let u = 0; u < SEGU; u++) { const k = v * (SEGU + 1) + u; idx.push(k, k + SEGU + 1, k + 1, k + 1, k + SEGU + 1, k + SEGU + 2); }
+    g.setAttribute("position", new T.BufferAttribute(pos, 3)); g.setAttribute("uv", new T.BufferAttribute(uvs, 2)); g.setIndex(idx);
+    const m = new T.Mesh(g, pmat); m.castShadow = true; m.receiveShadow = true; S.add(m);
+    flaps.push({m, g, flat, delay: rand() * .25, max: Math.PI * (1.02 + rand() * .1), cz: .22 + rand() * .12});
+  }
+  function bend(f, t) { // t 0..1
+    const th = f.max * ease.out(clamp01((t - f.delay) / (1 - f.delay))), p = f.g.attributes.position;
+    for (let k = 0; k < f.flat.length; k++) {
+      const [a, r, v] = f.flat[k], rr = rimAt(a), L = rr * .5, s = v * L; // s: 테두리에서 안쪽으로 거리
+      // 호를 따라 적분: 각도 α(σ)=th*σ/L → 안쪽(-)과 위(+)로
+      let dx = 0, dy = 0; const n = 10; for (let j = 0; j < n; j++) { const sg = (j + .5) / n * s, al = th * Math.min(1, sg / (f.cz * 2 * L)); dx += Math.cos(al) * s / n; dy += Math.sin(al) * s / n; }
+      const ra = rr - dx; p.setXYZ(k, Math.cos(a) * ra, Math.max(.004, dy * .85) + .002, Math.sin(a) * ra);
+    }
+    p.needsUpdate = true; f.g.computeVertexNormals();
+  }
+  flaps.forEach(f => bend(f, 0));
+  let center; { const sh = new T.Shape(); for (let k = 0; k <= 90; k++) { const a = k / 90 * Math.PI * 2, r = rimAt(a) * .5 + .01; k ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+    const g = new T.ShapeGeometry(sh, 4); g.rotateX(-Math.PI / 2); const p = g.attributes.position, u = new Float32Array(p.count * 2); for (let k = 0; k < p.count; k++) { const [a, b] = uv(p.getX(k), p.getZ(k)); u[k * 2] = a; u[k * 2 + 1] = b; }
+    g.setAttribute("uv", new T.BufferAttribute(u, 2)); const cm = paperBack(new T.MeshStandardMaterial({map: mapTex, roughness: .95, side: T.DoubleSide, transparent: true}));
+    center = new T.Mesh(g, cm); center.position.y = .003; S.add(center); }
+
+  // 구멍 속 + 솟아오르는 받침
+  const pit = new T.Mesh(new T.CylinderGeometry(R0 * 1.1, R0 * 1.1, 2, 48, 1, true), new T.MeshStandardMaterial({color: 0x3a3128, side: T.BackSide, roughness: 1})); pit.position.y = -1.0; S.add(pit);
+  const plat = new T.Group(); S.add(plat);
+  const gt = groundTexture(opt.city, R0);
+  const disc = new T.Mesh(new T.CylinderGeometry(R0 * 1.14, R0 * 1.08, .22, 64), [new T.MeshStandardMaterial({color: 0x7a6a55, roughness: 1}), new T.MeshStandardMaterial({map: gt, roughness: .95}), new T.MeshStandardMaterial({color: 0x6a5a48})]);
+  disc.position.y = -.122; disc.receiveShadow = true; plat.add(disc);
+  for (const [x, z, w, d] of cfg.water || []) { // 물
+    const sh = new T.Shape(); sh.moveTo(x, z); sh.lineTo(x + w, z); sh.lineTo(x + w, z + d); sh.lineTo(x, z + d);
+    const g = new T.ShapeGeometry(sh); g.rotateX(Math.PI / 2); const wm = new T.Mesh(g, new T.MeshStandardMaterial({color: 0x8fa9ad, roughness: .4, metalness: .1}));
+    wm.position.y = .004; wm.receiveShadow = true; plat.add(wm);
+  }
+  const inDisc = (x, z, m = .12) => Math.hypot(x, z) < R0 * .84 - m;
+  const inWater = (x, z) => (cfg.water || []).some(([a, b, w, d]) => x > a - .05 && x < a + w + .05 && z > b - .05 && z < b + d + .05);
+  const inPark = (x, z) => cfg.park && Math.abs(x - cfg.park[0]) < cfg.park[2] / 2 + .06 && Math.abs(z - cfg.park[1]) < cfg.park[3] / 2 + .06;
+  const lms = cfg.lm(plat), avoid = lms.map(o => [o.position.x, o.position.z]);
+  const nearLm = (x, z) => avoid.some(([a, b]) => Math.hypot(x - a, z - b) < .32);
+  // 빌딩
+  const pal = [0xc9b79a, 0xb08a6a, 0x9c6a4c, 0xd8cbb3, 0xa9a49a, 0xe3d8c2, 0x8f8578], bl = [];
+  for (let gx = -R0; gx <= R0; gx += .19) for (let gz = -R0; gz <= R0; gz += .19) {
+    const x = gx + (rand() - .5) * .05, z = gz + (rand() - .5) * .05;
+    if (!inDisc(x, z) || inWater(x, z) || inPark(x, z) || nearLm(x, z) || rand() < .12) continue;
+    const d = Math.hypot(x, z), h = (.08 + Math.pow(rand(), 2.2) * .7 * cfg.tall) * (1.15 - d / R0 * .45);
+    bl.push({x, z, w: .09 + rand() * .07, dz: .09 + rand() * .07, h, c: pal[Math.floor(rand() * pal.length)], d});
+  }
+  const win = windowsTexture();
+  const im = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshStandardMaterial({map: win, roughness: .9}), bl.length);
+  im.castShadow = true; im.receiveShadow = true; const col = new T.Color(), M4 = new T.Matrix4(), Q = new T.Quaternion(), V = new T.Vector3(), Sc = new T.Vector3();
+  bl.forEach((b, i) => im.setColorAt(i, col.set(b.c))); plat.add(im);
+  // 나무 (눈 덮인)
+  const trees = []; if (cfg.park) for (let k = 0; k < 70; k++) { const x = cfg.park[0] + (rand() - .5) * cfg.park[2], z = cfg.park[1] + (rand() - .5) * cfg.park[3]; trees.push([x, z, .04 + rand() * .03]); }
+  for (let k = 0; k < 40; k++) { const x = (rand() - .5) * 3.2, z = (rand() - .5) * 3.2; if (inDisc(x, z, .1) && !inWater(x, z) && !nearLm(x, z) && !bl.some(b => Math.abs(b.x - x) < .1 && Math.abs(b.z - z) < .1)) trees.push([x, z, .035 + rand() * .02]); }
+  const tm = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshStandardMaterial({color: 0xe9ece6, roughness: 1}), trees.length); tm.castShadow = true; plat.add(tm);
+  const stands = (cfg.stand || []).map(([img, x, z, h]) => { const s = standee(opt.img(img), h); s.position.set(x, 0, z); s.rotation.y = .3; plat.add(s); return s; });
+  // 모델 파일이 있으면 교체
+  if (opt.models && opt.models.length) {
+    try { const {GLTFLoader} = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js/+esm");
+      for (const md of opt.models) { const gl = await new GLTFLoader().loadAsync(md.url), o = gl.scene, box = new T.Box3().setFromObject(o), sz = box.getSize(new T.Vector3());
+        const k = md.h / sz.y; o.scale.setScalar(k); o.position.set(md.x, -box.min.y * k, md.z); o.rotation.y = md.ry || 0; shadowy(o); plat.add(o); lms.push(o); } } catch (e) {}
+  }
+
+  // 카메라 + 입력
+  let yaw = opt.yaw ?? .5, pitch = .78, dist = H() > W() ? 7.6 : 6.2, vy = 0, auto = true;
+  const cv = Rn.domElement; let drag = null, moved = 0;
+  cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); drag = [e.clientX, e.clientY]; moved = 0; auto = false; vy = 0; });
+  cv.addEventListener("pointermove", e => { if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; drag = [e.clientX, e.clientY]; moved += Math.abs(dx) + Math.abs(dy); vy = -dx * .008; yaw += vy; pitch = Math.max(.35, Math.min(1.25, pitch + dy * .005)); });
+  const up = () => { drag = null; }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  cv.addEventListener("wheel", e => { e.preventDefault(); dist = Math.max(3.5, Math.min(11, dist * (1 + e.deltaY * .001))); }, {passive: false});
+
+  const ro = new ResizeObserver(() => { Rn.setSize(W(), H()); C.aspect = W() / H(); C.updateProjectionMatrix(); }); ro.observe(el);
+  let alive = true, raf = 0; const t0 = performance.now();
+  const TEAR = .9, RISE = [.75, 1.9], GROW = [1.3, 3.3];
+  (function loop(now) {
+    if (!alive) return; raf = requestAnimationFrame(loop);
+    const t = (now - t0) / 1000 * (window.__burstSlow || 1);
+    if (t < TEAR + .2) flaps.forEach(f => bend(f, clamp01(t / TEAR)));
+    if (center.visible) { const k = clamp01(t / (TEAR * .8)); center.position.y = .003 - k * k * 1.2; center.rotation.z = k * .5; center.material.opacity = 1 - k; if (k >= 1) center.visible = false; }
+    const rk = ease.back(clamp01((t - RISE[0]) / (RISE[1] - RISE[0]))); plat.position.y = -1.3 + rk * 1.3;
+    if (t < GROW[1] + .6) {
+      bl.forEach((b, i) => { const k = ease.back(clamp01((t - GROW[0] - b.d * .45 - (i % 7) * .02) / .55)); Sc.set(b.w, Math.max(.0001, b.h * k), b.dz); V.set(b.x, b.h * k / 2, b.z); M4.compose(V, Q, Sc); im.setMatrixAt(i, M4); });
+      im.instanceMatrix.needsUpdate = true;
+      trees.forEach(([x, z, s], i) => { const k = ease.back(clamp01((t - GROW[0] - .3 - i * .006) / .4)); Sc.setScalar(Math.max(.0001, s * k)); V.set(x, s * k, z); M4.compose(V, Q, Sc); tm.setMatrixAt(i, M4); }); tm.instanceMatrix.needsUpdate = true;
+      lms.forEach((o, i) => { const k = ease.back(clamp01((t - GROW[0] - .5 - i * .25) / .7)); o.scale.y = Math.max(.0001, k) * (o.userData.sy || (o.userData.sy = o.scale.x)); });
+      stands.forEach((s, i) => { const k = ease.back(clamp01((t - GROW[0] - 1 - i * .2) / .6)); s.rotation.x = (1 - k) * -Math.PI / 2; });
+    }
+    if (!drag) { vy *= .93; yaw += vy + (auto ? .0018 : 0); }
+    C.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist); C.lookAt(0, .35, 0);
+    Rn.render(S, C);
+  })(t0);
+  return {dispose() { alive = false; cancelAnimationFrame(raf); ro.disconnect(); Rn.dispose(); cv.remove(); }};
+}

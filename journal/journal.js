@@ -16,6 +16,7 @@ const CNAME = {sel: "SEOUL", nyc: "NEW YORK", dc: "WASHINGTON DC", tor: "TORONTO
 const MAPS = {nyc: "map_nyc", dc: "map_dc", tor: "map_tor"};
 const COVER = {nyc: "cover_nyc"};
 const BURST = {};
+const MODELS = {}; // 예: {nyc: [{file: "liberty.glb", x: -1, z: .9, h: .6}]}
 const C3D = {nyc: [40.7527, -73.9772, 30], dc: [38.8893, -77.0198, 80], tor: [43.6426, -79.3871, 330]};
 const CLL = {sel: [37.56, 126.98], nyc: [40.71, -74.0], dc: [38.9, -77.04], tor: [43.65, -79.38]};
 const MOFF = {nyc: [40.4, -68.5], dc: [35.4, -79.5], tor: [46.6, -84]};
@@ -321,6 +322,10 @@ function css() {
 #jr .g3d::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 40px rgba(60,40,20,.35)}
 @media(min-width:900px){#jr .jg .gpop{position:absolute;right:max(3vw,calc(50% - 600px));top:120px;width:380px;margin:0;z-index:2}#jr .jg .gcv{max-width:none}}
 @media(max-width:760px){#jr .gcv{margin:0 -16px;width:calc(100% + 32px)}}
+#jr .g3d.bur{aspect-ratio:1/.92;background:radial-gradient(ellipse at 50% 60%,#efe7d6,#e2d8c4);clip-path:none;animation:jfade .3s;margin:-6px -8px 8px;width:calc(100% + 16px)}
+#jr .g3d.bur canvas{position:absolute;inset:0;width:100%!important;height:100%!important;cursor:grab}
+#jr .g3d.bur::after{display:none}
+@media(min-width:900px){#jr .jg .gpop{width:440px;top:90px}}
 #jr .lb{background:rgba(15,10,6,.9)}
 #jr .lb img{max-width:100%;max-height:calc(100dvh - 60px);display:block;margin:auto;background:#fff;padding:10px 10px 40px}
 @media (prefers-reduced-motion:reduce){#jr *{animation:none!important;transition:none!important}}`;
@@ -657,9 +662,9 @@ function globePop(c) {
   const rows = idx.map(i => { const d = DAYS[i], dt = pdate(real(d)), es = J.members.map(m => entryOf(d, m)).filter(Boolean), t = (es.find(e => e.title) || {}).title || "";
     return `<button class="grow${es.length ? "" : " no"}" data-j="goday" data-i="${i}"><b>${MON[dt.getMonth()]} ${dt.getDate()}</b><span>${es.length ? e2(t || "일기 있음") : "아직 비어 있어"}</span>${es.length ? "<i>♡</i>" : ""}</button>`; }).join("");
   const img = BURST[c] || COVER[c], p = J.el.querySelector("#jg .gpop");
-  const g3 = !!(window.google && google.maps && google.maps.importLibrary && C3D[c]);
-  p.innerHTML = `${g3 ? `<div class="g3d" style="clip-path:${tornCP("gb" + c)}"></div>` : img ? `<div class="gbur" style="background-image:url(${IMG(img)});clip-path:${tornCP("gb" + c)}"></div>` : ""}<div class="gph" style="color:${CC[c]}">${e2(CLAB[c] || c)}</div><div class="gl2">${rows}</div>`; p.classList.remove("on"); void p.offsetWidth; p.classList.add("on"); J.el.querySelector("#jg").classList.add("pop");
-  if (g3) city3D(p.querySelector(".g3d"), C3D[c]);
+  const g3 = !!MAPS[c];
+  p.innerHTML = `${g3 ? `<div class="g3d bur"></div>` : img ? `<div class="gbur" style="background-image:url(${IMG(img)});clip-path:${tornCP("gb" + c)}"></div>` : ""}<div class="gph" style="color:${CC[c]}">${e2(CLAB[c] || c)}</div><div class="gl2">${rows}</div>`; p.classList.remove("on"); void p.offsetWidth; p.classList.add("on"); J.el.querySelector("#jg").classList.add("pop");
+  if (g3) cityBurst(p.querySelector(".g3d"), c);
 }
 async function openGlobe() {
   const ov = J.el.querySelector("#jg"); ov.classList.add("on"); ov.classList.remove("pop"); ov.querySelector(".gpop").classList.remove("on");
@@ -673,6 +678,14 @@ async function openGlobe() {
   } catch (e) { ov.querySelector(".gcv").innerHTML = `<p class="gerr">지구본을 불러오지 못했어요</p>`; }
   try { localStorage.setItem("jr-globe", tY()); } catch (e) {}
 }
+let BU = null;
+async function cityBurst(box, c) {
+  if (BU) { BU.dispose(); BU = null; }
+  try { const {mountBurst} = await import("./burst.js?v=1");
+    const b = await mountBurst(box, {city: c, map: IMG(MAPS[c]), img: IMG, seed: hash(c) % 9999 + 7, models: (MODELS[c] || []).map(m => ({...m, url: BASE + "models/" + m.file}))});
+    if (box.isConnected) BU = b; else b.dispose();
+  } catch (e) { box.classList.add("err"); }
+}
 let M3D = null;
 async function city3D(box, [lat, lng, hd]) { // 진짜 3D 건물이 솟아오르기 (앱의 Google 3D 지도)
   try {
@@ -685,7 +698,7 @@ async function city3D(box, [lat, lng, hd]) { // 진짜 3D 건물이 솟아오르
       m.addEventListener("gmp-animationend", () => { if (M3D === m) m.flyCameraAround?.({camera: cam, durationMillis: 40000, repeatCount: 1}); }, {once: true}); }, 500);
   } catch (e) { box.classList.add("err"); }
 }
-function closeGlobe() { if (M3D) { M3D.remove(); M3D = null; } const ov = J.el.querySelector("#jg"); ov.classList.remove("on"); setTimeout(() => { if (GB && !ov.classList.contains("on")) { GB.dispose(); GB = null; } }, 400); }
+function closeGlobe() { if (M3D) { M3D.remove(); M3D = null; } if (BU) { BU.dispose(); BU = null; } const ov = J.el.querySelector("#jg"); ov.classList.remove("on"); setTimeout(() => { if (GB && !ov.classList.contains("on")) { GB.dispose(); GB = null; } }, 400); }
 
 /* ── 폰 기울이면 표지가 같이 기울기 ── */
 let G = null;

@@ -54,14 +54,14 @@ export async function mountGlobe(el, opt) {
   for (const c of opt.cities || []) {
     if (c.img) {
       const t = await loader.loadAsync(c.img); t.colorSpace = T.SRGBColorSpace;
-      const m = new T.SpriteMaterial({map: t, transparent: true, depthWrite: false, opacity: c.on ? 1 : .32, color: c.on ? 0xffffff : 0xb9b2a6});
+      const m = new T.SpriteMaterial({map: t, transparent: true, depthWrite: false, depthTest: false, opacity: c.on ? 1 : .32, color: c.on ? 0xffffff : 0xb9b2a6});
       const s = new T.Sprite(m), h = c.h || .16; s.center.set(.5, 0);
       s.scale.set(h * t.image.width / t.image.height, h, 1); s.position.copy(v3(c.mlat ?? c.lat, c.mlng ?? c.lng, 1.002)); s.renderOrder = 2;
-      s.userData.key = c.key; G.add(s); picks.push(s);
+      s.userData.key = c.key; s.userData.op = c.on ? 1 : .32; G.add(s); picks.push(s);
     }
     if (c.tag) {
       const {t, ar} = tagTexture(c.tag, c.color || "#3a3530");
-      const s = new T.Sprite(new T.SpriteMaterial({map: t, transparent: true, depthWrite: false, opacity: c.on === false ? .5 : 1}));
+      const s = new T.Sprite(new T.SpriteMaterial({map: t, transparent: true, depthWrite: false, depthTest: false, opacity: c.on === false ? .5 : 1}));
       const h = c.tagH || .045; s.center.set(.5, 1.25); s.scale.set(h * ar, h, 1); s.position.copy(v3(c.lat, c.lng, 1.003)); s.renderOrder = 3;
       s.userData.key = c.key; G.add(s); picks.push(s);
     }
@@ -97,6 +97,8 @@ export async function mountGlobe(el, opt) {
     if (hit && opt.onPick) opt.onPick(hit.object.userData.key);
   }
 
+  const wp = new T.Vector3(), cd = new T.Vector3();
+  function faceCheck() { cd.copy(C.position).normalize(); for (const s of picks) { s.getWorldPosition(wp); const k = wp.normalize().dot(cd); s.visible = k > .12; s.material.opacity = (s.userData.op ?? 1) * Math.min(1, (k - .12) / .15); } }
   const onResize = () => { R.setSize(W(), H()); C.aspect = W() / H(); C.updateProjectionMatrix(); };
   const ro = new ResizeObserver(onResize); ro.observe(el);
   let raf = 0, alive = true, t0 = performance.now();
@@ -105,11 +107,11 @@ export async function mountGlobe(el, opt) {
     if (!alive) return; raf = requestAnimationFrame(loop);
     if (intro) { const k = Math.min(1, (now - t0) / 1600), e2 = 1 - Math.pow(1 - k, 3); C.position.z = dist + (1 - e2) * 3; G.rotation.y = ry - (1 - e2) * 1.6; G.rotation.x = rx; if (k < 1) { R.render(S, C); return; } }
     if (!drag) { vx *= .92; vy *= .92; ry += vy + (auto ? .0009 : 0); rx = Math.max(-1.4, Math.min(1.4, rx + vx)); }
-    C.position.z += (dist - C.position.z) * .18; apply(); R.render(S, C);
+    C.position.z += (dist - C.position.z) * .18; apply(); faceCheck(); R.render(S, C);
   })(t0);
 
   return {
     dispose() { alive = false; cancelAnimationFrame(raf); ro.disconnect(); R.dispose(); cv.remove(); },
-    focus(lat, lng) { auto = false; ry = -(lng + 90) * Math.PI / 180; rx = lat * Math.PI / 180 * .85; vx = vy = 0; dist = Math.min(dist, 1.85); }
+    focus(lat, lng) { auto = false; ry = -(lng + 90) * Math.PI / 180; rx = lat * Math.PI / 180 * .85; vx = vy = 0; dist = Math.min(dist, 2.55); }
   };
 }

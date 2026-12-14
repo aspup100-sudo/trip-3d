@@ -89,6 +89,13 @@ const CITY = {
     return [c, dm]; }, stand: [["mg_maple", -1.1, .2, .35]]},
 };
 
+const CACHE = new Map(); // 도시 모델: 한 번 풀어 둔 걸 재사용
+async function loadCity(src) {
+  const {GLTFLoader} = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js/+esm");
+  if (typeof src === "string" && src.startsWith("data:")) { const b = atob(src.slice(src.indexOf(",") + 1)), u8 = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u8[i] = b.charCodeAt(i); src = u8.buffer; }
+  return typeof src === "string" ? new GLTFLoader().loadAsync(src) : new GLTFLoader().parseAsync(src, "");
+}
+export function preloadCity(TT, key, src) { T = T || TT; if (!src) return null; if (!CACHE.has(key)) { const p = Promise.resolve(src).then(s => s ? loadCity(s) : null).catch(e => { CACHE.delete(key); console.warn("city model failed", e); return null; }); CACHE.set(key, p); } return CACHE.get(key); }
 export async function buildDiorama(TT, opt) {
   T = TT;
   const cfg = CITY[opt.city] || CITY.nyc, R0 = 1.75, rand = rnd(opt.seed || 7), GLOBE = !!opt.curv;
@@ -97,11 +104,19 @@ export async function buildDiorama(TT, opt) {
 
   // 지도 종이 (구멍 뚫린 바닥 + 찢어지는 조각들)
   const mapTex = await new T.TextureLoader().loadAsync(opt.map); mapTex.colorSpace = T.SRGBColorSpace;
-  const SZ = 9, N = 11, rim = [];
-  for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2 + (rand() - .5) * .25; rim.push([a, R0 * (.86 + rand() * .26)]); }
-  const rimAt = a => { a = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2); let i = rim.findIndex(r => r[0] > a); if (i < 0) i = N; const p = rim[(i - 1 + N) % N], q = rim[i % N]; let pa = p[0], qa = q[0]; if (qa < pa) qa += Math.PI * 2; let aa = a; if (aa < pa) aa += Math.PI * 2; const t = (aa - pa) / (qa - pa || 1); return p[1] + (q[1] - p[1]) * t + Math.sin(a * 37) * .03; };
+  const SZ = 9, N = GLOBE ? 9 + Math.floor(rand() * 4) : 11, rim = [];
+  const ph = [rand() * 9, rand() * 9, rand() * 9, rand() * 9];
+  const jag = a => Math.sin(a * 7 + ph[0]) * .012 + Math.sin(a * 23 + ph[1]) * .008 + Math.sin(a * 61 + ph[2]) * .005 + Math.sin(a * 149 + ph[3]) * .003; // 찢긴 결
+  for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2 + (rand() - .5) * (GLOBE ? .35 : .25); rim.push([a, GLOBE ? R0 * .985 : R0 * (.86 + rand() * .26)]); }
+  const rimAt0 = a => { a = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2); let i = rim.findIndex(r => r[0] > a); if (i < 0) i = N; const p = rim[(i - 1 + N) % N], q = rim[i % N]; let pa = p[0], qa = q[0]; if (qa < pa) qa += Math.PI * 2; let aa = a; if (aa < pa) aa += Math.PI * 2; const t = (aa - pa) / (qa - pa || 1); return p[1] + (q[1] - p[1]) * t + Math.sin(a * 37) * .03; };
+  const rimAt = GLOBE ? (a => R0 * (.985 + jag(a))) : rimAt0;
   const uv = opt.uvAt || ((x, z) => [x / SZ + .5, .5 - z / SZ]), surf = opt.surfTex || mapTex;
   const pmat = paperBack(new T.MeshStandardMaterial({map: surf, roughness: .95, side: T.DoubleSide}));
+  const emat = new T.MeshStandardMaterial({map: surf, roughness: .95, side: T.DoubleSide}); // 찢긴 가장자리는 하얀 종이 속살
+  emat.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float edge; varying float vEdge;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvEdge = edge;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vEdge;").replace("#include <map_fragment>", "#include <map_fragment>\n if (!gl_FrontFacing) diffuseColor.rgb = vec3(.93,.89,.80);\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.97,.95,.9), smoothstep(.55, .98, vEdge));");
+  };
   if (!GLOBE) { // 바닥 (구멍)
     const sh = new T.Shape(); sh.moveTo(-SZ / 2, -SZ / 2); sh.lineTo(SZ / 2, -SZ / 2); sh.lineTo(SZ / 2, SZ / 2); sh.lineTo(-SZ / 2, SZ / 2);
     const hole = new T.Path(); for (let k = 0; k <= 120; k++) { const a = k / 120 * Math.PI * 2, r = rimAt(a); k ? hole.lineTo(Math.cos(a) * r, Math.sin(a) * r) : hole.moveTo(Math.cos(a) * r, Math.sin(a) * r); } sh.holes.push(hole);
@@ -110,19 +125,28 @@ export async function buildDiorama(TT, opt) {
     g.setAttribute("uv", new T.BufferAttribute(u, 2)); const m = new T.Mesh(g, pmat); m.receiveShadow = true; S.add(m);
   }
   // 조각: 테두리에서 가운데까지의 쐐기, 테두리를 축으로 말려 올라감
-  const flaps = [], SEGU = 6, SEGV = 16, FL = GLOBE ? .36 : .5;
+  const flaps = [], SEGU = GLOBE ? 10 : 6, SEGV = 16, FL = GLOBE ? .34 : .5;
   for (let i = 0; i < N; i++) {
     const a0 = rim[i][0], a1 = rim[(i + 1) % N][0] + (i === N - 1 ? Math.PI * 2 : 0);
     const g = new T.BufferGeometry(), cnt = (SEGU + 1) * (SEGV + 1), pos = new Float32Array(cnt * 3), uvs = new Float32Array(cnt * 2), idx = [];
     const flat = [];
     for (let v = 0; v <= SEGV; v++) for (let u = 0; u <= SEGU; u++) {
-      const a = a0 + (a1 - a0) * (u / SEGU), r = rimAt(a) * (1 - FL * v / SEGV), x = Math.cos(a) * r, z = Math.sin(a) * r;
-      flat.push([a, r, v / SEGV]); const [s, t] = uv(x, z); const k = v * (SEGU + 1) + u; uvs[k * 2] = s; uvs[k * 2 + 1] = t;
+      let a = a0 + (a1 - a0) * (u / SEGU), vv = v / SEGV;
+      if (GLOBE) { // 옆선은 지그재그로 찢기고, 끝은 들쭉날쭉
+        const side = u === 0 ? 1 : u === SEGU ? -1 : 0, sd = i * 13.7 + side * 3.1;
+        if (side) a += side * (Math.sin(vv * 31 + sd) * .018 + Math.sin(vv * 83 + sd * 2) * .008 + .006) * (.3 + vv);
+        if (v === SEGV) vv = 1 - (Math.sin(u * 2.7 + i * 5.3) * .5 + .5) * .16 - (rand() * .05);
+        else vv *= 1 - (v / SEGV) * .08;
+      }
+      const r = rimAt(a) * (1 - FL * vv), x = Math.cos(a) * r, z = Math.sin(a) * r;
+      flat.push([a, r, vv]); const [s, t] = uv(x, z); const k = v * (SEGU + 1) + u; uvs[k * 2] = s; uvs[k * 2 + 1] = t;
     }
     for (let v = 0; v < SEGV; v++) for (let u = 0; u < SEGU; u++) { const k = v * (SEGU + 1) + u; idx.push(k, k + SEGU + 1, k + 1, k + 1, k + SEGU + 1, k + SEGU + 2); }
     g.setAttribute("position", new T.BufferAttribute(pos, 3)); g.setAttribute("uv", new T.BufferAttribute(uvs, 2)); g.setIndex(idx);
-    const m = new T.Mesh(g, pmat); m.castShadow = true; m.receiveShadow = true; S.add(m);
-    flaps.push({m, g, flat, delay: rand() * .25, max: GLOBE ? Math.PI * (.96 + rand() * .03) : Math.PI * (1.02 + rand() * .1), cz: GLOBE ? .12 + rand() * .05 : .44 + rand() * .24});
+    const ed = new Float32Array(cnt); for (let v = 0; v <= SEGV; v++) for (let u = 0; u <= SEGU; u++) ed[v * (SEGU + 1) + u] = (u === 0 || u === SEGU || v === SEGV) && v > 0 ? 1 : 0;
+    g.setAttribute("edge", new T.BufferAttribute(ed, 1));
+    const m = new T.Mesh(g, GLOBE ? emat : pmat); m.castShadow = true; m.receiveShadow = true; S.add(m);
+    flaps.push({m, g, flat, delay: rand() * .25, max: GLOBE ? Math.PI * (.8 + rand() * .12) : Math.PI * (1.02 + rand() * .1), cz: GLOBE ? .3 + rand() * .2 : .44 + rand() * .24});
   }
   function bend(f, t) { // 끝(가운데 쪽)부터 말려 올라가며 테두리 쪽으로 굴러감
     const k = ease.io(clamp01((t - f.delay) / (1 - f.delay))), p = f.g.attributes.position;
@@ -181,13 +205,13 @@ export async function buildDiorama(TT, opt) {
   // 도시 통째 모델(GLB)이 있으면 직접 만든 빌딩 대신 사용
   let city = null;
   if (opt.cityModel) {
-    try { const {GLTFLoader} = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js/+esm");
-      let src = opt.cityModel;
-      if (typeof src === "string" && src.startsWith("data:")) { const b = atob(src.slice(src.indexOf(",") + 1)), u8 = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u8[i] = b.charCodeAt(i); src = u8.buffer; }
-      const gl = typeof src === "string" ? await new GLTFLoader().loadAsync(src) : await new GLTFLoader().parseAsync(src, ""), o = gl.scene, box = new T.Box3().setFromObject(o), sz = box.getSize(new T.Vector3()), c = box.getCenter(new T.Vector3());
-      const k = R0 * 1.9 / Math.max(sz.x, sz.z); o.scale.setScalar(k); o.position.set(-c.x * k, -box.min.y * k, -c.z * k);
-      o.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; if (m.material) { m.material.roughness = Math.max(.7, m.material.roughness ?? 1); m.material.metalness = 0; } } });
+    try { const gl = await preloadCity(T, opt.city, opt.cityModel); if (!gl) throw new Error("no model");
+      const o = gl.scene.clone(), box = new T.Box3().setFromObject(o), sz = box.getSize(new T.Vector3()), c = box.getCenter(new T.Vector3());
+      const D0 = Math.max(sz.x, sz.z), k = R0 * (GLOBE ? 1.93 : 1.9) / D0, deck = D0 * .072 * k; // 받침 윗면이 지구본 바닥과 맞게
+      o.scale.setScalar(k); o.position.set(-c.x * k, -box.min.y * k - (GLOBE ? deck : 0), -c.z * k);
+      o.traverse(m => { if (m.isMesh) { m.castShadow = !GLOBE; m.receiveShadow = true; if (m.material) { m.material.roughness = Math.max(.7, m.material.roughness ?? 1); m.material.metalness = 0; } } });
       city = new T.Group(); city.add(o); city.rotation.y = opt.cityRot || 0; plat.add(city);
+      if (GLOBE) disc.visible = false;
       im.visible = tm.visible = false; lms.forEach(l => l.visible = false); stands.forEach(x => x.visible = false); (cfg.water ? plat.children.filter(ch => ch.geometry && ch.geometry.type === "ShapeGeometry").forEach(w => w.visible = false) : 0);
     } catch (e) { city = null; console.warn("city model failed", e); }
   }
@@ -198,7 +222,7 @@ export async function buildDiorama(TT, opt) {
         const k = md.h / sz.y; o.scale.setScalar(k); o.position.set(md.x, -box.min.y * k, md.z); o.rotation.y = md.ry || 0; shadowy(o); plat.add(o); lms.push(o); } } catch (e) {}
   }
 
-  const TEAR = 1.1, RISE = [.9, 2.0], GROW = [1.4, 3.4], TOP = GLOBE ? .03 : 0;
+  const TEAR = 1.1, RISE = [.9, 2.0], GROW = [1.4, 3.4], TOP = GLOBE ? (city ? .07 : .03) : 0;
   function tick(t) {
     if (GLOBE) { const o = clamp01((t - .55) / .5) * .85; pit.visible = o > .01; pit.material.opacity = o; }
     if (t < TEAR + .2) flaps.forEach(f => bend(f, clamp01(t / TEAR)));

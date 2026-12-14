@@ -138,7 +138,9 @@ export async function mountGlobe(el, opt) {
       const la = 90 - Math.acos(Math.max(-1, Math.min(1, tv.y))) * 180 / Math.PI, ln = Math.atan2(tv.z, -tv.x) * 180 / Math.PI - 180;
       return [(((ln + 180) / 360) % 1 + 1) % 1, (la + 90) / 180]; };
     const D = await buildDiorama(T, {...opt2, curv: 1 / sc, uvAt, surfTex: tex});
-    holder.add(D.root); G.add(holder); Dmod = D;
+    holder.add(D.root);
+    try { holder.traverse(o => { const ms = o.material ? [].concat(o.material) : []; ms.forEach(m => m.map && R.initTexture(m.map)); }); if (R.compileAsync) await R.compileAsync(holder, C, S); } catch (e) {} // 줌 들어가기 전에 미리 준비
+    G.add(holder); Dmod = D;
     // 지구본을 도시가 정면에 오게 돌리고 고정
     auto = false; vx = vy = 0; ry = -(lng + 90) * Math.PI / 180; rx = lat * Math.PI / 180 * .85; apply();
     picks.forEach(p => p.visible = false); burstCam.last = performance.now();
@@ -151,6 +153,7 @@ export async function mountGlobe(el, opt) {
   const ro = new ResizeObserver(onResize); ro.observe(el);
   let raf = 0, alive = true, t0 = performance.now();
   const intro = opt.intro !== false;
+  if (opt.preload && opt.burstUrl) setTimeout(() => { if (alive) import(opt.burstUrl).then(m => m.preloadCity && opt.preload.forEach(p => m.preloadCity(T, p.key, p.src))).catch(() => {}); }, 1800); // 도시 모델 미리 받아 두기
   (function loop(now) {
     if (!alive) return; raf = requestAnimationFrame(loop);
     if (intro) { const k = Math.min(1, (now - t0) / 1600), e2 = 1 - Math.pow(1 - k, 3); C.position.z = dist + (1 - e2) * 3; G.rotation.y = ry - (1 - e2) * 1.6; G.rotation.x = rx; if (k < 1) { R.render(S, C); return; } }

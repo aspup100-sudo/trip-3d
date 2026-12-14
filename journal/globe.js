@@ -84,7 +84,7 @@ export async function mountGlobe(el, opt) {
   cv.addEventListener("pointermove", e => { if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
     if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); dist = Math.min(fit() * 1.6, Math.max(1.5, dist0 * pinch0 / d)); return; }
     if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; drag = [e.clientX, e.clientY]; moved += Math.abs(dx) + Math.abs(dy);
-    const k = .0045 * (dist - 1) / 2.4; vy = dx * k; vx = dy * k; ry += vy; rx = Math.max(-1.4, Math.min(1.4, rx + vx)); });
+    const k = .0024 * (dist - 1) / 2.4; vy = dx * k; vx = dy * k; ry += vy; rx = Math.max(-1.4, Math.min(1.4, rx + vx)); });
   const up = e => { ptrs.delete(e.pointerId);
     if (drag && moved < 8) pick(e);
     drag = null; };
@@ -106,7 +106,7 @@ export async function mountGlobe(el, opt) {
   (function loop(now) {
     if (!alive) return; raf = requestAnimationFrame(loop);
     if (intro) { const k = Math.min(1, (now - t0) / 1600), e2 = 1 - Math.pow(1 - k, 3); C.position.z = dist + (1 - e2) * 3; G.rotation.y = ry - (1 - e2) * 1.6; G.rotation.x = rx; if (k < 1) { R.render(S, C); return; } }
-    if (!drag) { vx *= .92; vy *= .92; ry += vy + (auto ? .0009 : 0); rx = Math.max(-1.4, Math.min(1.4, rx + vx)); }
+    if (!drag) { vx *= .9; vy *= .9; ry += vy + (auto ? .0009 : 0); rx = Math.max(-1.4, Math.min(1.4, rx + vx)); }
     C.position.z += (dist - C.position.z) * .18; apply(); faceCheck(); R.render(S, C);
   })(t0);
 

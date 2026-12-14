@@ -122,7 +122,7 @@ export async function buildDiorama(TT, opt) {
     for (let v = 0; v < SEGV; v++) for (let u = 0; u < SEGU; u++) { const k = v * (SEGU + 1) + u; idx.push(k, k + SEGU + 1, k + 1, k + 1, k + SEGU + 1, k + SEGU + 2); }
     g.setAttribute("position", new T.BufferAttribute(pos, 3)); g.setAttribute("uv", new T.BufferAttribute(uvs, 2)); g.setIndex(idx);
     const m = new T.Mesh(g, pmat); m.castShadow = true; m.receiveShadow = true; S.add(m);
-    flaps.push({m, g, flat, delay: rand() * .25, max: Math.PI * (1.02 + rand() * .1), cz: GLOBE ? .32 + rand() * .1 : .44 + rand() * .24});
+    flaps.push({m, g, flat, delay: rand() * .25, max: GLOBE ? Math.PI * (.96 + rand() * .03) : Math.PI * (1.02 + rand() * .1), cz: GLOBE ? .12 + rand() * .05 : .44 + rand() * .24});
   }
   function bend(f, t) { // 끝(가운데 쪽)부터 말려 올라가며 테두리 쪽으로 굴러감
     const k = ease.io(clamp01((t - f.delay) / (1 - f.delay))), p = f.g.attributes.position;

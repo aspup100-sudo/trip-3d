@@ -16,7 +16,8 @@ const CNAME = {sel: "SEOUL", nyc: "NEW YORK", dc: "WASHINGTON DC", tor: "TORONTO
 const MAPS = {nyc: "map_nyc", dc: "map_dc", tor: "map_tor"};
 const COVER = {nyc: "cover_nyc"}, SHOW_COVER = false;
 const BURST = {};
-const MODELS = {}; // 예: {nyc: [{file: "liberty.glb", x: -1, z: .9, h: .6}]}
+const MODELS = {};
+const CITYGLB = {}; // 예: {nyc: "nyc.glb"} → journal/models/nyc.glb // 예: {nyc: [{file: "liberty.glb", x: -1, z: .9, h: .6}]}
 const C3D = {nyc: [40.7527, -73.9772, 30], dc: [38.8893, -77.0198, 80], tor: [43.6426, -79.3871, 330]};
 const CLL = {sel: [37.56, 126.98], nyc: [40.71, -74.0], dc: [38.9, -77.04], tor: [43.65, -79.38]};
 const MOFF = {nyc: [40.4, -68.5], dc: [35.4, -79.5], tor: [46.6, -84]};
@@ -670,7 +671,7 @@ function globePop(c) {
   const img = BURST[c] || COVER[c], p = J.el.querySelector("#jg .gpop");
   const g3 = !!(MAPS[c] && GB && GB.burst);
   p.innerHTML = `${!g3 && img ? `<div class="gbur" style="background-image:url(${IMG(img)});clip-path:${tornCP("gb" + c)}"></div>` : ""}<div class="gph" style="color:${CC[c]}"><span>${e2(CLAB[c] || c)}</span><button class="gback" data-j="gback">← 지구본</button></div><div class="gl2">${rows}</div>`; p.classList.remove("on"); void p.offsetWidth; p.classList.add("on"); J.el.querySelector("#jg").classList.add("pop");
-  if (g3) GB.burst(CLL[c][0], CLL[c][1], {city: c, map: IMG(MAPS[c]), img: IMG, seed: hash(c) % 9999 + 7, models: (MODELS[c] || []).map(m => ({...m, url: BASE + "models/" + m.file}))});
+  if (g3) GB.burst(CLL[c][0], CLL[c][1], {city: c, map: IMG(MAPS[c]), img: IMG, seed: hash(c) % 9999 + 7, cityModel: CITYGLB[c] ? BASE + "models/" + CITYGLB[c] : "", models: (MODELS[c] || []).map(m => ({...m, url: BASE + "models/" + m.file}))});
 }
 async function openGlobe() {
   const ov = J.el.querySelector("#jg"); ov.classList.add("on"); ov.classList.remove("pop"); ov.querySelector(".gpop").classList.remove("on");

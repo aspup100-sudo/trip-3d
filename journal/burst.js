@@ -178,6 +178,17 @@ export async function buildDiorama(TT, opt) {
   for (let k = 0; k < 40; k++) { const x = (rand() - .5) * 3.2, z = (rand() - .5) * 3.2; if (inDisc(x, z, .1) && !inWater(x, z) && !nearLm(x, z) && !bl.some(b => Math.abs(b.x - x) < .1 && Math.abs(b.z - z) < .1)) trees.push([x, z, .035 + rand() * .02]); }
   const tm = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshStandardMaterial({color: 0xe9ece6, roughness: 1}), trees.length); tm.castShadow = true; plat.add(tm);
   const stands = (cfg.stand || []).map(([img, x, z, h]) => { const s = standee(opt.img(img), h); s.position.set(x, 0, z); s.rotation.y = .3; plat.add(s); return s; });
+  // 도시 통째 모델(GLB)이 있으면 직접 만든 빌딩 대신 사용
+  let city = null;
+  if (opt.cityModel) {
+    try { const {GLTFLoader} = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js/+esm");
+      const gl = await new GLTFLoader().loadAsync(opt.cityModel), o = gl.scene, box = new T.Box3().setFromObject(o), sz = box.getSize(new T.Vector3()), c = box.getCenter(new T.Vector3());
+      const k = R0 * 1.9 / Math.max(sz.x, sz.z); o.scale.setScalar(k); o.position.set(-c.x * k, -box.min.y * k, -c.z * k);
+      o.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; if (m.material) { m.material.roughness = Math.max(.7, m.material.roughness ?? 1); m.material.metalness = 0; } } });
+      city = new T.Group(); city.add(o); city.rotation.y = opt.cityRot || 0; plat.add(city);
+      im.visible = tm.visible = false; lms.forEach(l => l.visible = false); stands.forEach(x => x.visible = false); (cfg.water ? plat.children.filter(ch => ch.geometry && ch.geometry.type === "ShapeGeometry").forEach(w => w.visible = false) : 0);
+    } catch (e) { city = null; }
+  }
   // 모델 파일이 있으면 교체
   if (opt.models && opt.models.length) {
     try { const {GLTFLoader} = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js/+esm");
@@ -191,7 +202,8 @@ export async function buildDiorama(TT, opt) {
     if (t < TEAR + .2) flaps.forEach(f => bend(f, clamp01(t / TEAR)));
     if (center.visible) { const k = clamp01(t / (TEAR * .8)); center.position.y = .003 - k * k * 1.2; center.rotation.z = k * .5; center.material.opacity = 1 - k; if (k >= 1) center.visible = false; }
     const rk = ease.back(clamp01((t - RISE[0]) / (RISE[1] - RISE[0]))); plat.position.y = -1.3 + rk * (1.3 + TOP); plat.visible = rk > 0;
-    if (t < GROW[1] + .6) {
+    if (city && t < GROW[1] + .6) { const k = ease.back(clamp01((t - GROW[0]) / 1.1)); city.scale.set(1, Math.max(.0001, k), 1); }
+    if (!city && t < GROW[1] + .6) {
       bl.forEach((b, i) => { const k = ease.back(clamp01((t - GROW[0] - b.d * .45 - (i % 7) * .02) / .55)); Sc.set(b.w, Math.max(.0001, b.h * k), b.dz); V.set(b.x, b.h * k / 2, b.z); M4.compose(V, Q, Sc); im.setMatrixAt(i, M4); });
       im.instanceMatrix.needsUpdate = true;
       trees.forEach(([x, z, s], i) => { const k = ease.back(clamp01((t - GROW[0] - .3 - i * .006) / .4)); Sc.setScalar(Math.max(.0001, s * k)); V.set(x, s * k, z); M4.compose(V, Q, Sc); tm.setMatrixAt(i, M4); }); tm.instanceMatrix.needsUpdate = true;

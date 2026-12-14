@@ -20,7 +20,7 @@ const MODELS = {};
 const CITYGLB = {nyc: "nyc.glb", tor: "tor.glb", dc: "dc.glb"}; // 예: {nyc: "nyc.glb"} → journal/models/nyc.glb // 예: {nyc: [{file: "liberty.glb", x: -1, z: .9, h: .6}]}
 const C3D = {nyc: [40.7527, -73.9772, 30], dc: [38.8893, -77.0198, 80], tor: [43.6426, -79.3871, 330]};
 const CLL = {sel: [37.56, 126.98], nyc: [40.71, -74.0], dc: [38.9, -77.04], tor: [43.65, -79.38]};
-const MOFF = {nyc: [40.8, -60], dc: [30.5, -82], tor: [49, -92]}; // 자석끼리 안 겹치게 벌려 둠
+const MOFF = {nyc: [39.5, -58], dc: [23.5, -80], tor: [50, -96]}; // 자석끼리 안 겹치게 벌려 둠
 const MAG = {nyc: ["mg_liberty", "mg_taxi", "mg_empire"], dc: ["mg_capitol"], tor: ["mg_cntower", "mg_maple"]};
 const CLAB = {sel: "SEOUL", nyc: "NEW YORK, NY", dc: "WASHINGTON, DC", tor: "TORONTO, ON"};
 const CC = {nyc: "#b8483d", dc: "#3d6c9a", tor: "#4f7a4a", sel: "#555"};
@@ -369,7 +369,7 @@ const FILTERS = `<svg width="0" height="0" style="position:absolute" aria-hidden
 const real = d => sd(d[0]);
 const entryOf = (d, who) => { const r = BKO["jr:" + d[0] + ":" + who]; return r && r.codes ? r.codes : null; };
 const notesOf = (d, who) => Object.values(BKO).filter(r => r && typeof r.id === "string" && r.id.startsWith(`jn:${d[0]}:${who}:`)).sort((a, b) => (a.codes?.at || 0) - (b.codes?.at || 0));
-const photosOf = (d, who) => (MEM || []).filter(m => m.day === d[0] && m.by === who).slice(0, 4);
+const photosOf = (d, who) => (MEM || []).filter(m => m.day === d[0] && m.by === who).slice(0, 5); // 한 페이지에 5장까지
 const nameOf = who => { if (!who) return "짝꿍"; const l = BKO["loc:" + who]; const n = l && l.codes && l.codes.nm; return n || (who === ME ? myName() : who.split("@")[0]); };
 function moveOf(i) { // 이 날 도시를 옮기면 [출발, 도착]
   const d = DAYS[i], p = DAYS[i - 1], n = DAYS[i + 1];
@@ -440,7 +440,9 @@ function layFor(n, seed) {
   if (n === 1) return {H: 80, s: [["pr", 6, 4, 88, 1.3]]};
   if (n === 2) return a ? {H: 84, s: [["po", 1, 4, 53], ["po", 45, 14, 53]]} : {H: 118, s: [["pr", 10, 3, 88, 1.32], ["po", 0, 52, 52]]};
   if (n === 3) return a ? {H: 142, s: [["po", 0, 4, 50], ["po", 48, 14, 49], ["po", 21, 70, 57]]} : {H: 134, s: [["pr", 10, 3, 86, 1.3], ["po", 0, 60, 53], ["pr", 55, 76, 42, .76]]};
-  return {H: 136, s: [["po", 0, 3, 50], ["po", 48, 10, 49], ["po", 3, 67, 48], ["po", 50, 73, 48]]};
+  if (n === 4) return {H: 136, s: [["po", 0, 3, 50], ["po", 48, 10, 49], ["po", 3, 67, 48], ["po", 50, 73, 48]]};
+  return a ? {H: 196, s: [["po", 0, 3, 48], ["po", 50, 10, 47], ["pr", 6, 66, 88, 1.35], ["po", 2, 130, 47], ["po", 50, 137, 47]]}
+           : {H: 192, s: [["pr", 8, 3, 84, 1.32], ["po", 0, 62, 48], ["po", 50, 69, 47], ["po", 3, 126, 46], ["po", 49, 132, 48]]};
 }
 function picsHTML(i, who, seed, over) {
   const d = DAYS[i], ps = photosOf(d, who), n = ps.length; if (!n) return "";
@@ -691,7 +693,7 @@ let GB = null;
 function globeCities() {
   const cs = [...new Set(DAYS.map(d => d[1]))].filter(c => CLL[c] && c !== "sel");
   return cs.map(c => { const idx = DAYS.map((d, i) => d[1] === c ? i : -1).filter(i => i >= 0), on = idx.some(i => J.members.some(m => entryOf(DAYS[i], m)));
-    return {key: c, lat: CLL[c][0], lng: CLL[c][1], mlat: (MOFF[c] || CLL[c])[0], mlng: (MOFF[c] || CLL[c])[1], img: MAG[c] ? IMG(MAG[c][0]) : "", on, color: CC[c], h: .36}; });
+    return {key: c, lat: CLL[c][0], lng: CLL[c][1], mlat: (MOFF[c] || CLL[c])[0], mlng: (MOFF[c] || CLL[c])[1], img: MAG[c] ? IMG(MAG[c][0]) : "", on, color: CC[c], h: .3}; });
 }
 function globeRoute() {
   const seq = []; DAYS.forEach(d => { if (CLL[d[1]] && seq[seq.length - 1] !== d[1]) seq.push(d[1]); });
@@ -738,7 +740,7 @@ async function openGlobe() {
   try {
     const cv = ov.querySelector(".gcv"); cv.innerHTML = `<p class="gload">지구본 펼치는 중…</p>`; const gl = cv.querySelector(".gload"); let stage = "파일 받는 중";
     const slow = setTimeout(() => { if (gl.isConnected) gl.textContent = `아직 ${stage}… 인터넷이 느리면 조금 걸려요`; }, 12000);
-    const {mountGlobe} = await import("./globe.js?v=19");
+    const {mountGlobe} = await import("./globe.js?v=20");
     GB = await mountGlobe(cv, {onStage: s => { stage = s; if (gl.isConnected) gl.textContent = s + "…"; },texture: IMG("globe_tex").replace(".webp", ".jpg"), cities: globeCities(), route: globeRoute(), focus: [40, -78], zoom: isM() ? .9 : .7,
       burstUrl: BASE + "burst.js?v=14", preload: Object.keys(CITYGLB).filter(k => globeCities().some(c => c.key === k)).map(k => ({key: k, src: BASE + "models/" + CITYGLB[k]})), onPick: c => globePop(c)});
     clearTimeout(slow); gl.remove();

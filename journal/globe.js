@@ -85,7 +85,14 @@ float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i)
       const h = c.tagH || .045; s.center.set(.5, 1.25); s.scale.set(h * ar, h, 1); s.position.copy(v3(c.lat, c.lng, 1.003)); s.renderOrder = 3;
       s.userData.key = c.key; G.add(s); picks.push(s);
     }
-    // 점은 없앰: 자석이 곧 버튼
+    // 자석은 옆으로 비켜 붙이되, 실제 위치엔 작은 압정 + 실로 이어서 정확한 위치를 보여줌
+    if (c.img && c.mlat != null && (c.mlat !== c.lat || c.mlng !== c.lng)) {
+      const a = v3(c.lat, c.lng, 1).normalize(), b = v3(c.mlat, c.mlng, 1).normalize(), pts = [];
+      for (let k = 0; k <= 24; k++) { const t = k / 24; pts.push(a.clone().lerp(b, t).normalize().multiplyScalar(1.0025 + Math.sin(t * Math.PI) * .004)); }
+      const ln = new T.Line(new T.BufferGeometry().setFromPoints(pts), new T.LineDashedMaterial({color: 0x6a5646, dashSize: .006, gapSize: .004, transparent: true, opacity: .8, depthTest: false})); ln.renderOrder = 4; ln.computeLineDistances(); G.add(ln); deco.push(ln);
+      const pin = new T.Mesh(new T.SphereGeometry(.0085, 16, 12), new T.MeshBasicMaterial({color: new T.Color(c.color || "#b8483d"), depthTest: false})); pin.renderOrder = 5;
+      pin.position.copy(a.clone().multiplyScalar(1.004)); G.add(pin); deco.push(pin);
+    }
   }
 
   // orientation: rotate globe so focus faces camera

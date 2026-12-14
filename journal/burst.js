@@ -125,6 +125,7 @@ export async function buildDiorama(TT, opt) {
     g.setAttribute("uv", new T.BufferAttribute(u, 2)); const m = new T.Mesh(g, pmat); m.receiveShadow = true; S.add(m);
   }
   // 조각: 테두리에서 가운데까지의 쐐기, 테두리를 축으로 말려 올라감
+  await new Promise(r => requestAnimationFrame(() => r()));
   const flaps = [], SEGU = GLOBE ? 10 : 6, SEGV = 16, FL = GLOBE ? .3 : .5;
   for (let i = 0; i < N; i++) {
     const a0 = rim[i][0], a1 = rim[(i + 1) % N][0] + (i === N - 1 ? Math.PI * 2 : 0);
@@ -215,7 +216,9 @@ export async function buildDiorama(TT, opt) {
       const o = gl.scene.clone(), box = new T.Box3().setFromObject(o), sz = box.getSize(new T.Vector3()), c = box.getCenter(new T.Vector3());
       const D0 = Math.max(sz.x, sz.z), k = R0 * (GLOBE ? 1.93 : 1.9) / D0, deck = D0 * .072 * k; // 받침 윗면이 지구본 바닥과 맞게
       o.scale.setScalar(k); o.position.set(-c.x * k, -box.min.y * k - (GLOBE ? deck : 0), -c.z * k);
-      o.traverse(m => { if (m.isMesh) { m.castShadow = !GLOBE; m.receiveShadow = true; if (m.material) { m.material.roughness = Math.max(.7, m.material.roughness ?? 1); m.material.metalness = 0; } } });
+      o.traverse(m => { if (m.isMesh) { m.castShadow = !GLOBE; m.receiveShadow = true;
+        if (GLOBE && m.material) { const mt = m.material; if (mt.map) { mt.map.anisotropy = 16; mt.map.needsUpdate = true; } mt.metalness = 0; mt.roughness = .82; if (mt.color) mt.color.multiplyScalar(1.04); } /* 또렷하게: 비스듬히 봐도 덜 뭉개지게, 번들거림 빼기 */
+ if (m.material) { m.material.roughness = Math.max(.7, m.material.roughness ?? 1); m.material.metalness = 0; } } });
       city = new T.Group(); city.add(o); city.rotation.y = opt.cityRot || 0; plat.add(city);
       if (GLOBE) disc.visible = false;
       im.visible = tm.visible = false; lms.forEach(l => l.visible = false); stands.forEach(x => x.visible = false); (cfg.water ? plat.children.filter(ch => ch.geometry && ch.geometry.type === "ShapeGeometry").forEach(w => w.visible = false) : 0);
@@ -224,9 +227,10 @@ export async function buildDiorama(TT, opt) {
   // 우리 둘 종이 인형: 받침 앞쪽에 접혀 있다가 일어섬
   let doll = null;
   if (opt.doll) { const h = GLOBE ? 1.05 : .9; doll = standee(opt.doll, h); const yw = opt.dollYaw ?? .35, rr = R0 * .86;
-    doll.position.set(Math.sin(yw) * rr * .35 + .25, .01, rr);
+    doll.position.set(rr * .55, .01, rr * .8); // 카메라 정면 쪽 가장자리
     { const c = document.createElement("canvas"); c.width = 128; c.height = 64; const x = c.getContext("2d"), gr = x.createRadialGradient(64, 32, 2, 64, 32, 60); gr.addColorStop(0, "rgba(30,20,10,.55)"); gr.addColorStop(1, "rgba(30,20,10,0)"); x.setTransform(1, 0, 0, .5, 0, 16); x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
-      const sm = new T.Mesh(new T.PlaneGeometry(h * .75, h * .3), new T.MeshBasicMaterial({map: new T.CanvasTexture(c), transparent: true, depthWrite: false})); sm.rotation.x = -Math.PI / 2; sm.position.set(doll.position.x, .012, doll.position.z + h * .04); sm.rotation.z = -yw * .6; plat.add(sm); doll.userData.sh = sm; sm.visible = false; } doll.rotation.y = yw * .6; doll.rotation.order = "YXZ"; doll.rotation.x = -Math.PI / 2; doll.visible = false; plat.add(doll); }
+      const sm = new T.Mesh(new T.PlaneGeometry(h * .75, h * .3), new T.MeshBasicMaterial({map: new T.CanvasTexture(c), transparent: true, depthWrite: false})); sm.rotation.x = -Math.PI / 2; sm.position.set(doll.position.x, .012, doll.position.z + h * .04); sm.rotation.z = -yw * .6; plat.add(sm); doll.userData.sh = sm; sm.visible = false; } doll.rotation.y = .55; doll.rotation.order = "YXZ"; doll.rotation.x = -Math.PI / 2; doll.visible = false; plat.add(doll); }
+  await new Promise(r => requestAnimationFrame(() => r())); // 한 프레임 쉬어서 화면이 안 멈추게
   // 모델 파일이 있으면 교체
   if (opt.models && opt.models.length) {
     try { const {GLTFLoader} = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js/+esm");
@@ -263,7 +267,9 @@ export async function buildDiorama(TT, opt) {
     }
   }
   let lastT = 0; tick(0);
-  return {root: S, tick, doll, poke() { if (doll && doll.visible) doll.userData.p0 = lastT; }, dispose() { S.traverse(o => { if (o.geometry) o.geometry.dispose(); }); S.removeFromParent(); }};
+  return {root: S, tick, doll, poke() { if (doll && doll.visible) doll.userData.p0 = lastT; },
+    place(camW) { if (!doll) return; const h = doll.parent.worldToLocal(camW.clone()), x = h.x, z = h.z, l = Math.hypot(x, z) || 1, nx = x / l, nz = z / l, rr = R0 * .84; doll.position.x = nx * rr; doll.position.z = nz * rr; doll.rotation.y = Math.atan2(nx, nz);
+      const sm = doll.userData.sh; if (sm) { sm.position.x = doll.position.x; sm.position.z = doll.position.z; sm.rotation.z = -doll.rotation.y; } }, dispose() { S.traverse(o => { if (o.geometry) o.geometry.dispose(); }); S.removeFromParent(); }};
 }
 
 export async function mountBurst(el, opt) {

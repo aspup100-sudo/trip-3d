@@ -125,26 +125,31 @@ float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i)
   const homePos = new T.Vector3(), lookCur = new T.Vector3();
   function burstCam(now) {
     const dt = Math.min(.1, (now - (burstCam.last || now)) / 1000); burstCam.last = now;
-    if (B && B.rf) { const u = Math.min(1, (now - B.rf.ts) / 1100), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; rx = B.rf.rx0 + (B.rf.rx1 - B.rf.rx0) * e; ry = B.rf.ry0 + (B.rf.ry1 - B.rf.ry0) * e; apply(); if (u >= 1) B.rf = null; }
+    { const RF = (B && B.rf) || PRE; if (RF && !RF.done) { const u = Math.min(1, (now - RF.ts) / 1100), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; rx = RF.rx0 + (RF.rx1 - RF.rx0) * e; ry = RF.ry0 + (RF.ry1 - RF.ry0) * e; apply(); if (u >= 1) { RF.done = true; if (B) B.rf = null; } } }
     if (B) { camK = Math.min(1, camK + dt / 1.9); B.holder.getWorldPosition(cw);
-      if (B.t0 && !B.user) B.yaw = B.yaw0 + Math.sin((now - B.t0) / 1000 * .22) * .2; } // 다 올라오면 천천히 둘러보기
+      if (B.t0 && !B.user) { const ts = (now - B.t0) / 1000, u = Math.min(1, Math.max(0, (ts - 3.6) / 2.2)), e = u * u * (3 - 2 * u);
+        B.yaw = B.yaw0 + Math.sin(ts * .22) * .2 * (1 - e * .6);
+        B.tilt = 1.1 + .2 * e; B.d = .62 - .13 * e; B.look = .012 + .02 * e; } } // 둘이 서고 나면 눈높이로 천천히 내려앉기
     else { camK = Math.max(0, camK - dt / 1.1); }
     const k = camK < .5 ? 4 * camK * camK * camK : 1 - Math.pow(-2 * camK + 2, 3) / 2;
     if (B || Bold) { (B || Bold).holder.getWorldPosition(cw); nW.copy(cw).normalize(); uW.set(0, 1, 0).addScaledVector(nW, -nW.y).normalize(); eW.crossVectors(uW, nW);
       const st = B || Bold; const dir = new T.Vector3().addScaledVector(nW, Math.cos(st.tilt)).addScaledVector(uW, -Math.sin(st.tilt) * Math.cos(st.yaw)).addScaledVector(eW, Math.sin(st.tilt) * Math.sin(st.yaw));
-      tp.copy(cw).addScaledVector(dir, st.d); tl.copy(cw).addScaledVector(nW, .012);
+      tp.copy(cw).addScaledVector(dir, st.d); tl.copy(cw).addScaledVector(nW, st.look || .012);
       homePos.set(0, 0, dist);
       C.position.lerpVectors(homePos, tp, k); lookCur.lerpVectors(new T.Vector3(), tl, k); up0.set(0, 1, 0).lerp(nW, k).normalize(); C.up.copy(up0); C.lookAt(lookCur);
       const sh = (opt.shift || .16) * k; if (sh > .001) C.setViewOffset(W(), H(), 0, H() * sh, W(), H()); else C.clearViewOffset(); deco.forEach(o => o.visible = k < .3);
-      sun.position.copy(cw).addScaledVector(nW, .7).addScaledVector(uW, .35).addScaledVector(eW, -.35); sun.target.position.copy(cw); sun.castShadow = k > .5; hemi.intensity = 2.0 + k * .9; sun.intensity = 1.6 - k * .45; // 그림자는 은은하게
+      sun.position.copy(cw).addScaledVector(nW, .7).addScaledVector(uW, .35).addScaledVector(eW, -.35); sun.target.position.copy(cw); sun.castShadow = k > .5; hemi.intensity = 2.0 + k * .35; sun.intensity = 1.6 + k * .2; // 그림자는 은은하게
       if (B && k >= 1 && !B.t0) B.t0 = now;
       if (B && B.t0 && Dmod) Dmod.tick((now - B.t0) / 1000 * (window.__burstSlow || 1));
       if (!B && camK <= 0 && Bold) { C.clearViewOffset(); deco.forEach(o => o.visible = true); Bold.D.dispose(); Bold.holder.removeFromParent(); Bold = null; sun.position.set(-3, 2.5, 4); sun.target.position.set(0, 0, 0); sun.castShadow = false; picks.forEach(p => p.visible = true); }
     }
   }
-  let Bold = null;
+  let Bold = null, PRE = null;
   async function burst(lat, lng, opt2) {
     if (B) unburst(true);
+    // 누르자마자 반응: 지구본부터 돌리기 시작 (도시는 그동안 뒤에서 준비)
+    auto = false; vx = vy = 0; let ry1 = -(lng + 90) * Math.PI / 180; const rx1 = lat * Math.PI / 180 * .85; ry1 += Math.round((ry - ry1) / (Math.PI * 2)) * Math.PI * 2;
+    const rf = {rx0: rx, ry0: ry, rx1, ry1, ts: performance.now()}; PRE = rf; picks.forEach(p => p.visible = false); burstCam.last = performance.now();
     const {buildDiorama} = await import(opt.burstUrl);
     const sc = .052, holder = new T.Group(); holder.position.copy(v3(lat, lng, 1.0005));
     holder.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), holder.position.clone().normalize()); holder.scale.setScalar(sc);
@@ -156,11 +161,8 @@ float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i)
     holder.add(D.root);
     try { holder.traverse(o => { const ms = o.material ? [].concat(o.material) : []; ms.forEach(m => m.map && R.initTexture(m.map)); }); if (R.compileAsync) await R.compileAsync(holder, C, S); } catch (e) {} // 줌 들어가기 전에 미리 준비
     G.add(holder); Dmod = D;
-    // 지구본을 도시가 정면에 오게 돌리고 고정
-    auto = false; vx = vy = 0; let ry1 = -(lng + 90) * Math.PI / 180; const rx1 = lat * Math.PI / 180 * .85; ry1 += Math.round((ry - ry1) / (Math.PI * 2)) * Math.PI * 2; // 지구본을 부드럽게 돌려서 도시를 앞으로
-    const rf = {rx0: rx, ry0: ry, rx1, ry1, ts: performance.now()};
-    picks.forEach(p => p.visible = false); burstCam.last = performance.now();
-    B = {holder, D, rf, yaw: opt2.yaw ?? .35, yaw0: opt2.yaw ?? .35, tilt: 1.1, d: .62, d0: .62, t0: 0, user: false};
+    PRE = null; picks.forEach(p => p.visible = false); burstCam.last = performance.now();
+    B = {holder, D, rf: rf.done ? null : rf, yaw: opt2.yaw ?? .35, yaw0: opt2.yaw ?? .35, tilt: 1.1, d: .62, d0: .62, t0: 0, user: false};
   }
   function unburst(now) { if (!B) return; Bold = B; B = null; burstCam.last = performance.now(); if (now) { camK = 0; burstCam(performance.now()); } }
   const wp = new T.Vector3(), cd = new T.Vector3();
@@ -173,7 +175,7 @@ float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i)
   (function loop(now) {
     if (!alive) return; raf = requestAnimationFrame(loop);
     if (intro) { const k = Math.min(1, (now - t0) / 1600), e2 = 1 - Math.pow(1 - k, 3); C.position.z = dist + (1 - e2) * 3; G.rotation.y = ry - (1 - e2) * 1.6; G.rotation.x = rx; if (k < 1) { R.render(S, C); return; } }
-    if (B || camK > 0) { burstCam(now); R.render(S, C); return; }
+    if (B || camK > 0 || (PRE && !PRE.done)) { burstCam(now); R.render(S, C); return; }
     if (!drag) { vx *= .9; vy *= .9; ry += vy + (auto ? .0009 : 0); rx = Math.max(-1.4, Math.min(1.4, rx + vx)); }
     C.position.set(0, 0, C.position.z + (dist - C.position.z) * .18); C.up.set(0, 1, 0); C.lookAt(0, 0, 0); apply(); faceCheck(); R.render(S, C);
   })(t0);

@@ -244,7 +244,7 @@ function css() {
 #jr .tmap .mlab{font:12.5px/1.3 'Gowun Batang';padding:2px 7px 1px}
 #jr .tmap .pin{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),transparent 40%),var(--cc,#c0392b)}
 #jr .pfoot{display:flex;justify-content:space-between;align-items:center;margin-top:30px;font:12px 'Gowun Batang';color:#6a645b}
-#jr .pfoot .pn{font:11px 'Special Elite';letter-spacing:2px;color:#6a645b;min-height:40px;padding:0 4px;display:none}
+#jr .pfoot .pn.nx{color:var(--cc,#7a5a3a)}#jr .pfoot .pn{font:11px 'Special Elite';letter-spacing:2px;color:#6a645b;min-height:40px;padding:0 4px;display:none}
 #jr .jdt,#jr .jpen{display:none}
 @media(max-width:760px){
  #jr{background:#ebe5d8!important}
@@ -409,7 +409,8 @@ function pageHTML(i, who, side) {
   const d = DAYS[i], dt = pdate(real(d)), e = who ? entryOf(d, who) : null, seed = d[0] + (who || side), first = side === "L";
   const tz = real(d) === tY() && d[1] !== "sel" ? `<span class="tz">${seoulNow()}</span>` : "";
   const head = `<header class="ph"><div class="clab">${CLAB[d[1]] || CNAME[d[1]] || ""} &nbsp;—&nbsp; DAY ${String(i + 1).padStart(2, "0")}</div>${e ? wx(e.weather) : ""}</header>${tz}`;
-  const pf = `<div class="pfoot"><span>${e2(nameOf(who))}의 페이지</span><button class="pn" data-j="${first ? "next" : "prev"}">${first ? "1 / 2 &nbsp;→" : "← &nbsp;2 / 2"}</button></div>`;
+  const last = i === DAYS.length - 1;
+  const pf = first ? `<div class="pfoot"><span>${e2(nameOf(who))}의 페이지</span><button class="pn" data-j="next">1 / 2 &nbsp;→</button></div>` : `<div class="pfoot"><button class="pn" data-j="prev">← &nbsp;2 / 2</button><button class="pn nx" data-j="next">${last ? "엔딩 보기" : "다음 날"} &nbsp;→</button></div>`;
   const n = who ? photosOf(d, who).length : 0;
   if (who && who !== ME && J.members.includes(ME) && !entryOf(d, ME) && (e || n))
     return `<article class="pg ${side}" style="--cc:${CC[d[1]] || "#7a5a3a"}">${head}<div class="env"><img src="${IMG("envelope")}" alt=""><p>${e2(nameOf(who))}의 편지가 와 있어</p><span>내 일기를 쓰면 열려요</span><button class="jb go" data-j="write">일기 쓰러 가기</button></div>${pf}</article>`;
@@ -439,12 +440,12 @@ function endingHTML(side) {
     const cities = [...new Set(DAYS.map(d => d[1]))].filter(c => MAPS[c]);
     const maps = cities.map(c => { const list = []; DAYS.filter(d => d[1] === c).forEach(d => placesOf(d).forEach(({it}) => list.push({ll: [it[2], it[3]], name: it[1]}))); return mapHTML(c, list, "end" + c, {small: 1, nolabel: 1, tag: CITY[c] ? CITY[c][0] : c}); }).join("");
     const f = x => `${MON[x.getMonth()]} ${x.getDate()}`;
-    return `<article class="pg L end"><div class="cov big"><div class="cw"><div class="ci glb" style="background-image:url(${IMG("cover_end")})"><span class="gl"></span><span class="t3d">TAP · 3D</span></div></div><div class="cl"><b>OUR TRIP</b><span>${f(a)} — ${f(b)} · ${DAYS.length} DAYS</span></div></div>${maps}</article>`;
+    return `<article class="pg L end"><div class="cov big"><div class="cw"><div class="ci glb" style="background-image:url(${IMG("cover_end")})"><span class="gl"></span><span class="t3d">TAP · 3D</span></div></div><div class="cl"><b>OUR TRIP</b><span>${f(a)} — ${f(b)} · ${DAYS.length} DAYS</span></div></div>${maps}<div class="pfoot"><span>THE END</span><button class="pn" data-j="next">크레딧 &nbsp;→</button></div></article>`;
   }
   const ph = (MEM || []).slice(0, 30), nP = new Set(DAYS.flatMap(d => placesOf(d).map(p => p.it[1]))).size;
   const nE = Object.keys(BKO).filter(k => k.startsWith("jr:")).length;
   const roll = ph.map((p, k) => `<div class="cr" style="--r:${((rnd(p.path, "c") - .5) * 8).toFixed(1)}deg;margin-left:${Math.round(rnd(p.path, "x") * 30)}%"><img data-path="${e2(p.path)}" alt=""></div>`).join("");
-  return `<article class="pg R end"><div class="credits"><div class="roll" style="--n:${Math.max(ph.length, 4)}">${roll}<p class="fin">${DAYS.length}일 · 장소 ${nP}곳<br>사진 ${(MEM || []).length}장 · 일기 ${nE}장<br><br>the end ♡</p></div></div></article>`;
+  return `<article class="pg R end"><div class="credits"><div class="roll" style="--n:${Math.max(ph.length, 4)}">${roll}<p class="fin">${DAYS.length}일 · 장소 ${nP}곳<br>사진 ${(MEM || []).length}장 · 일기 ${nE}장<br><br>the end ♡</p></div></div><div class="pfoot"><button class="pn" data-j="prev">← &nbsp;지도</button><button class="pn nx" data-j="goday" data-i="0">처음으로 &nbsp;↺</button></div></article>`;
 }
 /* ── 자석 모으기 ── */
 function passportHTML() {

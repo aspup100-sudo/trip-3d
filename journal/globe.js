@@ -76,7 +76,7 @@ float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i)
       const t = await loader.loadAsync(c.img); t.colorSpace = T.SRGBColorSpace;
       const m = new T.SpriteMaterial({map: t, transparent: true, depthWrite: false, depthTest: false, opacity: 1, color: c.on ? 0xffffff : 0xe6dfd2}); // 아직 일기 없는 도시는 살짝 바랜 색 (투명하진 않게)
       const s = new T.Sprite(m), h = c.h || .16; s.center.set(.5, 0);
-      s.scale.set(h * t.image.width / t.image.height, h, 1); s.position.copy(v3(c.mlat ?? c.lat, c.mlng ?? c.lng, 1.002)); s.renderOrder = 2;
+      { const ar = t.image.width / t.image.height, w = Math.min(h * ar, .085); s.scale.set(w, w / ar, 1); } /* 옆으로 넓은 자석은 폭 기준으로 줄여서 덜 가리게 */ s.position.copy(v3(c.mlat ?? c.lat, c.mlng ?? c.lng, 1.002)); s.renderOrder = 2 + Math.round((90 - c.lat) / 10); // 남쪽 도시가 앞에
       s.userData.key = c.key; s.userData.op = 1; G.add(s); picks.push(s);
     }
     if (c.tag) {
@@ -85,14 +85,7 @@ float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i)
       const h = c.tagH || .045; s.center.set(.5, 1.25); s.scale.set(h * ar, h, 1); s.position.copy(v3(c.lat, c.lng, 1.003)); s.renderOrder = 3;
       s.userData.key = c.key; G.add(s); picks.push(s);
     }
-    // 자석은 옆으로 비켜 붙이되, 실제 위치엔 작은 압정 + 실로 이어서 정확한 위치를 보여줌
-    if (c.img && c.mlat != null && (c.mlat !== c.lat || c.mlng !== c.lng)) {
-      const a = v3(c.lat, c.lng, 1).normalize(), b = v3(c.mlat, c.mlng, 1).normalize(), pts = [];
-      for (let k = 0; k <= 24; k++) { const t = k / 24; pts.push(a.clone().lerp(b, t).normalize().multiplyScalar(1.0025 + Math.sin(t * Math.PI) * .004)); }
-      const ln = new T.Line(new T.BufferGeometry().setFromPoints(pts), new T.LineDashedMaterial({color: 0x6a5646, dashSize: .006, gapSize: .004, transparent: true, opacity: .8, depthTest: false})); ln.renderOrder = 4; ln.computeLineDistances(); G.add(ln); deco.push(ln);
-      const pin = new T.Mesh(new T.SphereGeometry(.0085, 16, 12), new T.MeshBasicMaterial({color: new T.Color(c.color || "#b8483d"), depthTest: false})); pin.renderOrder = 5;
-      pin.position.copy(a.clone().multiplyScalar(1.004)); G.add(pin); deco.push(pin);
-    }
+    // 자석은 실제 위치에 작게 (압정·실 없음)
   }
 
   // orientation: rotate globe so focus faces camera

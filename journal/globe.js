@@ -85,8 +85,7 @@ float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i)
       const h = c.tagH || .045; s.center.set(.5, 1.25); s.scale.set(h * ar, h, 1); s.position.copy(v3(c.lat, c.lng, 1.003)); s.renderOrder = 3;
       s.userData.key = c.key; G.add(s); picks.push(s);
     }
-    const dot = new T.Mesh(new T.CircleGeometry(.008, 20), new T.MeshBasicMaterial({color: new T.Color(c.color || "#b8483d")}));
-    const p = v3(c.lat, c.lng, 1.0015); dot.position.copy(p); dot.lookAt(p.clone().multiplyScalar(2)); G.add(dot); deco.push(dot);
+    // 점은 없앰: 자석이 곧 버튼
   }
 
   // orientation: rotate globe so focus faces camera
@@ -116,8 +115,11 @@ float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i)
   const ray = new T.Raycaster(), ndc = new T.Vector2();
   function pick(e) {
     const r = cv.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
-    ray.setFromCamera(ndc, C); const hit = ray.intersectObjects(picks, false)[0];
-    if (hit && opt.onPick) opt.onPick(hit.object.userData.key);
+    ray.setFromCamera(ndc, C); let key = (ray.intersectObjects(picks.filter(p => p.visible), false)[0] || {object: {userData: {}}}).object.userData.key;
+    if (!key) { // 자석 근처만 눌러도 되게 (손가락 크기 여유)
+      let best = 1e9; const px = e.clientX - r.left, py = e.clientY - r.top, v = new T.Vector3();
+      for (const p of picks) { if (!p.visible) continue; p.getWorldPosition(v); v.project(C); const sx = (v.x + 1) / 2 * r.width, sy = (1 - v.y) / 2 * r.height - 18, d = Math.hypot(sx - px, sy - py); if (d < 46 && d < best) { best = d; key = p.userData.key; } } }
+    if (key && opt.onPick) opt.onPick(key);
   }
 
   // ── 도시가 지구본에서 솟아오르기 ──

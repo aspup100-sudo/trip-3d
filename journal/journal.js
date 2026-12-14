@@ -691,7 +691,7 @@ let GB = null;
 function globeCities() {
   const cs = [...new Set(DAYS.map(d => d[1]))].filter(c => CLL[c] && c !== "sel");
   return cs.map(c => { const idx = DAYS.map((d, i) => d[1] === c ? i : -1).filter(i => i >= 0), on = idx.some(i => J.members.some(m => entryOf(DAYS[i], m)));
-    return {key: c, lat: CLL[c][0], lng: CLL[c][1], mlat: (MOFF[c] || CLL[c])[0], mlng: (MOFF[c] || CLL[c])[1], img: MAG[c] ? IMG(MAG[c][0]) : "", on, color: CC[c], h: .26}; });
+    return {key: c, lat: CLL[c][0], lng: CLL[c][1], mlat: (MOFF[c] || CLL[c])[0], mlng: (MOFF[c] || CLL[c])[1], img: MAG[c] ? IMG(MAG[c][0]) : "", on, color: CC[c], h: .36}; });
 }
 function globeRoute() {
   const seq = []; DAYS.forEach(d => { if (CLL[d[1]] && seq[seq.length - 1] !== d[1]) seq.push(d[1]); });
@@ -738,7 +738,7 @@ async function openGlobe() {
   try {
     const cv = ov.querySelector(".gcv"); cv.innerHTML = `<p class="gload">지구본 펼치는 중…</p>`; const gl = cv.querySelector(".gload"); let stage = "파일 받는 중";
     const slow = setTimeout(() => { if (gl.isConnected) gl.textContent = `아직 ${stage}… 인터넷이 느리면 조금 걸려요`; }, 12000);
-    const {mountGlobe} = await import("./globe.js?v=16");
+    const {mountGlobe} = await import("./globe.js?v=17");
     GB = await mountGlobe(cv, {onStage: s => { stage = s; if (gl.isConnected) gl.textContent = s + "…"; },texture: IMG("globe_tex").replace(".webp", ".jpg"), cities: globeCities(), route: globeRoute(), focus: [40, -78], zoom: isM() ? .9 : .7,
       burstUrl: BASE + "burst.js?v=14", preload: Object.keys(CITYGLB).filter(k => globeCities().some(c => c.key === k)).map(k => ({key: k, src: BASE + "models/" + CITYGLB[k]})), onPick: c => globePop(c)});
     clearTimeout(slow); gl.remove();

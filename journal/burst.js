@@ -182,12 +182,14 @@ export async function buildDiorama(TT, opt) {
   let city = null;
   if (opt.cityModel) {
     try { const {GLTFLoader} = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js/+esm");
-      const gl = await new GLTFLoader().loadAsync(opt.cityModel), o = gl.scene, box = new T.Box3().setFromObject(o), sz = box.getSize(new T.Vector3()), c = box.getCenter(new T.Vector3());
+      let src = opt.cityModel;
+      if (typeof src === "string" && src.startsWith("data:")) { const b = atob(src.slice(src.indexOf(",") + 1)), u8 = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u8[i] = b.charCodeAt(i); src = u8.buffer; }
+      const gl = typeof src === "string" ? await new GLTFLoader().loadAsync(src) : await new GLTFLoader().parseAsync(src, ""), o = gl.scene, box = new T.Box3().setFromObject(o), sz = box.getSize(new T.Vector3()), c = box.getCenter(new T.Vector3());
       const k = R0 * 1.9 / Math.max(sz.x, sz.z); o.scale.setScalar(k); o.position.set(-c.x * k, -box.min.y * k, -c.z * k);
       o.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; if (m.material) { m.material.roughness = Math.max(.7, m.material.roughness ?? 1); m.material.metalness = 0; } } });
       city = new T.Group(); city.add(o); city.rotation.y = opt.cityRot || 0; plat.add(city);
       im.visible = tm.visible = false; lms.forEach(l => l.visible = false); stands.forEach(x => x.visible = false); (cfg.water ? plat.children.filter(ch => ch.geometry && ch.geometry.type === "ShapeGeometry").forEach(w => w.visible = false) : 0);
-    } catch (e) { city = null; }
+    } catch (e) { city = null; console.warn("city model failed", e); }
   }
   // 모델 파일이 있으면 교체
   if (opt.models && opt.models.length) {

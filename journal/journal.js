@@ -688,7 +688,7 @@ async function openGlobe() {
   try {
     const {mountGlobe} = await import("./globe.js?v=7");
     GB = await mountGlobe(ov.querySelector(".gcv"), {texture: IMG("globe_tex").replace(".webp", ".jpg"), cities: globeCities(), route: globeRoute(), focus: [40, -78], zoom: isM() ? .9 : .7,
-      burstUrl: BASE + "burst.js?v=6", onPick: c => globePop(c)});
+      burstUrl: BASE + "burst.js?v=7", onPick: c => globePop(c)});
   } catch (e) { ov.querySelector(".gcv").innerHTML = `<p class="gerr">지구본을 불러오지 못했어요</p>`; }
   try { localStorage.setItem("jr-globe", tY()); } catch (e) {}
 }

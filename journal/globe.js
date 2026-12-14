@@ -108,7 +108,7 @@ float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i)
     const k = .0024 * (dist - 1) / 2.4; vy = dx * k; vx = dy * k; ry += vy; rx = Math.max(-1.4, Math.min(1.4, rx + vx)); });
   const up = e => { ptrs.delete(e.pointerId);
     if (drag && moved < 8 && !B) pick(e);
-    else if (drag && moved < 8 && B && B.D.doll) { const r = cv.getBoundingClientRect(), rc = new T.Raycaster(); rc.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), C);
+    else if (drag && moved < 8 && B && B.D && B.D.doll) { const r = cv.getBoundingClientRect(), rc = new T.Raycaster(); rc.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), C);
       if (rc.intersectObject(B.D.doll, true).length) B.D.poke(); }
     drag = null; };
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", e => { ptrs.delete(e.pointerId); drag = null; });
@@ -149,7 +149,7 @@ float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i)
     if (B) unburst(true);
     // 누르자마자 반응: 지구본부터 돌리기 시작 (도시는 그동안 뒤에서 준비)
     auto = false; vx = vy = 0; let ry1 = -(lng + 90) * Math.PI / 180; const rx1 = lat * Math.PI / 180 * .85; ry1 += Math.round((ry - ry1) / (Math.PI * 2)) * Math.PI * 2;
-    const rf = {rx0: rx, ry0: ry, rx1, ry1, ts: performance.now()}; PRE = rf; picks.forEach(p => p.visible = false); burstCam.last = performance.now();
+    const rf = {rx0: rx, ry0: ry, rx1, ry1, ts: performance.now()}; PRE = rf; picks.forEach(p => p.visible = false); deco.forEach(o => o.visible = false); burstCam.last = performance.now();
     const {buildDiorama} = await import(opt.burstUrl);
     const sc = .052, holder = new T.Group(); holder.position.copy(v3(lat, lng, 1.0005));
     holder.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), holder.position.clone().normalize()); holder.scale.setScalar(sc);
@@ -157,9 +157,9 @@ float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i)
     const uvAt = (x, z) => { tv.set(x, 0, z).applyQuaternion(q).multiplyScalar(sc).add(holder.position).normalize();
       const la = 90 - Math.acos(Math.max(-1, Math.min(1, tv.y))) * 180 / Math.PI, ln = Math.atan2(tv.z, -tv.x) * 180 / Math.PI - 180;
       return [(((ln + 180) / 360) % 1 + 1) % 1, (la + 90) / 180]; };
-    const D = await buildDiorama(T, {...opt2, curv: 1 / sc, uvAt, surfTex: tex});
+    let D; try { D = await buildDiorama(T, {...opt2, curv: 1 / sc, uvAt, surfTex: tex}); } catch (e) { console.warn("burst failed", e); PRE = null; deco.forEach(o => o.visible = true); faceCheck(); throw e; }
     holder.add(D.root);
-    try { holder.traverse(o => { const ms = o.material ? [].concat(o.material) : []; ms.forEach(m => m.map && R.initTexture(m.map)); }); if (R.compileAsync) await R.compileAsync(holder, C, S); } catch (e) {} // 줌 들어가기 전에 미리 준비
+    try { holder.traverse(o => { const ms = o.material ? [].concat(o.material) : []; ms.forEach(m => m.map && R.initTexture(m.map)); }); if (R.compileAsync) await Promise.race([R.compileAsync(holder, C), new Promise(r => setTimeout(r, 700))]); } catch (e) {} // 줌 들어가기 전에 미리 준비 (아이폰에서 안 끝나는 경우가 있어 0.7초까지만 기다림)
     G.add(holder); Dmod = D;
     PRE = null; picks.forEach(p => p.visible = false); burstCam.last = performance.now();
     B = {holder, D, rf: rf.done ? null : rf, yaw: opt2.yaw ?? .35, yaw0: opt2.yaw ?? .35, tilt: 1.1, d: .62, d0: .62, t0: 0, user: false};

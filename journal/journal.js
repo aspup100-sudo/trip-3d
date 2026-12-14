@@ -678,10 +678,31 @@ function globePop(c) {
     return `<button class="grow${es.length ? "" : " no"}" data-j="goday" data-i="${i}"><b>${MON[dt.getMonth()]} ${dt.getDate()}</b><span>${es.length ? e2(t || "일기 있음") : "아직 비어 있어"}</span>${es.length ? "<i>♡</i>" : ""}</button>`; }).join("");
   const img = BURST[c] || COVER[c], p = J.el.querySelector("#jg .gpop");
   const g3 = !!(MAPS[c] && GB && GB.burst);
-  p.innerHTML = `${!g3 && img ? `<div class="gbur" style="background-image:url(${IMG(img)});clip-path:${tornCP("gb" + c)}"></div>` : ""}<div class="gph" style="color:${CC[c]}"><span>${e2(CLAB[c] || c)}</span><button class="gback" data-j="gback">← 지구본</button></div><div class="gl2">${rows}</div>`; p.classList.remove("on"); void p.offsetWidth; p.classList.add("on"); J.el.querySelector("#jg").classList.add("pop");
-  if (g3) GB.burst(CLL[c][0], CLL[c][1], {city: c, map: IMG(MAPS[c]), img: IMG, seed: hash(c) % 9999 + 7, cityModel: CITYGLB[c] ? BASE + "models/" + CITYGLB[c] : "", models: (MODELS[c] || []).map(m => ({...m, url: BASE + "models/" + m.file}))});
+  p.innerHTML = `${!g3 && img ? `<div class="gbur" style="background-image:url(${IMG(img)});clip-path:${tornCP("gb" + c)}"></div>` : ""}<div class="gph" style="color:${CC[c]}"><span>${e2(CLAB[c] || c)}</span><button class="gback" data-j="doll">${DOLLURL ? "인형 바꾸기" : "우리 인형 붙이기"}</button><button class="gback" data-j="gback">← 지구본</button></div><div class="gl2">${rows}</div>`; p.classList.remove("on"); void p.offsetWidth; p.classList.add("on"); J.el.querySelector("#jg").classList.add("pop");
+  if (g3) GB.burst(CLL[c][0], CLL[c][1], {city: c, map: IMG(MAPS[c]), img: IMG, seed: hash(c) % 9999 + 7, cityModel: CITYGLB[c] ? BASE + "models/" + CITYGLB[c] : "", models: (MODELS[c] || []).map(m => ({...m, url: BASE + "models/" + m.file})), doll: DOLLURL || ""});
+}
+/* ── 우리 둘 종이 인형 (사진은 우리 저장소에만, 깃허브엔 안 올림) ── */
+let DOLLURL = "";
+async function loadDoll() { const d = BKO["doll"]; DOLLURL = ""; if (d && d.codes && d.codes.path) { try { DOLLURL = await photoUrl(d.codes.path); } catch (e) {} } }
+async function cutWhite(file) { // 흰 배경을 가장자리부터 지워서 투명하게
+  const img = await createImageBitmap(file), s = Math.min(1, 1000 / Math.max(img.width, img.height)), w = Math.round(img.width * s), h = Math.round(img.height * s);
+  const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.drawImage(img, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h), p = d.data, seen = new Uint8Array(w * h), st = [];
+  const bg = i => p[i * 4] > 232 && p[i * 4 + 1] > 232 && p[i * 4 + 2] > 228;
+  for (let i = 0; i < w; i++) st.push(i, (h - 1) * w + i); for (let j = 0; j < h; j++) st.push(j * w, j * w + w - 1);
+  while (st.length) { const i = st.pop(); if (seen[i] || !bg(i)) continue; seen[i] = 1; p[i * 4 + 3] = 0; const xx = i % w, yy = (i / w) | 0; if (xx > 0) st.push(i - 1); if (xx < w - 1) st.push(i + 1); if (yy > 0) st.push(i - w); if (yy < h - 1) st.push(i + w); }
+  x.putImageData(d, 0, 0); return await new Promise(r => c.toBlob(r, "image/png"));
+}
+async function pickDoll() {
+  const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*";
+  inp.onchange = async () => { const f = inp.files && inp.files[0]; if (!f) return; toast("인형 오리는 중…");
+    try { const blob = await cutWhite(f), path = `doll/${crypto.randomUUID()}.png`;
+      const up = await SB.storage.from("photos").upload(path, blob, {contentType: "image/png"}); if (up.error) throw up.error;
+      await save("doll", {path, by: ME, at: Date.now()}); await loadDoll(); toast("도시를 누르면 둘이 서 있어요"); } catch (e) { toast("인형을 붙이지 못했어요"); } };
+  inp.click();
 }
 async function openGlobe() {
+  loadDoll();
   const ov = J.el.querySelector("#jg"); ov.classList.add("on"); ov.classList.remove("pop"); ov.querySelector(".gpop").classList.remove("on");
   const a = pdate(real(DAYS[0])), b = pdate(real(DAYS[DAYS.length - 1]));
   ov.querySelector(".gd").textContent = `${MON[a.getMonth()]} ${a.getDate()} — ${MON[b.getMonth()]} ${b.getDate()}`;
@@ -777,6 +798,7 @@ function shell() {
     if (a === "pp") return openGlobe();
     if (a === "popbook") return openPop();
     if (a === "gclose") return closeGlobe();
+    if (a === "doll") return pickDoll();
     if (a === "gback") { GB && GB.unburst(); el.querySelector("#jg .gpop").classList.remove("on"); el.querySelector("#jg").classList.remove("pop"); return; }
     if (a === "goday") { el.querySelector("#jpo").classList.remove("on"); closeGlobe(); J.di = +b.dataset.i; J.mp = 0; render(); J.el.scrollTo({top: 0}); return; }
     if (a === "ppclose") return el.querySelector("#jpo").classList.remove("on");

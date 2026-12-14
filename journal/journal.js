@@ -20,7 +20,7 @@ const MODELS = {};
 const CITYGLB = {nyc: "nyc.glb", tor: "tor.glb", dc: "dc.glb"}; // 예: {nyc: "nyc.glb"} → journal/models/nyc.glb // 예: {nyc: [{file: "liberty.glb", x: -1, z: .9, h: .6}]}
 const C3D = {nyc: [40.7527, -73.9772, 30], dc: [38.8893, -77.0198, 80], tor: [43.6426, -79.3871, 330]};
 const CLL = {sel: [37.56, 126.98], nyc: [40.71, -74.0], dc: [38.9, -77.04], tor: [43.65, -79.38]};
-const MOFF = {nyc: [40.4, -68.5], dc: [35.4, -79.5], tor: [46.6, -84]};
+const MOFF = {nyc: [40.8, -60], dc: [30.5, -82], tor: [49, -92]}; // 자석끼리 안 겹치게 벌려 둠
 const MAG = {nyc: ["mg_liberty", "mg_taxi", "mg_empire"], dc: ["mg_capitol"], tor: ["mg_cntower", "mg_maple"]};
 const CLAB = {sel: "SEOUL", nyc: "NEW YORK, NY", dc: "WASHINGTON, DC", tor: "TORONTO, ON"};
 const CC = {nyc: "#b8483d", dc: "#3d6c9a", tor: "#4f7a4a", sel: "#555"};
@@ -738,7 +738,7 @@ async function openGlobe() {
   try {
     const cv = ov.querySelector(".gcv"); cv.innerHTML = `<p class="gload">지구본 펼치는 중…</p>`; const gl = cv.querySelector(".gload"); let stage = "파일 받는 중";
     const slow = setTimeout(() => { if (gl.isConnected) gl.textContent = `아직 ${stage}… 인터넷이 느리면 조금 걸려요`; }, 12000);
-    const {mountGlobe} = await import("./globe.js?v=17");
+    const {mountGlobe} = await import("./globe.js?v=19");
     GB = await mountGlobe(cv, {onStage: s => { stage = s; if (gl.isConnected) gl.textContent = s + "…"; },texture: IMG("globe_tex").replace(".webp", ".jpg"), cities: globeCities(), route: globeRoute(), focus: [40, -78], zoom: isM() ? .9 : .7,
       burstUrl: BASE + "burst.js?v=14", preload: Object.keys(CITYGLB).filter(k => globeCities().some(c => c.key === k)).map(k => ({key: k, src: BASE + "models/" + CITYGLB[k]})), onPick: c => globePop(c)});
     clearTimeout(slow); gl.remove();

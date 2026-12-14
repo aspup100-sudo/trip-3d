@@ -445,7 +445,7 @@ function seoulNow() {
 function coverHTML(i) {
   const d = DAYS[i], c = COVER[d[1]]; if (!c) return "";
   const firstDay = i === 0 || DAYS[i - 1][1] !== d[1];
-  if (!firstDay) return `<div class="cov strip" style="background-image:url(${IMG(c)});background-position:50% ${20 + Math.round(rnd(d[0], "cv") * 50)}%" aria-hidden="true"></div>`;
+  if (true) return `<div class="cov strip" style="background-image:url(${IMG(c)});background-position:50% ${20 + Math.round(rnd(d[0], "cv") * 50)}%" aria-hidden="true"></div>`;
   let j = i; while (DAYS[j + 1] && DAYS[j + 1][1] === d[1]) j++;
   const a = pdate(real(d)), b = pdate(real(DAYS[j])), f = x => `${MON[x.getMonth()]} ${x.getDate()}`;
   return `<div class="cov big"><div class="cw"><div class="ci" style="background-image:url(${IMG(c)})"><span class="gl"></span><span class="t3d">TAP · 3D</span></div></div><div class="cl"><b>${e2(CNAME[d[1]] || "")}</b><span>${f(a)} — ${f(b)}</span></div></div>`;

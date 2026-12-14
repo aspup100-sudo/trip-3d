@@ -268,7 +268,7 @@ function css() {
 #jr .tmap .pin{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),transparent 40%),var(--cc,#c0392b)}
 #jr .pfoot{display:flex;justify-content:space-between;align-items:center;margin-top:30px;font:12px 'Gowun Batang';color:#6a645b}
 #jr .pfoot .pn.nx{color:var(--cc,#7a5a3a)}#jr .pfoot .pn{font:11px 'Special Elite';letter-spacing:2px;color:#6a645b;min-height:40px;padding:0 4px;display:none}
-#jr .jdt,#jr .jpen{display:none}
+#jr .jdt,#jr .jpen,#jr .jdn{display:none}
 @media(max-width:760px){
  #jr{background:#ebe5d8!important}
  #jr .jt{padding:calc(env(safe-area-inset-top) + 8px) 14px 0;gap:6px;align-items:center}
@@ -276,6 +276,8 @@ function css() {
  #jr .jcity,#jr .jt .jb.go,#jr .jnav,#jr .jtabs{display:none!important}
  #jr .jdt{display:block;position:absolute;left:0;right:0;text-align:center;pointer-events:none;font:13px 'Special Elite',monospace;letter-spacing:2px;color:#3a3530}
  #jr .jt{position:relative}
+ #jr .jdn{display:grid;place-items:center;position:absolute;width:34px;height:34px;margin-top:-3px;border:0;background:none;font:300 28px/1 'Gaegu';color:#6a5d50;z-index:2}#jr .jdn.l{left:calc(50% - 116px)}#jr .jdn.r{left:calc(50% + 82px);z-index:3}
+ #jr .jbook{touch-action:pan-y}
  #jr .jpp{width:26px!important}
  #jr .jpen{display:grid;place-items:center;width:40px;height:40px}
  #jr .jbook{filter:none!important}
@@ -740,7 +742,7 @@ async function openGlobe() {
   try {
     const cv = ov.querySelector(".gcv"); cv.innerHTML = `<p class="gload">지구본 펼치는 중…</p>`; const gl = cv.querySelector(".gload"); let stage = "파일 받는 중";
     const slow = setTimeout(() => { if (gl.isConnected) gl.textContent = `아직 ${stage}… 인터넷이 느리면 조금 걸려요`; }, 12000);
-    const {mountGlobe} = await import("./globe.js?v=21");
+    const {mountGlobe} = await import("./globe.js?v=22");
     GB = await mountGlobe(cv, {onStage: s => { stage = s; if (gl.isConnected) gl.textContent = s + "…"; },texture: IMG("globe_tex").replace(".webp", ".jpg"), cities: globeCities(), route: globeRoute(), focus: [40, -78], zoom: isM() ? .9 : .7,
       burstUrl: BASE + "burst.js?v=14", preload: Object.keys(CITYGLB).filter(k => globeCities().some(c => c.key === k)).map(k => ({key: k, src: BASE + "models/" + CITYGLB[k]})), onPick: c => globePop(c)});
     clearTimeout(slow); gl.remove();
@@ -794,7 +796,7 @@ async function askTilt() {
 function shell() {
   const el = document.createElement("div"); el.id = "jr";
   el.innerHTML = `${FILTERS}
-  <header class="jt"><button class="jx" data-j="close" aria-label="닫기">×</button><span class="jcity"></span><span class="jdt"></span><span class="jsp"></span><button class="jpp hint" data-j="pp" aria-label="여행 지구본"><img src="${IMG("mg_liberty")}" alt=""><small>지구본</small></button><button class="jb go" data-j="write">일기 쓰기</button><button class="jpen" data-j="write" aria-label="일기 쓰기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3a3530" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg></button></header>
+  <header class="jt"><button class="jx" data-j="close" aria-label="닫기">×</button><span class="jcity"></span><button class="jdn l" data-j="prev" aria-label="이전">‹</button><span class="jdt"></span><button class="jdn r" data-j="next" aria-label="다음">›</button><span class="jsp"></span><button class="jpp hint" data-j="pp" aria-label="여행 지구본"><img src="${IMG("mg_liberty")}" alt=""><small>지구본</small></button><button class="jb go" data-j="write">일기 쓰기</button><button class="jpen" data-j="write" aria-label="일기 쓰기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3a3530" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg></button></header>
   <nav class="jnav"><button class="jarw" data-j="prev" aria-label="이전 날">‹</button><div class="jday"></div><button class="jarw" data-j="next" aria-label="다음 날">›</button></nav>
   <div class="jtabs"><button data-j="mp" data-i="0"></button><button data-j="mp" data-i="1"></button></div>
   <div class="jw"><img class="prop pp" src="${IMG("compass")}" alt=""><main class="jbook"></main></div>

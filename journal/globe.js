@@ -106,7 +106,7 @@ float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i)
     if (B) { B.user = true; B.yaw -= dx * .006; B.tilt = Math.max(.35, Math.min(1.32, B.tilt + dy * .004)); return; }
     const k = .0024 * (dist - 1) / 2.4; vy = dx * k; vx = dy * k; ry += vy; rx = Math.max(-1.4, Math.min(1.4, rx + vx)); });
   const up = e => { ptrs.delete(e.pointerId);
-    if (drag && moved < 8 && !B) pick(e);
+    if (drag && moved < 8 && !B) { audio(); pick(e); }
     else if (drag && moved < 8 && B && B.D && B.D.doll) { const r = cv.getBoundingClientRect(), rc = new T.Raycaster(); rc.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), C);
       if (rc.intersectObject(B.D.doll, true).length) B.D.poke(); }
     drag = null; };
@@ -141,12 +141,19 @@ float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i)
       C.position.lerpVectors(homePos, tp, k); lookCur.lerpVectors(new T.Vector3(), tl, k); up0.set(0, 1, 0).lerp(nW, k).normalize(); C.up.copy(up0); C.lookAt(lookCur);
       const sh = (opt.shift || .16) * k; if (sh > .001) C.setViewOffset(W(), H(), 0, H() * sh, W(), H()); else C.clearViewOffset(); deco.forEach(o => o.visible = k < .3);
       sun.position.copy(cw).addScaledVector(nW, .7).addScaledVector(uW, .35).addScaledVector(eW, -.35); sun.target.position.copy(cw); sun.castShadow = k > .5; hemi.intensity = 2.0 + k * .35; sun.intensity = 1.6 + k * .2; // 그림자는 은은하게
-      if (B && k >= 1 && !B.t0) B.t0 = now;
+      if (B && k >= 1 && !B.t0) { B.t0 = now; tearSound(); }
+      if (B && B.t0) { const tt = (now - B.t0) / 1000 * (window.__burstSlow || 1); if (tt > .15 && tt < 1.2) { const a = (1.2 - tt) * .0011; C.position.x += (Math.random() - .5) * a; C.position.y += (Math.random() - .5) * a; } } // 찢어질 때 살짝 흔들림
       if (B && B.t0 && Dmod) Dmod.tick((now - B.t0) / 1000 * (window.__burstSlow || 1));
       if (!B && camK <= 0 && Bold) { C.clearViewOffset(); deco.forEach(o => o.visible = true); Bold.D.dispose(); Bold.holder.removeFromParent(); Bold = null; sun.position.set(-3, 2.5, 4); sun.target.position.set(0, 0, 0); sun.castShadow = false; picks.forEach(p => p.visible = true); }
     }
   }
-  let Bold = null, PRE = null;
+  let Bold = null, PRE = null, AC = null;
+  function audio() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (e) {} return AC; }
+  function tearSound() { // 종이 찢는 소리: 잘게 끊기는 잡음을 0.9초 동안
+    const ac = AC; if (!ac || ac.state !== "running") return; const t0 = ac.currentTime + .12, len = 1.0, sr = ac.sampleRate, buf = ac.createBuffer(1, sr * len, sr), d = buf.getChannelData(0);
+    let env = 0; for (let i = 0; i < d.length; i++) { const t = i / sr; if (Math.random() < .004) env = .5 + Math.random() * .5; env *= .9985; const fade = Math.min(1, t / .05) * Math.max(0, 1 - t / len); d[i] = (Math.random() * 2 - 1) * env * fade * (t < .35 ? .5 : 1); }
+    const src = ac.createBufferSource(); src.buffer = buf; const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.setValueAtTime(1800, t0); bp.frequency.linearRampToValueAtTime(3600, t0 + len); bp.Q.value = .7;
+    const g = ac.createGain(); g.gain.value = .55; src.connect(bp).connect(g).connect(ac.destination); src.start(t0); }
   async function burst(lat, lng, opt2) {
     if (B) unburst(true);
     // 누르자마자 반응: 지구본부터 돌리기 시작 (도시는 그동안 뒤에서 준비)

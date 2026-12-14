@@ -26,8 +26,12 @@ function tagTexture(text, color) {
 }
 
 export async function mountGlobe(el, opt) {
+  const st = s => { try { opt.onStage && opt.onStage(s); } catch (e) {} };
+  st("3D 엔진 받는 중");
   T = T || await import(THREE_URL);
-  try { await document.fonts.load("28px 'Special Elite'"); } catch (e) {}
+  st("글씨체 준비 중");
+  try { await Promise.race([document.fonts.load("28px 'Special Elite'"), new Promise(r => setTimeout(r, 1500))]); } catch (e) {}
+  st("화면 만드는 중");
   const W = () => el.clientWidth, H = () => el.clientHeight;
   const R = new T.WebGLRenderer({antialias: true, alpha: true});
   R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.setSize(W(), H()); R.outputColorSpace = T.SRGBColorSpace;
@@ -41,6 +45,7 @@ export async function mountGlobe(el, opt) {
   sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -.0004; Object.assign(sun.shadow.camera, {left: -.16, right: .16, top: .16, bottom: -.16, near: .01, far: 3});
 
   const G = new T.Group(); S.add(G);
+  st("지구 지도 받는 중");
   const tex = await new T.TextureLoader().loadAsync(opt.texture); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = R.capabilities.getMaxAnisotropy();
   const globe = new T.Mesh(new T.SphereGeometry(1, 160, 120), new T.MeshStandardMaterial({map: tex, roughness: .95, metalness: 0})); globe.receiveShadow = true; G.add(globe);
 
@@ -53,6 +58,7 @@ export async function mountGlobe(el, opt) {
     ln.computeLineDistances(); G.add(ln); deco.push(ln);
   }
   // cities (magnet sprites + tags)
+  st("도시 자석 붙이는 중");
   const picks = [], loader = new T.TextureLoader();
   for (const c of opt.cities || []) {
     if (c.img) {

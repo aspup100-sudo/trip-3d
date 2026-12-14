@@ -1,5 +1,5 @@
 // 인터넷 없거나 느릴 때도 앱 화면·일정(trip.bin)·글꼴을 바로 보여 주기 위한 저장. 지도 타일은 저장하지 않음.
-const C = "trip3d-v12";
+const C = "trip3d-v13";
 const KEEP = [C, "trip3d-old"]; // old/ 폴더는 자기 저장소를 따로 씀
 const BASE = new URL("./", location).pathname; // 예: /trip-3d/
 const SUB = [BASE + "old/", BASE + "v2/"]; // 이 폴더들은 각자 서비스 워커가 맡음
@@ -20,7 +20,7 @@ self.addEventListener("fetch", e => {
     const root = u.pathname.endsWith("/"), k = root ? "index.html" : r;
     e.respondWith((async () => {
       const f = fetch(r, {cache: "no-cache"}).then(res => { if (res.ok) { const cp = res.clone(); caches.open(C).then(c => c.put(k, cp)); } return res; });
-      const m = await caches.match(k, {ignoreSearch: true}) || (r.mode === "navigate" ? await caches.match("index.html") : null);
+      const m = await caches.match(k, {ignoreSearch: r.mode === "navigate"}) || (r.mode === "navigate" ? await caches.match("index.html") : null);
       if (!m) return f.catch(() => r.mode === "navigate" ? caches.match("index.html") : new Response("", {status: 504}));
       e.waitUntil(f.then(() => {}, () => {}));
       return Promise.race([f.catch(() => m), new Promise(ok => setTimeout(() => ok(m), WAIT))]);

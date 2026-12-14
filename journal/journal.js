@@ -302,6 +302,7 @@ function css() {
 #jr .gx{position:absolute;left:0;top:0;width:40px;height:40px;border:0;background:none;font:300 26px/1 'Courier Prime',monospace;color:#3a3530;cursor:pointer}
 #jr .gcv{position:relative;flex:1;width:100%;max-width:760px;min-height:300px}
 #jr .gcv::after{content:'';position:absolute;left:22%;right:22%;bottom:4%;height:24px;border-radius:50%;background:radial-gradient(rgba(60,40,20,.28),transparent 70%);pointer-events:none;z-index:-1}
+#jr .gload{position:absolute;left:0;right:0;top:46%;text-align:center;font:14px 'Gowun Batang',serif;color:#8a7a66;letter-spacing:.02em}
 #jr .gcv canvas{position:absolute;inset:0;width:100%!important;height:100%!important;cursor:grab}
 #jr .ghint{margin:0 0 10px;font:12px 'Gowun Batang',serif;color:#6a645b}
 #jr .gerr{position:absolute;inset:0;display:grid;place-items:center;font:14px 'Gowun Batang';color:#6a645b}
@@ -686,10 +687,13 @@ async function openGlobe() {
   ov.querySelector(".gd").textContent = `${MON[a.getMonth()]} ${a.getDate()} — ${MON[b.getMonth()]} ${b.getDate()}`;
   if (GB) { GB.dispose(); GB = null; }
   try {
-    const {mountGlobe} = await import("./globe.js?v=7");
-    GB = await mountGlobe(ov.querySelector(".gcv"), {texture: IMG("globe_tex").replace(".webp", ".jpg"), cities: globeCities(), route: globeRoute(), focus: [40, -78], zoom: isM() ? .9 : .7,
+    const cv = ov.querySelector(".gcv"); cv.innerHTML = `<p class="gload">지구본 펼치는 중…</p>`; const gl = cv.querySelector(".gload"); let stage = "파일 받는 중";
+    const slow = setTimeout(() => { if (gl.isConnected) gl.textContent = `아직 ${stage}… 인터넷이 느리면 조금 걸려요`; }, 12000);
+    const {mountGlobe} = await import("./globe.js?v=8");
+    GB = await mountGlobe(cv, {onStage: s => { stage = s; if (gl.isConnected) gl.textContent = s + "…"; },texture: IMG("globe_tex").replace(".webp", ".jpg"), cities: globeCities(), route: globeRoute(), focus: [40, -78], zoom: isM() ? .9 : .7,
       burstUrl: BASE + "burst.js?v=7", onPick: c => globePop(c)});
-  } catch (e) { ov.querySelector(".gcv").innerHTML = `<p class="gerr">지구본을 불러오지 못했어요</p>`; }
+    clearTimeout(slow); gl.remove();
+  } catch (e) { ov.querySelector(".gcv").innerHTML = `<p class="gerr">지구본을 불러오지 못했어요<br><small>${e2(String(e && e.message || e)).slice(0, 160)}</small></p>`; }
   try { localStorage.setItem("jr-globe", tY()); } catch (e) {}
 }
 let BU = null;

@@ -319,6 +319,7 @@ function css() {
 #jr .g3d{position:relative;width:100%;aspect-ratio:16/11;margin:-2px 0 10px;background:#cfc6b3;animation:jburst .75s cubic-bezier(.2,1.35,.45,1) both;overflow:hidden}
 #jr .g3d gmp-map-3d{position:absolute;inset:0;width:100%;height:100%;filter:sepia(.32) saturate(.82) contrast(.96) brightness(1.04)}
 #jr .g3d::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 40px rgba(60,40,20,.35)}
+@media(min-width:900px){#jr .jg .gpop{position:absolute;right:max(3vw,calc(50% - 600px));top:120px;width:380px;margin:0;z-index:2}#jr .jg .gcv{max-width:none}}
 #jr .lb{background:rgba(15,10,6,.9)}
 #jr .lb img{max-width:100%;max-height:calc(100dvh - 60px);display:block;margin:auto;background:#fff;padding:10px 10px 40px}
 @media (prefers-reduced-motion:reduce){#jr *{animation:none!important;transition:none!important}}`;
@@ -665,8 +666,8 @@ async function openGlobe() {
   ov.querySelector(".gd").textContent = `${MON[a.getMonth()]} ${a.getDate()} — ${MON[b.getMonth()]} ${b.getDate()}`;
   if (GB) { GB.dispose(); GB = null; }
   try {
-    const {mountGlobe} = await import("./globe.js?v=1");
-    GB = await mountGlobe(ov.querySelector(".gcv"), {texture: IMG("globe_tex").replace(".webp", ".jpg"), cities: globeCities(), route: globeRoute(), focus: [40, -80], zoom: .92,
+    const {mountGlobe} = await import("./globe.js?v=2");
+    GB = await mountGlobe(ov.querySelector(".gcv"), {texture: IMG("globe_tex").replace(".webp", ".jpg"), cities: globeCities(), route: globeRoute(), focus: [40, -78], zoom: .66,
       onPick: c => { globePop(c); GB && GB.focus(CLL[c][0], CLL[c][1]); }});
   } catch (e) { ov.querySelector(".gcv").innerHTML = `<p class="gerr">지구본을 불러오지 못했어요</p>`; }
   try { localStorage.setItem("jr-globe", tY()); } catch (e) {}

@@ -110,6 +110,6 @@ export async function mountGlobe(el, opt) {
 
   return {
     dispose() { alive = false; cancelAnimationFrame(raf); ro.disconnect(); R.dispose(); cv.remove(); },
-    focus(lat, lng) { auto = false; ry = -(lng + 90) * Math.PI / 180; rx = lat * Math.PI / 180 * .85; vx = vy = 0; dist = Math.min(dist, 2.4); }
+    focus(lat, lng) { auto = false; ry = -(lng + 90) * Math.PI / 180; rx = lat * Math.PI / 180 * .85; vx = vy = 0; dist = Math.min(dist, 1.85); }
   };
 }

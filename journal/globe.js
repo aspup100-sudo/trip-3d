@@ -32,22 +32,25 @@ export async function mountGlobe(el, opt) {
   const R = new T.WebGLRenderer({antialias: true, alpha: true});
   R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.setSize(W(), H()); R.outputColorSpace = T.SRGBColorSpace;
   el.appendChild(R.domElement); R.domElement.style.touchAction = "none";
-  const S = new T.Scene(), C = new T.PerspectiveCamera(32, W() / H(), .1, 100);
+  const S = new T.Scene(), C = new T.PerspectiveCamera(32, W() / H(), .004, 100);
+  R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
   const fit = () => { const hf = 2 * Math.atan(Math.tan(16 * Math.PI / 180) * C.aspect), f = Math.min(hf, 32 * Math.PI / 180); return 1.18 / Math.sin(f / 2); };
   let dist = fit() * (opt.zoom || 1); C.position.set(0, 0, dist);
   S.add(new T.HemisphereLight(0xfffaf0, 0xb8a88f, 2.0));
-  const sun = new T.DirectionalLight(0xfff4e2, 1.6); sun.position.set(-3, 2.5, 4); S.add(sun);
+  const sun = new T.DirectionalLight(0xfff4e2, 1.6); sun.position.set(-3, 2.5, 4); S.add(sun); S.add(sun.target);
+  sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -.0004; Object.assign(sun.shadow.camera, {left: -.16, right: .16, top: .16, bottom: -.16, near: .01, far: 3});
 
   const G = new T.Group(); S.add(G);
   const tex = await new T.TextureLoader().loadAsync(opt.texture); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = R.capabilities.getMaxAnisotropy();
-  G.add(new T.Mesh(new T.SphereGeometry(1, 128, 96), new T.MeshStandardMaterial({map: tex, roughness: .95, metalness: 0})));
+  const globe = new T.Mesh(new T.SphereGeometry(1, 160, 120), new T.MeshStandardMaterial({map: tex, roughness: .95, metalness: 0})); globe.receiveShadow = true; G.add(globe);
 
+  const deco = [];
   // route
   const route = opt.route || [];
   for (let i = 0; i < route.length - 1; i++) {
     const g = new T.BufferGeometry().setFromPoints(arc(route[i], route[i + 1]));
     const ln = new T.Line(g, new T.LineDashedMaterial({color: 0x3a3530, dashSize: .012, gapSize: .018, transparent: true, opacity: .85}));
-    ln.computeLineDistances(); G.add(ln);
+    ln.computeLineDistances(); G.add(ln); deco.push(ln);
   }
   // cities (magnet sprites + tags)
   const picks = [], loader = new T.TextureLoader();
@@ -66,7 +69,7 @@ export async function mountGlobe(el, opt) {
       s.userData.key = c.key; G.add(s); picks.push(s);
     }
     const dot = new T.Mesh(new T.CircleGeometry(.008, 20), new T.MeshBasicMaterial({color: new T.Color(c.color || "#b8483d")}));
-    const p = v3(c.lat, c.lng, 1.0015); dot.position.copy(p); dot.lookAt(p.clone().multiplyScalar(2)); G.add(dot);
+    const p = v3(c.lat, c.lng, 1.0015); dot.position.copy(p); dot.lookAt(p.clone().multiplyScalar(2)); G.add(dot); deco.push(dot);
   }
 
   // orientation: rotate globe so focus faces camera
@@ -80,16 +83,17 @@ export async function mountGlobe(el, opt) {
   const cv = R.domElement;
   cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); auto = false;
     if (ptrs.size === 1) { drag = [e.clientX, e.clientY]; moved = 0; vx = vy = 0; }
-    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); dist0 = dist; drag = null; } });
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); dist0 = dist; if (B) B.d0 = B.d; drag = null; } });
   cv.addEventListener("pointermove", e => { if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
-    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); dist = Math.min(fit() * 1.6, Math.max(1.5, dist0 * pinch0 / d)); return; }
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (B) { B.d = Math.max(.25, Math.min(1.2, B.d0 * pinch0 / d)); return; } dist = Math.min(fit() * 1.6, Math.max(1.5, dist0 * pinch0 / d)); return; }
     if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; drag = [e.clientX, e.clientY]; moved += Math.abs(dx) + Math.abs(dy);
+    if (B) { B.yaw -= dx * .006; B.tilt = Math.max(.35, Math.min(1.2, B.tilt + dy * .004)); return; }
     const k = .0024 * (dist - 1) / 2.4; vy = dx * k; vx = dy * k; ry += vy; rx = Math.max(-1.4, Math.min(1.4, rx + vx)); });
   const up = e => { ptrs.delete(e.pointerId);
-    if (drag && moved < 8) pick(e);
+    if (drag && moved < 8 && !B) pick(e);
     drag = null; };
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", e => { ptrs.delete(e.pointerId); drag = null; });
-  cv.addEventListener("wheel", e => { e.preventDefault(); auto = false; dist = Math.min(fit() * 1.6, Math.max(1.5, dist * (1 + e.deltaY * .0012))); }, {passive: false});
+  cv.addEventListener("wheel", e => { e.preventDefault(); auto = false; if (B) { B.d = Math.max(.25, Math.min(1.2, B.d * (1 + e.deltaY * .001))); return; } dist = Math.min(fit() * 1.6, Math.max(1.5, dist * (1 + e.deltaY * .0012))); }, {passive: false});
   const ray = new T.Raycaster(), ndc = new T.Vector2();
   function pick(e) {
     const r = cv.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
@@ -97,6 +101,40 @@ export async function mountGlobe(el, opt) {
     if (hit && opt.onPick) opt.onPick(hit.object.userData.key);
   }
 
+  // ── 도시가 지구본에서 솟아오르기 ──
+  let B = null, camK = 0, Dmod = null; const cw = new T.Vector3(), nW = new T.Vector3(), uW = new T.Vector3(), eW = new T.Vector3(), tp = new T.Vector3(), tl = new T.Vector3(), up0 = new T.Vector3();
+  const homePos = new T.Vector3(), lookCur = new T.Vector3();
+  function burstCam(now) {
+    const dt = Math.min(.1, (now - (burstCam.last || now)) / 1000); burstCam.last = now;
+    if (B) { camK = Math.min(1, camK + dt / 1.5); B.holder.getWorldPosition(cw); }
+    else { camK = Math.max(0, camK - dt / 1.1); }
+    const k = camK * camK * (3 - 2 * camK);
+    if (B || Bold) { (B || Bold).holder.getWorldPosition(cw); nW.copy(cw).normalize(); uW.set(0, 1, 0).addScaledVector(nW, -nW.y).normalize(); eW.crossVectors(uW, nW);
+      const st = B || Bold; const dir = new T.Vector3().addScaledVector(nW, Math.cos(st.tilt)).addScaledVector(uW, -Math.sin(st.tilt) * Math.cos(st.yaw)).addScaledVector(eW, Math.sin(st.tilt) * Math.sin(st.yaw));
+      tp.copy(cw).addScaledVector(dir, st.d); tl.copy(cw).addScaledVector(nW, .012);
+      homePos.set(0, 0, dist);
+      C.position.lerpVectors(homePos, tp, k); lookCur.lerpVectors(new T.Vector3(), tl, k); up0.set(0, 1, 0).lerp(nW, k).normalize(); C.up.copy(up0); C.lookAt(lookCur);
+      const sh = (opt.shift || .16) * k; if (sh > .001) C.setViewOffset(W(), H(), 0, H() * sh, W(), H()); else C.clearViewOffset(); deco.forEach(o => o.visible = k < .3);
+      sun.position.copy(cw).addScaledVector(nW, .7).addScaledVector(uW, .35).addScaledVector(eW, -.35); sun.target.position.copy(cw); sun.castShadow = k > .5;
+      if (B && k >= 1 && !B.t0) B.t0 = now;
+      if (B && B.t0 && Dmod) Dmod.tick((now - B.t0) / 1000 * (window.__burstSlow || 1));
+      if (!B && camK <= 0 && Bold) { C.clearViewOffset(); deco.forEach(o => o.visible = true); Bold.D.dispose(); Bold.holder.removeFromParent(); Bold = null; sun.position.set(-3, 2.5, 4); sun.target.position.set(0, 0, 0); sun.castShadow = false; picks.forEach(p => p.visible = true); }
+    }
+  }
+  let Bold = null;
+  async function burst(lat, lng, opt2) {
+    if (B) unburst(true);
+    const {buildDiorama} = await import(opt.burstUrl);
+    const sc = .052, D = await buildDiorama(T, {...opt2, curv: 1 / sc});
+    const holder = new T.Group(); holder.position.copy(v3(lat, lng, 1.0005));
+    holder.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), holder.position.clone().normalize()); holder.scale.setScalar(sc);
+    holder.add(D.root); G.add(holder); Dmod = D;
+    // 지구본을 도시가 정면에 오게 돌리고 고정
+    auto = false; vx = vy = 0; ry = -(lng + 90) * Math.PI / 180; rx = lat * Math.PI / 180 * .85; apply();
+    picks.forEach(p => p.visible = false); burstCam.last = performance.now();
+    B = {holder, D, yaw: opt2.yaw ?? .35, tilt: .95, d: .62, d0: .62, t0: 0};
+  }
+  function unburst(now) { if (!B) return; Bold = B; B = null; burstCam.last = performance.now(); if (now) { camK = 0; burstCam(performance.now()); } }
   const wp = new T.Vector3(), cd = new T.Vector3();
   function faceCheck() { cd.copy(C.position).normalize(); for (const s of picks) { s.getWorldPosition(wp); const k = wp.normalize().dot(cd); s.visible = k > .12; s.material.opacity = (s.userData.op ?? 1) * Math.min(1, (k - .12) / .15); } }
   const onResize = () => { R.setSize(W(), H()); C.aspect = W() / H(); C.updateProjectionMatrix(); };
@@ -106,12 +144,14 @@ export async function mountGlobe(el, opt) {
   (function loop(now) {
     if (!alive) return; raf = requestAnimationFrame(loop);
     if (intro) { const k = Math.min(1, (now - t0) / 1600), e2 = 1 - Math.pow(1 - k, 3); C.position.z = dist + (1 - e2) * 3; G.rotation.y = ry - (1 - e2) * 1.6; G.rotation.x = rx; if (k < 1) { R.render(S, C); return; } }
+    if (B || camK > 0) { burstCam(now); R.render(S, C); return; }
     if (!drag) { vx *= .9; vy *= .9; ry += vy + (auto ? .0009 : 0); rx = Math.max(-1.4, Math.min(1.4, rx + vx)); }
-    C.position.z += (dist - C.position.z) * .18; apply(); faceCheck(); R.render(S, C);
+    C.position.set(0, 0, C.position.z + (dist - C.position.z) * .18); C.up.set(0, 1, 0); C.lookAt(0, 0, 0); apply(); faceCheck(); R.render(S, C);
   })(t0);
 
   return {
     dispose() { alive = false; cancelAnimationFrame(raf); ro.disconnect(); R.dispose(); cv.remove(); },
+    burst, unburst: () => unburst(false), get bursting() { return !!B; },
     focus(lat, lng) { auto = false; ry = -(lng + 90) * Math.PI / 180; rx = lat * Math.PI / 180 * .85; vx = vy = 0; dist = Math.min(dist, 2.55); }
   };
 }

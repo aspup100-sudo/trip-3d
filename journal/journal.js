@@ -326,6 +326,12 @@ function css() {
 #jr .g3d.bur canvas{position:absolute;inset:0;width:100%!important;height:100%!important;cursor:grab}
 #jr .g3d.bur::after{display:none}
 @media(min-width:900px){#jr .jg .gpop{width:440px;top:90px}}
+#jr .jg.pop .gopen{display:none}
+#jr .jg .gpop{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);width:auto;margin:0;z-index:3}
+#jr .gph{display:flex;justify-content:space-between;align-items:center}
+#jr .gback{border:0;background:none;font:12px 'Gowun Batang',serif;color:#6a645b;min-height:36px;padding:0 4px;cursor:pointer;letter-spacing:0}
+#jr .gl2{max-height:24vh}
+@media(min-width:900px){#jr .jg .gpop{left:auto;bottom:auto}}
 #jr .lb{background:rgba(15,10,6,.9)}
 #jr .lb img{max-width:100%;max-height:calc(100dvh - 60px);display:block;margin:auto;background:#fff;padding:10px 10px 40px}
 @media (prefers-reduced-motion:reduce){#jr *{animation:none!important;transition:none!important}}`;
@@ -662,9 +668,9 @@ function globePop(c) {
   const rows = idx.map(i => { const d = DAYS[i], dt = pdate(real(d)), es = J.members.map(m => entryOf(d, m)).filter(Boolean), t = (es.find(e => e.title) || {}).title || "";
     return `<button class="grow${es.length ? "" : " no"}" data-j="goday" data-i="${i}"><b>${MON[dt.getMonth()]} ${dt.getDate()}</b><span>${es.length ? e2(t || "일기 있음") : "아직 비어 있어"}</span>${es.length ? "<i>♡</i>" : ""}</button>`; }).join("");
   const img = BURST[c] || COVER[c], p = J.el.querySelector("#jg .gpop");
-  const g3 = !!MAPS[c];
-  p.innerHTML = `${g3 ? `<div class="g3d bur"></div>` : img ? `<div class="gbur" style="background-image:url(${IMG(img)});clip-path:${tornCP("gb" + c)}"></div>` : ""}<div class="gph" style="color:${CC[c]}">${e2(CLAB[c] || c)}</div><div class="gl2">${rows}</div>`; p.classList.remove("on"); void p.offsetWidth; p.classList.add("on"); J.el.querySelector("#jg").classList.add("pop");
-  if (g3) cityBurst(p.querySelector(".g3d"), c);
+  const g3 = !!(MAPS[c] && GB && GB.burst);
+  p.innerHTML = `${!g3 && img ? `<div class="gbur" style="background-image:url(${IMG(img)});clip-path:${tornCP("gb" + c)}"></div>` : ""}<div class="gph" style="color:${CC[c]}"><span>${e2(CLAB[c] || c)}</span><button class="gback" data-j="gback">← 지구본</button></div><div class="gl2">${rows}</div>`; p.classList.remove("on"); void p.offsetWidth; p.classList.add("on"); J.el.querySelector("#jg").classList.add("pop");
+  if (g3) GB.burst(CLL[c][0], CLL[c][1], {city: c, map: IMG(MAPS[c]), img: IMG, seed: hash(c) % 9999 + 7, models: (MODELS[c] || []).map(m => ({...m, url: BASE + "models/" + m.file}))});
 }
 async function openGlobe() {
   const ov = J.el.querySelector("#jg"); ov.classList.add("on"); ov.classList.remove("pop"); ov.querySelector(".gpop").classList.remove("on");
@@ -672,9 +678,9 @@ async function openGlobe() {
   ov.querySelector(".gd").textContent = `${MON[a.getMonth()]} ${a.getDate()} — ${MON[b.getMonth()]} ${b.getDate()}`;
   if (GB) { GB.dispose(); GB = null; }
   try {
-    const {mountGlobe} = await import("./globe.js?v=4");
+    const {mountGlobe} = await import("./globe.js?v=6");
     GB = await mountGlobe(ov.querySelector(".gcv"), {texture: IMG("globe_tex").replace(".webp", ".jpg"), cities: globeCities(), route: globeRoute(), focus: [40, -78], zoom: isM() ? .9 : .7,
-      onPick: c => { globePop(c); GB && GB.focus(CLL[c][0] - 1, CLL[c][1]); }});
+      burstUrl: BASE + "burst.js?v=3", onPick: c => globePop(c)});
   } catch (e) { ov.querySelector(".gcv").innerHTML = `<p class="gerr">지구본을 불러오지 못했어요</p>`; }
   try { localStorage.setItem("jr-globe", tY()); } catch (e) {}
 }
@@ -758,6 +764,7 @@ function shell() {
     if (a === "write") { if (b.closest(".jt")) { const t = DAYS.findIndex(d => real(d) === tY()); if (t >= 0 && t !== J.di) { J.di = t; render(); } } return openEditor(); }
     if (a === "pp") return openGlobe();
     if (a === "gclose") return closeGlobe();
+    if (a === "gback") { GB && GB.unburst(); el.querySelector("#jg .gpop").classList.remove("on"); el.querySelector("#jg").classList.remove("pop"); return; }
     if (a === "goday") { el.querySelector("#jpo").classList.remove("on"); closeGlobe(); J.di = +b.dataset.i; J.mp = 0; render(); J.el.scrollTo({top: 0}); return; }
     if (a === "ppclose") return el.querySelector("#jpo").classList.remove("on");
     if (a === "edclose") return el.querySelector("#jed").classList.remove("on");

@@ -330,6 +330,7 @@ function css() {
 #jr .jg.pop .gopen{display:none}
 #jr .jg .gpop{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);width:auto;margin:0;z-index:3}
 #jr .gph{display:flex;justify-content:space-between;align-items:center}
+#jr .popb{display:block;margin:18px auto 0;border:0;background:#2b2621;color:#f3e6c8;font:13px 'Gowun Batang',serif;padding:10px 16px;border-radius:20px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 #jr .gback{border:0;background:none;font:12px 'Gowun Batang',serif;color:#6a645b;min-height:36px;padding:0 4px;cursor:pointer;letter-spacing:0}
 #jr .gl2{max-height:24vh}
 @media(min-width:900px){#jr .jg .gpop{left:auto;bottom:auto}}
@@ -491,7 +492,7 @@ function endingHTML(side) {
   const ph = (MEM || []).slice(0, 30), nP = new Set(DAYS.flatMap(d => placesOf(d).map(p => p.it[1]))).size;
   const nE = Object.keys(BKO).filter(k => k.startsWith("jr:")).length;
   const roll = ph.map((p, k) => `<div class="cr" style="--r:${((rnd(p.path, "c") - .5) * 8).toFixed(1)}deg;margin-left:${Math.round(rnd(p.path, "x") * 30)}%"><img data-path="${e2(p.path)}" alt=""></div>`).join("");
-  return `<article class="pg R end"><div class="credits"><div class="roll" style="--n:${Math.max(ph.length, 4)}">${roll}<p class="fin">${DAYS.length}일 · 장소 ${nP}곳<br>사진 ${(MEM || []).length}장 · 일기 ${nE}장<br><br>the end ♡</p></div></div><div class="pfoot"><button class="pn" data-j="prev">← &nbsp;지도</button><button class="pn nx" data-j="goday" data-i="0">처음으로 &nbsp;↺</button></div></article>`;
+  return `<article class="pg R end"><div class="credits"><div class="roll" style="--n:${Math.max(ph.length, 4)}">${roll}<p class="fin">${DAYS.length}일 · 장소 ${nP}곳<br>사진 ${(MEM || []).length}장 · 일기 ${nE}장<br><br>the end ♡</p><button class="popb" data-j="popbook">팝업북으로 다시 보기 ✦</button></div></div><div class="pfoot"><button class="pn" data-j="prev">← &nbsp;지도</button><button class="pn nx" data-j="goday" data-i="0">처음으로 &nbsp;↺</button></div></article>`;
 }
 /* ── 자석 모으기 ── */
 function passportHTML() {
@@ -506,10 +507,16 @@ function passportHTML() {
   return `<h2>우리 자석</h2><p class="hint">그 도시에서 둘 다 일기를 쓰면 자석이 붙어요 · ${got} / ${all}</p>${boards}<div class="acts"><button class="jb" data-j="ppclose">닫기</button></div>`;
 }
 
+/* ── 팝업북 엔딩 ── */
+async function openPop() {
+  try { const m = await import("./popbook.js?v=1"); await m.openPopbook({DAYS, MEM, BKO, ME, members: J.members, nameOf, photoUrl, save, toast, real, onClose: () => render()}); }
+  catch (e) { toast("팝업북을 못 열었어요"); }
+}
 /* ── render ── */
 function render() {
   const i = J.di, m = isM(), mp = J.mp || 0, end = i >= DAYS.length;
   if (end) {
+    if (!J.popShown) { J.popShown = 1; setTimeout(openPop, 350); }
     J.el.querySelector(".jcity").textContent = "THE END";
     J.el.querySelector(".jday").textContent = "THE END"; J.el.querySelector(".jdt").textContent = "THE END";
     J.el.querySelector("[data-j=prev]").disabled = false; J.el.querySelector("[data-j=next]").disabled = !m || mp === 1;
@@ -764,6 +771,7 @@ function shell() {
     if (a === "mp") { const k = +b.dataset.i; if (k !== (J.mp || 0)) turn(k > (J.mp || 0) ? "next" : "prev"); return; }
     if (a === "write") { if (b.closest(".jt")) { const t = DAYS.findIndex(d => real(d) === tY()); if (t >= 0 && t !== J.di) { J.di = t; render(); } } return openEditor(); }
     if (a === "pp") return openGlobe();
+    if (a === "popbook") return openPop();
     if (a === "gclose") return closeGlobe();
     if (a === "gback") { GB && GB.unburst(); el.querySelector("#jg .gpop").classList.remove("on"); el.querySelector("#jg").classList.remove("pop"); return; }
     if (a === "goday") { el.querySelector("#jpo").classList.remove("on"); closeGlobe(); J.di = +b.dataset.i; J.mp = 0; render(); J.el.scrollTo({top: 0}); return; }

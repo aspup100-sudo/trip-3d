@@ -47,7 +47,18 @@ export async function mountGlobe(el, opt) {
   const G = new T.Group(); S.add(G);
   st("지구 지도 받는 중");
   const tex = await new T.TextureLoader().loadAsync(opt.texture); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = R.capabilities.getMaxAnisotropy();
-  const globe = new T.Mesh(new T.SphereGeometry(1, 160, 120), new T.MeshStandardMaterial({map: tex, roughness: .95, metalness: 0})); globe.receiveShadow = true; G.add(globe);
+  const gmat = new T.MeshStandardMaterial({map: tex, roughness: .95, metalness: 0});
+  gmat.onBeforeCompile = sh => { // 가까이 가면 종이 결·잉크 번짐이 보이게 (흐릿함 감추기)
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
+float gh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i),gh(i+vec2(1,0)),f.x),mix(gh(i+vec2(0,1)),gh(i+vec2(1,1)),f.x),f.y);}`)
+      .replace("#include <map_fragment>", `#include <map_fragment>
+ { vec2 q = vMapUv * vec2(2400., 1200.); float n = gn(q) * .5 + gn(q * 2.7) * .3 + gn(q * 7.3) * .2; float fib = gn(vec2(q.x * 9., q.y * .6));
+   float lum = dot(diffuseColor.rgb, vec3(.3,.59,.11));
+   diffuseColor.rgb *= .93 + n * .1 - fib * .025;
+   diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * diffuseColor.rgb * 1.15, smoothstep(.55, .3, lum) * .35); }`);
+  };
+  const globe = new T.Mesh(new T.SphereGeometry(1, 160, 120), gmat); globe.receiveShadow = true; G.add(globe);
 
   const deco = [];
   // route

@@ -125,11 +125,11 @@ export async function buildDiorama(TT, opt) {
     g.setAttribute("uv", new T.BufferAttribute(u, 2)); const m = new T.Mesh(g, pmat); m.receiveShadow = true; S.add(m);
   }
   // 조각: 테두리에서 가운데까지의 쐐기, 테두리를 축으로 말려 올라감
-  const flaps = [], SEGU = GLOBE ? 10 : 6, SEGV = 16, FL = GLOBE ? .34 : .5;
+  const flaps = [], SEGU = GLOBE ? 10 : 6, SEGV = 16, FL = GLOBE ? .3 : .5;
   for (let i = 0; i < N; i++) {
     const a0 = rim[i][0], a1 = rim[(i + 1) % N][0] + (i === N - 1 ? Math.PI * 2 : 0);
     const g = new T.BufferGeometry(), cnt = (SEGU + 1) * (SEGV + 1), pos = new Float32Array(cnt * 3), uvs = new Float32Array(cnt * 2), idx = [];
-    const flat = [];
+    const flat = [], pl = GLOBE ? .65 + rand() * .55 : 1; // 조각마다 길이 다르게
     for (let v = 0; v <= SEGV; v++) for (let u = 0; u <= SEGU; u++) {
       let a = a0 + (a1 - a0) * (u / SEGU), vv = v / SEGV;
       if (GLOBE) { // 옆선은 지그재그로 찢기고, 끝은 들쭉날쭉
@@ -138,7 +138,7 @@ export async function buildDiorama(TT, opt) {
         if (v === SEGV) vv = 1 - (Math.sin(u * 2.7 + i * 5.3) * .5 + .5) * .16 - (rand() * .05);
         else vv *= 1 - (v / SEGV) * .08;
       }
-      const r = rimAt(a) * (1 - FL * vv), x = Math.cos(a) * r, z = Math.sin(a) * r;
+      const r = rimAt(a) * (1 - FL * vv * pl), x = Math.cos(a) * r, z = Math.sin(a) * r;
       flat.push([a, r, vv]); const [s, t] = uv(x, z); const k = v * (SEGU + 1) + u; uvs[k * 2] = s; uvs[k * 2 + 1] = t;
     }
     for (let v = 0; v < SEGV; v++) for (let u = 0; u < SEGU; u++) { const k = v * (SEGU + 1) + u; idx.push(k, k + SEGU + 1, k + 1, k + 1, k + SEGU + 1, k + SEGU + 2); }
@@ -146,12 +146,12 @@ export async function buildDiorama(TT, opt) {
     const ed = new Float32Array(cnt); for (let v = 0; v <= SEGV; v++) for (let u = 0; u <= SEGU; u++) ed[v * (SEGU + 1) + u] = (u === 0 || u === SEGU || v === SEGV) && v > 0 ? 1 : 0;
     g.setAttribute("edge", new T.BufferAttribute(ed, 1));
     const m = new T.Mesh(g, GLOBE ? emat : pmat); m.castShadow = true; m.receiveShadow = true; S.add(m);
-    flaps.push({m, g, flat, delay: rand() * .25, max: GLOBE ? Math.PI * (.8 + rand() * .12) : Math.PI * (1.02 + rand() * .1), cz: GLOBE ? .3 + rand() * .2 : .44 + rand() * .24});
+    flaps.push({m, g, flat, pl, delay: rand() * .3, max: GLOBE ? Math.PI * (.8 + rand() * .18) : Math.PI * (1.02 + rand() * .1), cz: GLOBE ? .18 + rand() * .5 : .44 + rand() * .24});
   }
   function bend(f, t) { // 끝(가운데 쪽)부터 말려 올라가며 테두리 쪽으로 굴러감
     const k = ease.io(clamp01((t - f.delay) / (1 - f.delay))), p = f.g.attributes.position;
     for (let i = 0; i < f.flat.length; i++) {
-      const [a, r, v] = f.flat[i], rr = rimAt(a), L = rr * FL, s = v * L, s0 = L * (1 - k), cl = f.cz * L;
+      const [a, r, v] = f.flat[i], rr = rimAt(a), L = rr * FL * f.pl, s = v * L, s0 = L * (1 - k), cl = f.cz * L;
       let dx = 0, dy = 0; const n = 12;
       for (let j = 0; j < n; j++) { const sg = (j + .5) / n * s, al = f.max * clamp01((sg - s0) / cl) * Math.min(1, k * 3); dx += Math.cos(al) * s / n; dy += Math.sin(al) * s / n; }
       const ra = rr - dx, X = Math.cos(a) * ra, Z = Math.sin(a) * ra; p.setXYZ(i, X, Math.max(.004, dy * .85) + .002 - cv(X, Z), Z);
@@ -168,9 +168,15 @@ export async function buildDiorama(TT, opt) {
   // 구멍 속 + 솟아오르는 받침
   let pit;
   if (!GLOBE) { pit = new T.Mesh(new T.CylinderGeometry(R0 * 1.1, R0 * 1.1, 2, 48, 1, true), new T.MeshStandardMaterial({color: 0x3a3128, side: T.BackSide, roughness: 1})); pit.position.y = -1.0; S.add(pit); }
-  else { const sh = new T.Shape(); for (let k = 0; k <= 120; k++) { const a = k / 120 * Math.PI * 2, r = rimAt(a) - .01; k ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
-    const g = new T.ShapeGeometry(sh, 6); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let k = 0; k < p.count; k++) p.setY(k, .003 - cv(p.getX(k), p.getZ(k)));
-    pit = new T.Mesh(g, new T.MeshBasicMaterial({color: 0x4a3c2e, transparent: true, opacity: 0})); S.add(pit); }
+  else { const g = new T.RingGeometry(.001, 1, 96, 14); g.rotateX(-Math.PI / 2); // 안쪽까지 촘촘해야 지구본 곡면 위로 덮임
+    { const p = g.attributes.position; for (let k = 0; k < p.count; k++) { const x = p.getX(k), z = p.getZ(k), a = Math.atan2(z, x), r = Math.hypot(x, z) * (rimAt(a) - .01); p.setXYZ(k, Math.cos(a) * r, 0, Math.sin(a) * r); } } const p = g.attributes.position; for (let k = 0; k < p.count; k++) p.setY(k, .003 - cv(p.getX(k), p.getZ(k)));
+    pit = new T.Mesh(g, new T.MeshBasicMaterial({color: 0x2e241b, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4})); pit.renderOrder = 2; S.add(pit); }
+  if (GLOBE) { // 구멍 둘레 그림자 (깊이감)
+    const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d"), gr = x.createRadialGradient(128, 128, 128 * .44, 128, 128, 128);
+    gr.addColorStop(0, "rgba(40,28,16,0)"); gr.addColorStop(.02, "rgba(40,28,16,.5)"); gr.addColorStop(.18, "rgba(40,28,16,.26)"); gr.addColorStop(.5, "rgba(40,28,16,.08)"); gr.addColorStop(1, "rgba(40,28,16,0)");
+    x.fillStyle = gr; x.fillRect(0, 0, 256, 256); const t = new T.CanvasTexture(c);
+    const g = new T.PlaneGeometry(R0 * 4.4, R0 * 4.4, 24, 24); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let k = 0; k < p.count; k++) p.setY(k, .0015 - cv(p.getX(k), p.getZ(k)));
+    const ao = new T.Mesh(g, new T.MeshBasicMaterial({map: t, transparent: true, depthWrite: false})); ao.renderOrder = 1; S.add(ao); ao.userData.ao = 1; var AO = ao; AO.material.opacity = 0; }
   const plat = new T.Group(); S.add(plat);
   const gt = groundTexture(opt.city, R0);
   const disc = new T.Mesh(new T.CylinderGeometry(R0 * (GLOBE ? 1.0 : 1.14), R0 * (GLOBE ? .96 : 1.08), .22, 64), [new T.MeshStandardMaterial({color: 0x7a6a55, roughness: 1}), new T.MeshStandardMaterial({map: gt, roughness: .95}), new T.MeshStandardMaterial({color: 0x6a5a48})]);
@@ -218,7 +224,9 @@ export async function buildDiorama(TT, opt) {
   // 우리 둘 종이 인형: 받침 앞쪽에 접혀 있다가 일어섬
   let doll = null;
   if (opt.doll) { const h = GLOBE ? 1.05 : .9; doll = standee(opt.doll, h); const yw = opt.dollYaw ?? .35, rr = R0 * .86;
-    doll.position.set(Math.sin(yw) * rr * .35 + .25, .01, rr); doll.rotation.y = yw * .6; doll.rotation.order = "YXZ"; doll.rotation.x = -Math.PI / 2; doll.visible = false; plat.add(doll); }
+    doll.position.set(Math.sin(yw) * rr * .35 + .25, .01, rr);
+    { const c = document.createElement("canvas"); c.width = 128; c.height = 64; const x = c.getContext("2d"), gr = x.createRadialGradient(64, 32, 2, 64, 32, 60); gr.addColorStop(0, "rgba(30,20,10,.55)"); gr.addColorStop(1, "rgba(30,20,10,0)"); x.setTransform(1, 0, 0, .5, 0, 16); x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+      const sm = new T.Mesh(new T.PlaneGeometry(h * .75, h * .3), new T.MeshBasicMaterial({map: new T.CanvasTexture(c), transparent: true, depthWrite: false})); sm.rotation.x = -Math.PI / 2; sm.position.set(doll.position.x, .012, doll.position.z + h * .04); sm.rotation.z = -yw * .6; plat.add(sm); doll.userData.sh = sm; sm.visible = false; } doll.rotation.y = yw * .6; doll.rotation.order = "YXZ"; doll.rotation.x = -Math.PI / 2; doll.visible = false; plat.add(doll); }
   // 모델 파일이 있으면 교체
   if (opt.models && opt.models.length) {
     try { const {GLTFLoader} = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js/+esm");
@@ -226,14 +234,24 @@ export async function buildDiorama(TT, opt) {
         const k = md.h / sz.y; o.scale.setScalar(k); o.position.set(md.x, -box.min.y * k, md.z); o.rotation.y = md.ry || 0; shadowy(o); plat.add(o); lms.push(o); } } catch (e) {}
   }
 
+  // 찢어질 때 튀는 종이 부스러기
+  const bits = [];
+  if (GLOBE) { const bg = new T.BufferGeometry(); bg.setAttribute("position", new T.BufferAttribute(new Float32Array([0, 0, 0, .06, 0, .01, .045, 0, .05, 0, 0, 0, .045, 0, .05, -.01, 0, .035]), 3)); bg.computeVertexNormals();
+    const bm = new T.MeshStandardMaterial({color: 0xf1e9d8, roughness: .9, side: T.DoubleSide, emissive: 0x3a352c});
+    for (let k = 0; k < 22; k++) { const a = rand() * Math.PI * 2, r = R0 * (.75 + rand() * .3), s = .4 + rand() * .7;
+      const m = new T.Mesh(bg, bm); m.scale.setScalar(s); m.visible = false; S.add(m);
+      bits.push({m, x: Math.cos(a) * r, z: Math.sin(a) * r, vx: Math.cos(a) * (.4 + rand() * .9), vz: Math.sin(a) * (.4 + rand() * .9), vy: 1.4 + rand() * 1.8, t0: .15 + rand() * .45, sp: [rand() * 9, rand() * 9, rand() * 9]}); } }
   const TEAR = 1.1, RISE = [.9, 2.0], GROW = [1.4, 3.4], TOP = GLOBE ? (city ? .07 : .03) : 0;
   function tick(t) {
-    if (GLOBE) { const o = clamp01((t - .55) / .5) * .85; pit.visible = o > .01; pit.material.opacity = o; }
+    if (GLOBE) { const o = clamp01((t - .35) / .4) * .92; pit.visible = o > .01; pit.material.opacity = o; if (AO) AO.material.opacity = clamp01((t - .3) / .8); }
     if (t < TEAR + .2) flaps.forEach(f => bend(f, clamp01(t / TEAR)));
-    if (center.visible) { const k = clamp01(t / (TEAR * .8)); center.position.y = .003 - k * k * 1.2; center.rotation.z = k * .5; center.material.opacity = 1 - k; if (k >= 1) center.visible = false; }
+    for (const q of bits) { const u = t - q.t0; if (u < 0 || u > 2.2) { q.m.visible = false; continue; } q.m.visible = true;
+      let y = q.vy * u - 2.6 * u * u; const X = q.x + q.vx * u, Z = q.z + q.vz * u, gnd = .004 - cv(X, Z); if (y < gnd) y = gnd;
+      q.m.position.set(X, Math.max(gnd, y), Z); const sp = y > gnd + .01 ? u * 7 : 1.4; q.m.rotation.set(q.sp[0] + sp, q.sp[1] + sp * .7, y > gnd + .01 ? q.sp[2] + sp * 1.3 : 0); if (y <= gnd + .001) q.m.rotation.x = 0; }
+    if (center.visible) { const k = clamp01(t / (GLOBE ? .45 : TEAR * .8)); center.position.y = .003 - k * k * 1.2; center.rotation.z = k * .5; center.material.opacity = 1 - k; if (k >= 1) center.visible = false; }
     const rk = ease.back(clamp01((t - RISE[0]) / (RISE[1] - RISE[0]))); plat.position.y = -1.3 + rk * (1.3 + TOP); plat.visible = rk > 0;
-    if (city && t < GROW[1] + .6) { const k = ease.back(clamp01((t - GROW[0]) / 1.1)); city.scale.set(1, Math.max(.0001, k), 1); }
-    if (doll && t < GROW[1] + 1.6) { const k = ease.back(clamp01((t - GROW[0] - 1.1) / .7)); doll.visible = t > GROW[0] + 1.05; doll.rotation.x = (1 - k) * -Math.PI / 2; }
+    if (city && t < GROW[1] + .6) { const k = ease.back(clamp01((t - (GLOBE ? 1.75 : GROW[0])) / 1.1)); city.scale.set(1, Math.max(.0001, k), 1); }
+    if (doll && t < GROW[1] + 1.6) { const k = ease.back(clamp01((t - 2.75) / .7)); doll.visible = t > 2.7; doll.rotation.x = (1 - k) * -Math.PI / 2; const sm = doll.userData.sh; if (sm) { sm.visible = doll.visible; sm.material.opacity = clamp01(k); } }
     if (!city && t < GROW[1] + .6) {
       bl.forEach((b, i) => { const k = ease.back(clamp01((t - GROW[0] - b.d * .45 - (i % 7) * .02) / .55)); Sc.set(b.w, Math.max(.0001, b.h * k), b.dz); V.set(b.x, b.h * k / 2, b.z); M4.compose(V, Q, Sc); im.setMatrixAt(i, M4); });
       im.instanceMatrix.needsUpdate = true;

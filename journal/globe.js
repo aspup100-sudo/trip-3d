@@ -104,7 +104,7 @@ float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i)
   cv.addEventListener("pointermove", e => { if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
     if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (B) { B.d = Math.max(.25, Math.min(1.2, B.d0 * pinch0 / d)); return; } dist = Math.min(fit() * 1.6, Math.max(1.5, dist0 * pinch0 / d)); return; }
     if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; drag = [e.clientX, e.clientY]; moved += Math.abs(dx) + Math.abs(dy);
-    if (B) { B.user = true; B.yaw -= dx * .006; B.tilt = Math.max(.35, Math.min(1.2, B.tilt + dy * .004)); return; }
+    if (B) { B.user = true; B.yaw -= dx * .006; B.tilt = Math.max(.35, Math.min(1.32, B.tilt + dy * .004)); return; }
     const k = .0024 * (dist - 1) / 2.4; vy = dx * k; vx = dy * k; ry += vy; rx = Math.max(-1.4, Math.min(1.4, rx + vx)); });
   const up = e => { ptrs.delete(e.pointerId);
     if (drag && moved < 8 && !B) pick(e);
@@ -160,7 +160,7 @@ float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i)
     auto = false; vx = vy = 0; let ry1 = -(lng + 90) * Math.PI / 180; const rx1 = lat * Math.PI / 180 * .85; ry1 += Math.round((ry - ry1) / (Math.PI * 2)) * Math.PI * 2; // 지구본을 부드럽게 돌려서 도시를 앞으로
     const rf = {rx0: rx, ry0: ry, rx1, ry1, ts: performance.now()};
     picks.forEach(p => p.visible = false); burstCam.last = performance.now();
-    B = {holder, D, rf, yaw: opt2.yaw ?? .35, yaw0: opt2.yaw ?? .35, tilt: .95, d: .62, d0: .62, t0: 0, user: false};
+    B = {holder, D, rf, yaw: opt2.yaw ?? .35, yaw0: opt2.yaw ?? .35, tilt: 1.1, d: .62, d0: .62, t0: 0, user: false};
   }
   function unburst(now) { if (!B) return; Bold = B; B = null; burstCam.last = performance.now(); if (now) { camK = 0; burstCam(performance.now()); } }
   const wp = new T.Vector3(), cd = new T.Vector3();

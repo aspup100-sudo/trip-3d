@@ -128,7 +128,7 @@ body.boost .fx-wave img{animation-duration:.7s}
 <div id="load">종이 오리는 중…</div>
 <script>
 const DEMO=[
- {d:'12.26',fx:'taxi',us:'couple_print.webp',um:'peek',place:'뉴욕 도착',col:'#c9813f',ph:'street',txt:'드디어 뉴욕! 노란 택시 보자마자 소리 지름',back:'nyc_back.webp',mid:'arrive_mid.webp',front:'arrive_front.webp',snow:1},
+ {d:'12.26',us:'couple_print.webp',um:'peek',place:'뉴욕 도착',col:'#c9813f',ph:'street',txt:'드디어 뉴욕! 노란 택시 보자마자 소리 지름',back:'nyc_back.webp',mid:'arrive_mid.webp',front:'arrive_front.webp',snow:1},
  {d:'12.27',fx:'lamp',us:'c_mirror.webp',um:'stand',place:'센트럴파크',col:'#5f8a57',ph:'mirror',txt:'눈 쌓인 공원 산책. 손 시려서 주머니에 같이 넣음',back:'nyc_back.webp',mid:'park_mid.webp',front:'park_front.webp',snow:1},
  {d:'12.29',fx:'wave',us:'c_subway2.webp',um:'peek',place:'브루클린 브리지',col:'#3d6c9a',ph:'subway',txt:'다리 건너면서 해 지는 거 봤다',back:'nyc_back.webp',mid:'bridge_mid.webp',front:'bridge_front.webp'},
  {d:'12.31',fx:'fire',us:'c_mirror.webp',um:'stand',place:'타임스퀘어',col:'#b8483d',ph:'rest',txt:'카운트다운! 2027년 첫 뽀뽀',back:'times_back.webp',mid:'times_mid.webp',front:'times_front.webp',night:1},
@@ -151,7 +151,7 @@ const AC=new Map(),asp=src=>{if(!AC.has(src))AC.set(src,_asp(src));return AC.get
 const PC=new Map(),polaroid=src=>{if(!PC.has(src))PC.set(src,_pol(src));return PC.get(src)};
 function _pol(src){return new Promise(res=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=300;c.height=360;const x=c.getContext('2d');x.fillStyle='#fffdf7';x.fillRect(0,0,300,360);x.filter='saturate(.86) contrast(.92) sepia(.1) brightness(1.03)';x.drawImage(im,18,18,264,264);res(c.toDataURL('image/jpeg',.88))};im.onerror=()=>res('');im.crossOrigin='anonymous';im.src=src})}
 let items=[],CTX=[];
-async function addCouple(i,src,ur,stand){const c=CTX[i];if(!c)return;items=items.filter(t=>{if(t.stop===i&&t.kind==='couple'){t.el.remove();return false}return true});const uh=stand?.4:.27,uw=Math.min(.4,uh/ur);await c.add(src,uw,c.fy+PW*.05,{r:ur,x:.5+(i%2?-.17:.17)-uw/2,kind:'couple',tap:'us'});if(typeof render==='function'&&PW)render()}// {el,stop,base:{x,w,h,y}}
+async function addCouple(i,src,ur,stand){const c=CTX[i];if(!c)return;items=items.filter(t=>{if(t.stop===i&&(t.kind==='couple'||t.kind==='pol')){t.el.remove();return false}return true});/* 오려낸 우리가 들어오면 폴라로이드는 빼서 덜 복잡하게 */const uh=stand?.34:.22,uw=Math.min(.32,uh/ur);await c.add(src,uw,c.fy+PW*.05,{r:ur,x:.5+(i%2?-.17:.17)-uw/2,kind:'couple',tap:'us'});if(typeof render==='function'&&PW)render()}// {el,stop,base:{x,w,h,y}}
 const sideX=i=>i%2?.58:.42;
 function footY(i){return PL-PW*.55-i*GAP}
 async function build(){
@@ -177,7 +177,7 @@ async function build(){
   CTX[i]={add,fy};
   {const r=await asp(s.front),w=Math.min(.9,.27/r),fh=w*r;
    if(s.us){const ur=await asp(s.us);await addCouple(i,s.us,ur,s.um==='stand')}
-   const pol=(s.phUrl||s.ph)?await polaroid(s.phUrl||s.ph+'.jpg'):'';if(pol)await add(pol,.15,fy-PW*.06,{r:1.2,x:cx+(i%2?-.42:.27),kind:'pol',tap:'pol',rz:i%2?-6:6});
+   const pol=(s.phUrl||s.ph)&&!s.us?await polaroid(s.phUrl||s.ph+'.jpg'):'';if(pol)await add(pol,.15,fy-PW*.06,{r:1.2,x:cx+(i%2?-.42:.27),kind:'pol',tap:'pol',rz:i%2?-6:6});
    const fe=await add(s.front,w,fy,{r,kind:'front'});
    if(s.fx==='wave')fe.classList.add('fx-wave');
    if(s.fx==='steam')fe.insertAdjacentHTML('beforeend','<i class="fx-steam" style="left:38%;top:14%"></i><i class="fx-steam" style="left:52%;top:10%;animation-delay:1.1s"></i>');
@@ -256,7 +256,7 @@ function snd(kind){if(!SND.on)return;try{const A=SND.ctx||(SND.ctx=new (window.A
 let lastPop=-1;
 /* snow */
 const SN=$('#snow'),sx=SN.getContext('2d');let flakes=[];
-function snowSize(){const dp=Math.min(1.5,devicePixelRatio);SN.width=innerWidth*dp;SN.height=innerHeight*dp;flakes=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:.6+Math.random()*1.8,v:.0006+Math.random()*.0012,w:Math.random()*6}))}
+function snowSize(){const dp=Math.min(1.5,devicePixelRatio);SN.width=innerWidth*dp;SN.height=innerHeight*dp;flakes=Array.from({length:45},()=>({x:Math.random(),y:Math.random(),r:.5+Math.random()*1.2,v:.0006+Math.random()*.0012,w:Math.random()*6}))}
 snowSize();
 let bursts=[];
 (function sn(t){requestAnimationFrame(sn);const E=cl(F-(N-1)),s=STOPS[Math.round(cl(F,0,N-1))],live=O>.9&&E<.3,fire=live&&s.fx==='fire',on=(s.snow||fire)&&live;$('#pplane').classList.toggle('on',live&&s.fx==='plane');SN.style.opacity=on?1:0;if(!on)return;
@@ -268,7 +268,7 @@ function boom(){const W=SN.width,H=SN.height,cx=W*(.2+Math.random()*.6),cy=H*(.1
 function hearts(){for(let k=0;k<12;k++){const h=document.createElement('span');h.className='heart';h.textContent=k%3?'♥':'✿';h.style.left=(35+Math.random()*30)+'%';h.style.top=(52+Math.random()*10)+'%';h.style.setProperty('--dx',(Math.random()*160-80)+'px');h.style.setProperty('--rt',(Math.random()*60-30)+'deg');h.style.animationDelay=(k*60)+'ms';document.body.appendChild(h);setTimeout(()=>h.remove(),2600)}}
 function pull(){snd('tab');const s=STOPS[Math.round(cl(F,0,N-1))];hearts();if(navigator.vibrate)navigator.vibrate(15);
  if(s.fx==='fire')for(let n=0;n<7;n++)setTimeout(boom,n*170);
- if(s.snow){for(let k=0;k<110;k++)flakes.push({x:Math.random(),y:-Math.random()*.4,r:1+Math.random()*2.4,v:.004+Math.random()*.004,w:Math.random()*6,tmp:1});setTimeout(()=>{flakes=flakes.filter(f=>!f.tmp)},5000)}
+ if(s.snow){for(let k=0;k<60;k++)flakes.push({x:Math.random(),y:-Math.random()*.4,r:.7+Math.random()*1.4,v:.004+Math.random()*.004,w:Math.random()*6,tmp:1});setTimeout(()=>{flakes=flakes.filter(f=>!f.tmp)},5000)}
  if(s.fx==='taxi')document.querySelectorAll('.fx-taxi img').forEach(im=>{im.style.animation='none';void im.offsetWidth;im.style.animation=''});
  if(s.fx==='plane'){const p=$('#pplane');p.classList.remove('on');void p.offsetWidth;p.classList.add('on')}
  document.body.classList.add('boost');clearTimeout(pull.t);pull.t=setTimeout(()=>document.body.classList.remove('boost'),2600)}

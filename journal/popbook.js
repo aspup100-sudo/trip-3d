@@ -1,7 +1,7 @@
 /* 팝업북 엔딩: 여행 일기 데이터(DAYS·MEM·BKO)로 pop/book.html을 채워서 전체 화면으로 띄움 */
 const POP = new URL("./pop/", import.meta.url).href;
 const LIB = { // 장면 세트 (pop/ 폴더의 종이 레이어)
-  arrive: {back: "nyc_back", mid: "arrive_mid", front: "arrive_front", fx: "taxi", snow: 1},
+  arrive: {back: "nyc_back", mid: "arrive_mid", front: "arrive_front", snow: 1}, // 장면 그림에 택시가 이미 있음
   park: {back: "nyc_back", mid: "park_mid", front: "park_front", fx: "lamp", snow: 1},
   bridge: {back: "nyc_back", mid: "bridge_mid", front: "bridge_front", fx: "wave"},
   times: {back: "times_back", mid: "times_mid", front: "times_front", fx: "fire", night: 1},

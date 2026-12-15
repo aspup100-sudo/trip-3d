@@ -766,6 +766,7 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
 (async () => {
   H = await readHash();
   if (!H && await askPass()) return;
+  if (!H && await keyLogin()) return;
   if (!H) {
     document.body.insertAdjacentHTML("beforeend", '<form class="msg" id="kf"><div><p>여행 링크를 붙여넣어 주세요</p><input id="kin" autocomplete="off" placeholder="https://…#k=…"><button>열기</button></div></form>');
     $("#kf").onsubmit = e => { e.preventDefault(); const m = $("#kin").value.match(/k=([A-Za-z0-9_\-+/=]+)/); const k = m ? m[1] : $("#kin").value.trim(); if (!k) return; localStorage.setItem("tripk", k); location.hash = "k=" + k; location.reload(); };
@@ -1446,6 +1447,8 @@ async function loadAll() {
   if (!b || b.error || !b.data) { loadSnap(); return; } // 인터넷 없으면 마지막 저장본
   CHK = {}; (c.data || []).forEach(r => { if (r.done) CHK[r.id] = r; });
   BKO = {}; (b.data || []).forEach(r => BKO[r.id] = r);
+  /* 열쇠 있는 폰이 로그인하면 여행 키를 계정에 올려 둠 → 다른 폰은 로그인만으로 열림 (RLS: 두 사람만 읽기) */
+  try { const tk = localStorage.getItem("tripk"); if (tk && (!BKO.tripk || !BKO.tripk.codes || BKO.tripk.codes.k !== tk)) SB.from("bookings").upsert({id: "tripk", st: "ok", codes: {k: tk}, memo: "", by: ME, at: new Date().toISOString()}).then(() => {}); } catch (e) {}
   PF = {}; b.data.forEach(r => { if (r.id.startsWith("pf:") && r.codes && r.codes.img) PF[r.id.slice(3)] = r.codes.img; });
   if (PF[ME] && !localStorage.getItem("pfp")) { try { localStorage.setItem("pfp", PF[ME]); } catch (e) {} render(); }
   try { localStorage.setItem("snap", JSON.stringify({CHK, BKO: Object.fromEntries(Object.entries(BKO).filter(([k]) => !/^(loc|trk|pf):/.test(k))), PF, MEM: m.data || []})); } catch (e) {}
@@ -2383,6 +2386,26 @@ async function getLock() {
   try { const r = await fetch("lock.json", {cache: "no-store"}); if (r.ok) { const L = await r.json(); if (L && L.c && L.s && L.iv) return L; } } catch (e) {}
   try { const L = JSON.parse(localStorage.getItem("lock") || "null"); if (L && L.c) return L; } catch (e) {}
   return null;
+}
+/* 열쇠 없는 폰: 앱 계정으로 로그인하면 계정에 올려 둔 여행 키를 받아 옴 */
+async function keyLogin() {
+  if (SB_KEY.startsWith("SB_KEY") || !navigator.onLine) return false;
+  let C; try { const {createClient} = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm"); C = createClient(SB_URL, SB_KEY, {auth: {persistSession: true, storageKey: "trip-auth"}}); } catch (e) { return false; }
+  const fetchKey = async () => { const {data} = await C.from("bookings").select("codes").eq("id", "tripk").maybeSingle(); return data && data.codes && data.codes.k; };
+  try { const {data} = await C.auth.getSession(); if (data.session) { const k = await fetchKey(); if (k) { localStorage.setItem("tripk", k); location.reload(); return true; } } } catch (e) {}
+  document.body.insertAdjacentHTML("beforeend", `<form class="msg" id="kf"><div><p>로그인해 주세요</p><input id="kem" type="email" inputmode="email" autocomplete="username" placeholder="이메일" value="${esc(localStorage.getItem("tripEmail") || "")}"><input id="kpw" type="password" autocomplete="current-password" placeholder="비밀번호" style="margin-top:8px"><button id="kgo">열기</button><p id="kerr" style="margin:12px 0 0;font-size:13px;min-height:18px;color:#f0a07a"></p><p style="margin:6px 0 0;font-size:13px;opacity:.6"><a href="#" id="klk" style="color:inherit">여행 링크로 열기</a></p></div></form>`);
+  const f = $("#kf"), b = $("#kgo"), er = $("#kerr");
+  $("#klk").onclick = e => { e.preventDefault(); f.remove();
+    document.body.insertAdjacentHTML("beforeend", '<form class="msg" id="kf"><div><p>여행 링크를 붙여넣어 주세요</p><input id="kin" autocomplete="off" placeholder="https://…#k=…"><button>열기</button></div></form>');
+    $("#kf").onsubmit = ev => { ev.preventDefault(); const m = $("#kin").value.match(/k=([A-Za-z0-9_\-+/=]+)/); const k = m ? m[1] : $("#kin").value.trim(); if (!k) return; localStorage.setItem("tripk", k); location.hash = "k=" + k; location.reload(); }; };
+  f.onsubmit = async e => { e.preventDefault(); const email = $("#kem").value.trim(), password = $("#kpw").value; if (!email || !password) return;
+    b.disabled = true; b.textContent = "확인하는 중"; er.textContent = ""; localStorage.setItem("tripEmail", email);
+    const fail = t => { b.disabled = false; b.textContent = "열기"; er.textContent = t; };
+    try { const {error} = await C.auth.signInWithPassword({email, password}); if (error) return fail("이메일이나 비밀번호가 맞지 않아요");
+      const k = await fetchKey(); if (!k) return fail("아직 여행 키가 계정에 없어요. 일정이 뜨는 폰에서 앱을 한 번 열어 주세요");
+      localStorage.setItem("tripk", k); location.reload();
+    } catch (x) { fail("인터넷 연결을 확인해 주세요"); } };
+  return true;
 }
 async function askPass() {
   const L = await getLock(); if (!L) return false;

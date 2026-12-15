@@ -25,24 +25,50 @@ const OSMC = new Set([]); // 오픈스트리트맵 데이터로 만든 도시 (�
 const LABELS = {}; // 모형 위 이름표 (도시 만드는 스크립트가 뽑아 줌)
 const PROPS = {};
 const MPROPS = {}; /* 도시 모형 위 종이 입간판: always는 늘 서 있고, 나머지는 일정에 있으면 점선 그림자, 일기를 쓰면 진짜로 섬 */
-const SPOTS = {nyc: [
-  {img: "mg_liberty", mx: -0.128, mz: 0.393, my: -.13, h: .6, ry: .5, always: 1},
-  {img: "sg_ilny", mx: 0.023, mz: 0.349, my: -.13, h: .44, ry: .15, always: 1},
-  {img: "mg_taxi", mx: -0.259, mz: 0.362, my: -.13, h: .16, ry: .4, always: 1},
-  {img: "sg_times", mx: -0.258, mz: 0.119, my: -.13, h: 0.62, ry: .2, kw: ["타임스", "타임즈", "브로드웨이", "broadway", "times sq", "times square", "뮤지컬", "볼드롭", "ball drop"]},
-  {img: "sg_tree", mx: -0.136, mz: 0.155, my: -.13, h: 0.6, ry: 0, kw: ["록펠러", "락펠러", "rockefeller", "탑오브더락", "탑 오브 더 락", "top of the rock", "아이스링크"]},
-  {img: "sg_fifth", mx: 0.160, mz: -0.294, my: -.13, h: 0.62, ry: -.2, kw: ["5번가", "5th", "fifth", "피프스", "티파니", "tiffany", "세인트 패트릭", "st. patrick", "트럼프 타워", "트럼프타워"]},
-  {img: "sg_cpark", mx: 0.063, mz: -0.469, my: -.13, h: 0.66, ry: 0, kw: ["센트럴", "central park"]},
-  {img: "sg_wall", mx: 0.397, mz: -0.094, my: -.13, h: 0.6, ry: .1, kw: ["월스트리트", "월 스트리트", "월가", "wall st", "wall street", "황소", "charging bull", "9/11", "911", "원월드", "one world", "증권거래소", "배터리 파크", "battery"]},
-  {img: "sg_bbridge", mx: 0.339, mz: -0.212, my: -.13, h: 0.6, ry: -.3, kw: ["브루클린 브리지", "브루클린브리지", "브루클린 브릿지", "브루클린브릿지", "brooklyn bridge"]},
-  {img: "sg_dumbo", mx: 0.392, mz: 0.092, my: -.13, h: 0.6, ry: -.4, kw: ["덤보", "dumbo"]},
-  {img: "sg_highline", mx: -0.442, mz: 0.064, my: -.13, h: 0.6, ry: .35, kw: ["하이라인", "하이 라인", "high line", "highline", "첼시", "chelsea", "베슬", "vessel", "허드슨 야드", "허드슨야드", "hudson yards"]}
-]};
-function cityProps(c) { /* 일정·일기에서 장소 이름을 찾아 입간판 상태를 정함 */
+const SPOTS = {
+ nyc: [
+  {img: "mg_liberty", mx: -0.128, mz: 0.393, my: -0.13, h: 0.6, ry: 0.5, always: 1},
+  {img: "sg_ilny", mx: 0.023, mz: 0.349, my: -0.13, h: 0.44, ry: 0.15, always: 1},
+  {img: "mg_taxi", mx: -0.259, mz: 0.362, my: -0.13, h: 0.16, ry: 0.4, always: 1},
+  {img: "sg_times", mx: -0.258, mz: 0.119, my: -0.13, h: 0.62, ry: 0.2, kw: ["타임스", "타임즈", "브로드웨이", "broadway", "times sq", "times square", "뮤지컬", "볼드롭", "ball drop", "나스닥", "미드나잇 모먼트"]},
+  {img: "sg_tree", mx: -0.136, mz: 0.155, my: -0.13, h: 0.6, ry: 0, kw: ["록펠러", "락펠러", "rockefeller", "탑 오브 더 락", "탑오브더락", "top of the rock"]},
+  {img: "sg_fifth", mx: 0.16, mz: -0.294, my: -0.13, h: 0.62, ry: -0.2, kw: ["5번가", "5th av", "fifth", "티파니", "tiffany", "세인트 패트릭", "트럼프 타워", "트럼프타워", "블루밍데일", "삭스"]},
+  {img: "sg_cpark", mx: 0.063, mz: -0.469, my: -0.13, h: 0.66, ry: 0, kw: ["센트럴", "central park", "울먼", "갭스토", "콜럼버스"]},
+  {img: "sg_wall", mx: 0.397, mz: -0.094, my: -0.13, h: 0.6, ry: 0.1, kw: ["월스트리트", "월 스트리트", "월가", "wall st", "황소", "charging bull", "9/11", "911", "원월드", "one world", "증권거래소", "오큘러스", "머서"]},
+  {img: "sg_bbridge", mx: 0.339, mz: -0.212, my: -0.13, h: 0.6, ry: -0.3, kw: ["브루클린 브리지", "브루클린브리지", "브루클린 브릿지", "브루클린브릿지", "brooklyn bridge"]},
+  {img: "sg_dumbo", mx: 0.363, mz: 0.137, my: -0.13, h: 0.6, ry: -0.4, kw: ["덤보", "dumbo", "맨해튼 브리지", "워싱턴 스트리트"]},
+  {img: "sg_highline", mx: -0.442, mz: 0.064, my: -0.13, h: 0.6, ry: 0.35, kw: ["하이라인", "high line", "highline", "첼시", "chelsea", "베슬", "vessel", "허드슨 야드", "리틀 아일랜드"]},
+  {img: "sg_herald", mx: -0.167, mz: -0.03, my: -0.13, h: 0.62, ry: 0.2, kw: ["메이시스", "macy", "헤럴드"]},
+  {img: "sg_village", mx: -0.178, mz: 0.269, my: -0.13, h: 0.62, ry: 0.3, kw: ["웨스트 빌리지", "빌리지", "스몰스", "재즈", "커머스 인"]},
+  {img: "sg_soho", mx: -0.02, mz: 0.233, my: -0.13, h: 0.62, ry: 0.15, kw: ["소호", "soho", "스투시", "슈프림", "칼하트", "베이프", "팔라스", "노아", "에메 레온", "르라보", "스태디움"]},
+  {img: "sg_lion", mx: -0.323, mz: -0.08, my: -0.13, h: 0.34, ry: 0.3, kw: ["공립도서관", "도서관", "브라이언트"]},
+  {img: "sg_gct", mx: -0.281, mz: -0.23, my: -0.13, h: 0.4, ry: 0, kw: ["그랜드 센트럴", "서밋", "밴더빌트"]},
+  {img: "sg_flatiron", mx: -0.469, mz: -0.063, my: -0.13, h: 0.6, ry: 0.4, kw: ["플랫아이언", "flatiron"]},
+  {img: "sg_museum", mx: -0.007, mz: -0.36, my: -0.13, h: 0.62, ry: -0.15, kw: ["메트로폴리탄", "미술관", "구겐하임", "모마", "moma", "자연사", "박물관"]},
+  {img: "sg_tram", mx: 0.23, mz: -0.403, my: -0.13, h: 0.5, ry: -0.4, kw: ["트램", "루즈벨트"]},
+  {img: "sg_gantry", mx: 0.249, mz: 0.009, my: -0.13, h: 0.42, ry: -0.3, kw: ["갠트리", "롱아일랜드 시티"]},
+  {img: "sg_wburg", mx: 0.478, mz: 0.057, my: -0.13, h: 0.62, ry: -0.45, kw: ["윌리엄스버그", "도미노", "그린포인트", "베드포드", "라디오 베이커리"]}
+ ],
+ dc: [
+  {img: "sg_lincoln", mx: -0.173, mz: 0.363, my: -0.021, h: 0.34, ry: 0.3, always: 1},
+  {img: "sg_monument", mx: -0.233, mz: 0.101, my: -0.024, h: 0.7, ry: 0.2, always: 1},
+  {img: "sg_whitehouse", mx: 0.303, mz: -0.089, my: -0.023, h: 0.34, ry: -0.3, always: 1}
+ ],
+ tor: [
+  {img: "sg_torsign", mx: -0.062, mz: 0.347, my: -0.192, h: 0.24, ry: 0.2, always: 1},
+  {img: "sg_niagara", mx: 0.376, mz: -0.018, my: -0.193, h: 0.34, ry: -0.3, kw: ["나이아가라", "niagara"]},
+  {img: "sg_hockey", mx: -0.303, mz: 0.089, my: -0.191, h: 0.32, ry: 0.3, kw: ["nhl", "하키", "메이플리프스", "플라이어스", "hockey"]}
+ ]
+};
+function cityProps(c) { /* 일기에 나온 곳·일기 쓴 날의 일정 → 진짜 입간판, 다음 1~2일 일정 → 흐린 그림자 */
   const idx = DAYS.map((d, i) => d[1] === c ? i : -1).filter(i => i >= 0), low = x => String(x || "").toLowerCase();
+  const z = n => String(n).padStart(2, "0"), dk = t => `${t.getFullYear()}-${z(t.getMonth() + 1)}-${z(t.getDate())}`;
+  const first = idx.length ? DAYS[idx[0]][0] : "", now = dk(new Date()), ref = now > first ? now : first;
+  const r = new Date(ref + "T12:00:00"); r.setDate(r.getDate() + 1); const until = dk(r);
   const diary = [], plan = [];
   idx.forEach(i => { const d = DAYS[i], es = J.members.map(m => entryOf(d, m)).filter(Boolean), names = (d[3] || []).map(it => low(it && it[1])).join(" ");
-    es.forEach(e => diary.push(low(e.title) + " " + low(e.text))); (es.length ? diary : plan).push(names); });
+    es.forEach(e => diary.push(low(e.title) + " " + low(e.text)));
+    if (es.length) diary.push(names); else if (d[0] >= ref && d[0] <= until) plan.push(names); });
   const D = diary.join(" "), P = plan.join(" "), hit = (t, kw) => kw.some(k => t.includes(k));
   return (SPOTS[c] || []).map(p => p.always || hit(D, p.kw) ? {...p} : hit(P, p.kw) ? {...p, ghost: 1} : null).filter(Boolean);
 }

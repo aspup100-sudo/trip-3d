@@ -231,6 +231,8 @@ export async function buildDiorama(TT, opt) {
     { const c = document.createElement("canvas"); c.width = 128; c.height = 64; const x = c.getContext("2d"), gr = x.createRadialGradient(64, 32, 2, 64, 32, 60); gr.addColorStop(0, "rgba(30,20,10,.55)"); gr.addColorStop(1, "rgba(30,20,10,0)"); x.setTransform(1, 0, 0, .5, 0, 16); x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
       const sm = new T.Mesh(new T.PlaneGeometry(h * .75, h * .3), new T.MeshBasicMaterial({map: new T.CanvasTexture(c), transparent: true, depthWrite: false})); sm.rotation.x = -Math.PI / 2; sm.position.set(doll.position.x, .012, doll.position.z + h * .04); sm.rotation.z = -yw * .6; plat.add(sm); doll.userData.sh = sm; sm.visible = false; } doll.rotation.y = .55; doll.rotation.order = "YXZ"; doll.rotation.x = -Math.PI / 2; doll.visible = false; plat.add(doll); }
   await new Promise(r => requestAnimationFrame(() => r())); // 한 프레임 쉬어서 화면이 안 멈추게
+  // 지도 범위 밖 상징물(자유의 여신상 등)은 종이 인형처럼 가장자리에 세움
+  const props = (GLOBE && opt.props || []).map(p => { const s = standee(p.src, p.h || .7); s.position.set(p.x * R0, .01, p.z * R0); s.rotation.order = "YXZ"; s.rotation.y = p.ry || .5; s.rotation.x = -Math.PI / 2; s.visible = false; plat.add(s); return s; });
   // 모델 파일이 있으면 교체
   if (opt.models && opt.models.length) {
     try { const {GLTFLoader} = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js/+esm");
@@ -257,6 +259,7 @@ export async function buildDiorama(TT, opt) {
     if (city && t < GROW[1] + .6) { const k = ease.back(clamp01((t - (GLOBE ? 2.0 : GROW[0])) / 1.1)); city.scale.set(1, Math.max(.0001, k) * (GLOBE ? (opt.vex || 1.6) : 1), 1); } // 건물을 위로 길쭉하게
     lastT = t;
     if (doll && doll.userData.p0 != null) { const u = t - doll.userData.p0; if (u < 1.4) { const d = Math.exp(-u * 3.2); doll.rotation.z = Math.sin(u * 22) * .16 * d; doll.position.y = .01 + Math.max(0, Math.sin(u * 9)) * .12 * d; } else { doll.rotation.z = 0; doll.position.y = .01; doll.userData.p0 = null; } }
+    if (props.length && t < 4.6) props.forEach((s, i) => { const k = ease.back(clamp01((t - 2.6 - i * .15) / .6)); s.visible = t > 2.55; s.rotation.x = (1 - k) * -Math.PI / 2; });
     if (doll && t < GROW[1] + 1.6) { const k = ease.back(clamp01((t - 3.0) / .7)); doll.visible = t > 2.95; doll.rotation.x = (1 - k) * -Math.PI / 2; const sm = doll.userData.sh; if (sm) { sm.visible = doll.visible; sm.material.opacity = clamp01(k); } }
     if (!city && t < GROW[1] + .6) {
       bl.forEach((b, i) => { const k = ease.back(clamp01((t - GROW[0] - b.d * .45 - (i % 7) * .02) / .55)); Sc.set(b.w, Math.max(.0001, b.h * k), b.dz); V.set(b.x, b.h * k / 2, b.z); M4.compose(V, Q, Sc); im.setMatrixAt(i, M4); });

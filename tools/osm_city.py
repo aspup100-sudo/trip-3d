@@ -24,9 +24,9 @@ def colour(v):
     v = str(v).strip().lower()
     if v.startswith('#') and len(v) == 7: return np.array([int(v[i:i + 2], 16) for i in (1, 3, 5)], float)
     return np.array(NAMED[v], float) if v in NAMED else None
-GLASS = np.array([[120, 162, 192], [104, 146, 160], [146, 168, 180], [96, 128, 160], [160, 176, 168], [132, 152, 176]], float)
+GLASS = np.array([[136, 176, 204], [122, 166, 178], [160, 184, 196], [116, 150, 184], [176, 192, 184], [150, 172, 196]], float)
 BRICK = np.array([[164, 88, 66], [140, 80, 62], [178, 112, 80], [120, 72, 58], [190, 140, 104], [150, 100, 76]], float)
-STONE = np.array([[226, 212, 186], [212, 196, 168], [232, 224, 206], [200, 188, 166]], float)
+STONE = np.array([[238, 222, 192], [228, 208, 172], [244, 232, 210], [222, 204, 176]], float)
 CONC = np.array([[200, 198, 192], [182, 180, 176], [214, 210, 200]], float)
 ROOF = np.array([[132, 130, 124], [150, 146, 136], [112, 112, 108], [168, 162, 150]], float)
 def pickmat(h, info, n):
@@ -35,8 +35,8 @@ def pickmat(h, info, n):
     elif m == 'brick': mat = 2
     elif m in ('stone', 'marble', 'limestone'): mat = 3
     elif m in ('concrete', 'plaster'): mat = 4
-    elif h > 120: mat = 1 if (y == 0 and r < .6) or y >= 1965 else 3
-    elif h > 35: mat = [2, 3, 4, 1][int(r * 4)] if y == 0 else (2 if y < 1940 and r < .5 else 3 if y < 1960 else 4 if r < .5 else 1)
+    elif h > 120: mat = 1 if (y == 0 and r < .45) or y >= 1975 else 3
+    elif h > 35: mat = [2, 3, 3, 4, 2, 1][int(r * 6)] if y == 0 else (2 if y < 1940 and r < .5 else 3 if y < 1960 else 4 if r < .5 else 1)
     else: mat = 2 if r < .68 else 3 if r < .88 else 4
     pal = {1: GLASS, 2: BRICK, 3: STONE, 4: CONC}[mat]
     col = colour(info.get('c'))

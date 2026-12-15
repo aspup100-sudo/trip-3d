@@ -232,7 +232,7 @@ export async function buildDiorama(TT, opt) {
       city = new T.Group(); city.add(o); city.rotation.y = opt.cityRot || 0; plat.add(city);
       if (GLOBE && opt.labels) for (const L of opt.labels) { // 랜드마크 이름표 (종이 꼬리표 + 막대)
         const sp = new T.Sprite(new T.SpriteMaterial({map: tagTex(L.t), transparent: true, depthWrite: false, opacity: 0})); sp.center.set(.5, 0);
-        const w = R0 * .5, ar = sp.material.map.image.height / sp.material.map.image.width; sp.scale.set(w, w * ar, 1);
+        const w = R0 * .85, ar = sp.material.map.image.height / sp.material.map.image.width; sp.scale.set(w, w * ar, 1);
         sp.position.set((L.x - c.x) * k, L.h * k * (opt.vex || 1.6) + R0 * .02, (L.z - c.z) * k); sp.renderOrder = 6; plat.add(sp); labels.push(sp); }
       if (GLOBE) disc.visible = false;
       im.visible = tm.visible = false; lms.forEach(l => l.visible = false); stands.forEach(x => x.visible = false); (cfg.water ? plat.children.filter(ch => ch.geometry && ch.geometry.type === "ShapeGeometry").forEach(w => w.visible = false) : 0);
@@ -240,7 +240,7 @@ export async function buildDiorama(TT, opt) {
   }
   // 우리 둘 종이 인형: 받침 앞쪽에 접혀 있다가 일어섬
   let doll = null;
-  if (opt.doll) { const h = GLOBE ? 1.05 : .9; doll = standee(opt.doll, h); const yw = opt.dollYaw ?? .35, rr = R0 * .86;
+  if (opt.doll) { const h = GLOBE ? (opt.labels ? .72 : 1.05) : .9; doll = standee(opt.doll, h); const yw = opt.dollYaw ?? .35, rr = R0 * .86;
     doll.position.set(rr * .55, .01, rr * .8); // 카메라 정면 쪽 가장자리
     { const c = document.createElement("canvas"); c.width = 128; c.height = 64; const x = c.getContext("2d"), gr = x.createRadialGradient(64, 32, 2, 64, 32, 60); gr.addColorStop(0, "rgba(30,20,10,.55)"); gr.addColorStop(1, "rgba(30,20,10,0)"); x.setTransform(1, 0, 0, .5, 0, 16); x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
       const sm = new T.Mesh(new T.PlaneGeometry(h * .75, h * .3), new T.MeshBasicMaterial({map: new T.CanvasTexture(c), transparent: true, depthWrite: false})); sm.rotation.x = -Math.PI / 2; sm.position.set(doll.position.x, .012, doll.position.z + h * .04); sm.rotation.z = -yw * .6; plat.add(sm); doll.userData.sh = sm; sm.visible = false; } doll.rotation.y = .55; doll.rotation.order = "YXZ"; doll.rotation.x = -Math.PI / 2; doll.visible = false; plat.add(doll); }

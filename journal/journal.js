@@ -321,7 +321,7 @@ function css() {
 #jr .pfoot .pn.nx{color:var(--cc,#7a5a3a)}#jr .pfoot .pn{font:11px 'Special Elite';letter-spacing:2px;color:#6a645b;min-height:40px;padding:0 4px;display:none}
 #jr .jdt,#jr .jpen,#jr .jdn{display:none}
 @media(max-width:760px){
- #jr{background:#ebe5d8!important}
+ #jr{background:#ebe5d8!important}#jr .jend{border:1px solid #b8483d;color:#b8483d;background:#fbf6ec;font:700 8.5px/1.05 "Courier Prime",monospace;letter-spacing:.08em;padding:4px 5px;margin-right:8px;transform:rotate(-6deg);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.18)}@media(max-width:760px){#jr .jend{display:none!important}}
  #jr .jt{padding:calc(env(safe-area-inset-top) + 8px) 14px 0;gap:6px;align-items:center}
  #jr .jx{width:40px;height:40px;background:none!important;box-shadow:none!important;font:300 26px/1 'Courier Prime',monospace;color:#3a3530;filter:none}
  #jr .jcity,#jr .jt .jb.go,#jr .jnav,#jr .jtabs{display:none!important}
@@ -925,6 +925,7 @@ function onKey(e) {
 }
 export async function open() {
   css();
+  { const tm = document.querySelector('meta[name="theme-color"]'); if (tm && !tm.dataset.prev) tm.dataset.prev = tm.getAttribute("content") || ""; tm && tm.setAttribute("content", "#e9e3d6"); document.documentElement.style.background = "#e9e3d6"; } /* 사파리 아래 막대까지 종이색으로 */
   try { await sb(); } catch (e) {}
   if (!SB || !ME) { openSheet("login"); return; }
   try { await loadAll(); } catch (e) {}
@@ -943,7 +944,7 @@ export async function open() {
   document.addEventListener("keydown", onKey);
 }
 export function close() {
-  if (!J) return; stopTilt(); if (GB) { GB.dispose(); GB = null; } const el = J.el; el.classList.remove("on");
+  if (!J) return; stopTilt(); { const tm = document.querySelector('meta[name="theme-color"]'); if (tm && tm.dataset.prev != null) { tm.setAttribute("content", tm.dataset.prev); delete tm.dataset.prev; } document.documentElement.style.background = ""; } if (GB) { GB.dispose(); GB = null; } const el = J.el; el.classList.remove("on");
   document.removeEventListener("keydown", onKey);
   setTimeout(() => el.remove(), 250); J = null;
   if (typeof window.journalClosed === "function") window.journalClosed();

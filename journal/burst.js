@@ -255,8 +255,8 @@ export async function buildDiorama(TT, opt) {
   }
   // 우리 둘 종이 인형: 받침 앞쪽에 접혀 있다가 일어섬
   let doll = null;
-  if (opt.doll) { const h = GLOBE ? (opt.labels ? .72 : 1.05) : .9; doll = standee(opt.doll, h); const yw = opt.dollYaw ?? .35, rr = R0 * .86;
-    doll.position.set(rr * .55, .01, rr * .8); // 카메라 정면 쪽 가장자리
+  if (opt.doll) { const h = GLOBE ? (opt.labels ? .62 : .82) : .9; doll = standee(opt.doll, h); const yw = opt.dollYaw ?? .35, rr = R0 * .86;
+    doll.position.set(rr * .86, .01, rr * .5); // 앞쪽 오른편: 도시 가운데를 가리지 않게
     { const c = document.createElement("canvas"); c.width = 128; c.height = 64; const x = c.getContext("2d"), gr = x.createRadialGradient(64, 32, 2, 64, 32, 60); gr.addColorStop(0, "rgba(30,20,10,.55)"); gr.addColorStop(1, "rgba(30,20,10,0)"); x.setTransform(1, 0, 0, .5, 0, 16); x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
       const sm = new T.Mesh(new T.PlaneGeometry(h * .75, h * .3), new T.MeshBasicMaterial({map: new T.CanvasTexture(c), transparent: true, depthWrite: false})); sm.rotation.x = -Math.PI / 2; sm.position.set(doll.position.x, .012, doll.position.z + h * .04); sm.rotation.z = -yw * .6; plat.add(sm); doll.userData.sh = sm; sm.visible = false; } doll.rotation.y = .55; doll.rotation.order = "YXZ"; doll.rotation.x = -Math.PI / 2; doll.visible = false; plat.add(doll); }
   await new Promise(r => requestAnimationFrame(() => r())); // 한 프레임 쉬어서 화면이 안 멈추게

@@ -136,12 +136,12 @@ function css() {
 #jr .who,#jr .ttl,#jr .txt,#jr .torn,#jr .cap,#jr .tag,#jr .note,#jr .emp p,#jr .wx,#jr .pw,#jr .sub{filter:url(#jpencil)}
 #jr .tlab{display:inline-block;margin:12px 0 6px -10px;padding:14px 34px 12px;background:var(--tl) center/100% 100%;transform:rotate(var(--r));max-width:100%}
 #jr .tlab span{display:block;font:34px/1.1 'Hi Melody';filter:url(#jpencil);overflow-wrap:anywhere}
-#jr .R .tlab span{font:700 28px/1.15 'Gaegu'}
+#jr .R .tlab span{font:700 28px/1.15 'Hi Melody'}
 #jr .ttl{margin:8px 0 2px;font:400 42px/1.1 'Hi Melody'}
-#jr .R .ttl{font:700 34px/1.1 'Gaegu'}
+#jr .R .ttl{font:700 34px/1.1 'Hi Melody'}
 #jr .sub{font:21px/1.3 'Hi Melody';color:#4a453e;margin:2px 0 0}
 #jr .txt{font:26px/34px 'Hi Melody';white-space:pre-wrap;overflow-wrap:anywhere}
-#jr .R .txt{font:400 22px/32px 'Gaegu';color:#1c1c20}
+#jr .R .txt{font:400 22px/32px 'Hi Melody';color:#1c1c20}
 #jr .bw{position:relative;margin:24px 4px 18px}
 #jr .mapbit{position:absolute;z-index:0;inset:-14px -10px auto auto;width:62%;height:70%;opacity:.95;filter:drop-shadow(0 2px 3px rgba(0,0,0,.22));background-repeat:no-repeat;clip-path:polygon(2% 4%,30% 0,62% 3%,98% 0,100% 40%,97% 72%,100% 97%,60% 100%,28% 96%,0 100%,3% 60%,0 30%)}
 #jr .blk{position:relative;z-index:1;margin:0;padding:9px;background:#fbfaf5;transform:rotate(var(--r));box-shadow:0 1px 2px rgba(0,0,0,.12),0 6px 14px -8px rgba(0,0,0,.35)}
@@ -175,10 +175,10 @@ function css() {
 #jr .pass{container-type:inline-size}
 #jr .pstamp{position:absolute;z-index:3;width:var(--s);transform:rotate(var(--r));pointer-events:none;mix-blend-mode:multiply;opacity:.85}
 #jr .pstamp img{width:100%;display:block}
-#jr .pstamp b{position:absolute;left:var(--tx);top:var(--ty);translate:-50% -50%;font:700 clamp(11px,2.6cqw,15px)/1 'Gaegu';color:var(--c);filter:url(#jink);white-space:nowrap}
+#jr .pstamp b{position:absolute;left:var(--tx);top:var(--ty);translate:-50% -50%;font:700 clamp(11px,2.6cqw,15px)/1 'Hi Melody';color:var(--c);filter:url(#jink);white-space:nowrap}
 #jr .pstamp{container-type:inline-size}
 #jr .torn{position:relative;display:inline-block;max-width:78%;min-width:180px;margin:18px 0 6px 4px;padding:30px 30px 34px;background:var(--tc) center/100% 100%;font:24px/1.3 'Hi Melody';transform:rotate(var(--r));white-space:pre-wrap;overflow-wrap:anywhere}
-#jr .R .torn{font:400 20px/1.35 'Gaegu'}
+#jr .R .torn{font:400 20px/1.35 'Hi Melody'}
 #jr .notes{display:flex;flex-wrap:wrap;gap:14px;justify-content:flex-end;margin-top:22px}
 #jr .note{position:relative;background:url(${IMG("postit0")}) center/100% 100%;width:190px;min-height:180px;padding:26px 20px 34px;font:23px/1.25 'Hi Melody';transform:rotate(var(--r));filter:drop-shadow(0 2px 2px rgba(0,0,0,.18))}
 #jr .note small{display:block;margin-top:6px;font:15px 'Hi Melody';opacity:.7}
@@ -188,11 +188,11 @@ function css() {
 #jr .emp{display:grid;place-items:center;text-align:center;min-height:380px;gap:18px;padding:6px 0 14px}
 #jr .plan{justify-self:start;margin-left:6%;text-align:left;background:#fbf8f1 repeating-linear-gradient(transparent 0 27px,rgba(80,110,150,.18) 27px 28px);padding:14px 22px 10px 20px;box-shadow:0 2px 5px rgba(0,0,0,.12);transform:rotate(var(--r));clip-path:polygon(0 3%,8% 0,20% 2%,35% 0,52% 2.5%,70% 0,86% 2%,100% 0,100% 100%,0 100%);min-width:56%}
 #jr .plan b{display:block;font:12px 'Special Elite',monospace;letter-spacing:2px;color:#9a4a3a;margin-bottom:4px}
-#jr .plan span{display:flex;align-items:center;gap:10px;font:300 21px/28px 'Gaegu';color:#2a2622;filter:url(#jpencil);animation:jin .5s var(--d) both}
+#jr .plan span{display:flex;align-items:center;gap:10px;font:300 21px/28px 'Hi Melody';color:#2a2622;filter:url(#jpencil);animation:jin .5s var(--d) both}
 #jr .plan i{width:13px;height:13px;border:1.6px solid #5a5148;border-radius:2px;flex:none;transform:rotate(-4deg)}
 #jr .none{margin:6vh 0 10px;font:26px 'Hi Melody';color:rgba(90,80,70,.55);text-align:center}#jr .frame0{border:0;cursor:pointer;width:min(300px,74%);aspect-ratio:1/1.12;background:#fbfaf6;padding:14px 14px 56px;box-shadow:0 3px 8px rgba(0,0,0,.16);transform:rotate(var(--r));display:grid;place-items:center;position:relative}
 #jr .frame0::before{content:'';position:absolute;inset:14px 14px 56px;border:2px dashed rgba(90,80,70,.28);border-radius:2px}
-#jr .frame0 span{font:300 54px/1 'Gaegu';color:rgba(90,80,70,.4);margin-bottom:-30px}
+#jr .frame0 span{font:300 54px/1 'Hi Melody';color:rgba(90,80,70,.4);margin-bottom:-30px}
 #jr .frame0 em{position:absolute;left:0;right:0;bottom:16px;font:300 22px 'Hi Melody';font-style:normal;color:#5a5148;filter:url(#jpencil)}
 #jr .wait{width:min(230px,64%);aspect-ratio:1;background-size:100% 100%;display:grid;place-content:center;gap:10px;transform:rotate(var(--r));filter:drop-shadow(0 3px 4px rgba(0,0,0,.18))}
 #jr .wait p{font:300 25px/1.25 'Hi Melody';margin:0;color:#3a332c}
@@ -254,8 +254,8 @@ function css() {
 #jr .pg.L::before,#jr .pg.R::before{background:none!important}
 #jr .stamp b{font-size:19px}#jr .stamp{font-size:15px}#jr .who{font-size:17px;color:#5a554d}
 #jr .ttl{font-size:30px;margin:10px 0 0}#jr .tlab span{font-size:26px}
-#jr .txt{font-size:22px;line-height:1.6;margin-top:6px}#jr .R .txt{font:300 20px/1.6 'Gaegu'}
-#jr .tz{display:block;margin:0 0 2px;font:300 15px 'Gaegu';color:#6a645b;filter:url(#jpencil)}
+#jr .txt{font-size:22px;line-height:1.6;margin-top:6px}#jr .R .txt{font:300 20px/1.6 'Hi Melody'}
+#jr .tz{display:block;margin:0 0 2px;font:300 15px 'Hi Melody';color:#6a645b;filter:url(#jpencil)}
 #jr .tmap{position:relative;aspect-ratio:100/62;margin:14px -10px 0;transform:rotate(var(--r));filter:drop-shadow(0 3px 5px rgba(50,30,10,.22))}
 #jr .tmap.sm{margin:22px 0 6px;width:94%}
 #jr .tmap .mi{position:absolute;inset:0;background-size:165%;filter:sepia(.15) contrast(.92) brightness(1.04)}
@@ -268,7 +268,7 @@ function css() {
 #jr .tmap .hm{width:24px;translate:-50% -50%;filter:url(#jpencil)}#jr .tmap .hm svg{display:block;width:100%;height:auto}
 #jr .tmap .pin{width:17px;height:17px;translate:-50% -50%;border:0;padding:0;border-radius:50%;cursor:zoom-in;background:radial-gradient(circle at 35% 30%,#ff9a8a,#c0392b 55%,#7d1f16);box-shadow:1px 3px 3px rgba(0,0,0,.35)}
 #jr .tmap .pin::after{content:'';position:absolute;inset:-14px}
-#jr .tmap .mlab{translate:14px -50%;font:400 15px/1.2 'Gaegu';color:#24211d;white-space:nowrap;background:#f6efdf;padding:2px 7px 1px;box-shadow:0 1px 2px rgba(0,0,0,.18);rotate:-2deg}
+#jr .tmap .mlab{translate:14px -50%;font:400 15px/1.2 'Hi Melody';color:#24211d;white-space:nowrap;background:#f6efdf;padding:2px 7px 1px;box-shadow:0 1px 2px rgba(0,0,0,.18);rotate:-2deg}
 #jr .tmap .mlab.lf{translate:calc(-100% - 12px) -50%}
 #jr .tmap .mtag{position:absolute;left:10px;top:-12px;padding:7px 18px 5px;background:center/100% 100%;font:20px 'Hi Melody';color:#222226}
 #jr .col{position:relative;margin:20px -2px 12px}
@@ -292,9 +292,9 @@ function css() {
 #jr .pass{margin:6px 0 10px auto;width:min(78%,360px);transform:rotate(var(--r))}
 #jr .env{display:grid;justify-items:center;text-align:center;gap:4px;padding:50px 0 30px}
 #jr .env img{width:min(270px,82%);transform:rotate(-4deg);filter:drop-shadow(0 8px 12px rgba(50,30,10,.25));margin-bottom:12px}
-#jr .env p{margin:0;font:25px 'Hi Melody';filter:url(#jpencil)}#jr .env span{font:300 17px 'Gaegu';color:#6a645b;margin-bottom:12px}
-#jr .jday,#jr .jdt{cursor:pointer}#jr .jday::after,#jr .jdt::after{content:" ▾";font-size:.6em;opacity:.55}#jr #jtoc{position:fixed;inset:0;z-index:60;background:rgba(40,32,24,.38);display:flex;align-items:flex-start;justify-content:center;padding:70px 14px 20px}#jr #jtoc .tc{background:#fbf6ec;width:min(460px,100%);max-height:100%;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:14px 0 8px;transform:rotate(-.6deg);border-radius:2px}#jr #jtoc h4{margin:0 18px 8px;font:13px "Special Elite",monospace;letter-spacing:3px;color:#b8483d}#jr #jtoc .ct{margin:12px 18px 4px;font:11px "Special Elite",monospace;letter-spacing:2px;color:#8a7d6b}#jr #jtoc button{display:flex;gap:12px;align-items:baseline;width:100%;border:0;background:none;padding:9px 18px;text-align:left;cursor:pointer;border-bottom:1px dashed #e2d8c6}#jr #jtoc button:hover,#jr #jtoc button.cur{background:#f3ead9}#jr #jtoc .d{font:12px "Special Elite",monospace;letter-spacing:1px;color:#3a3530;min-width:62px}#jr #jtoc .t{font:17px/1.2 "Gaegu","Hi Melody",cursive;color:#3a3530;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#jr #jtoc .t.p{color:#a39684}#jr #jtoc .h{color:#b8483d;font-size:12px}#jr #jtoc .end .t{color:#b8483d}border:1px solid #b8483d;color:#b8483d;background:#fbf6ec;font:700 8.5px/1.05 "Courier Prime",monospace;letter-spacing:.08em;padding:4px 5px;margin-right:8px;transform:rotate(-6deg);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.18)}#jr .jpp{border:0;background:none;padding:0;width:42px;cursor:pointer;transform:rotate(-8deg);filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}#jr .jpp img{display:block;width:100%}
-#jr .ppt h2{margin:0}#jr .ppt .hint{font:300 16px 'Gaegu';color:#5a554d;margin:4px 0 14px}
+#jr .env p{margin:0;font:25px 'Hi Melody';filter:url(#jpencil)}#jr .env span{font:300 17px 'Hi Melody';color:#6a645b;margin-bottom:12px}
+#jr .jday,#jr .jdt{cursor:pointer}#jr .jday::after,#jr .jdt::after{content:" ▾";font-size:.6em;opacity:.55}#jr #jtoc{position:fixed;inset:0;z-index:60;background:rgba(40,32,24,.38);display:flex;align-items:flex-start;justify-content:center;padding:70px 14px 20px}#jr #jtoc .tc{background:#fbf6ec;width:min(460px,100%);max-height:100%;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:14px 0 8px;transform:rotate(-.6deg);border-radius:2px}#jr #jtoc h4{margin:0 18px 8px;font:13px "Special Elite",monospace;letter-spacing:3px;color:#b8483d}#jr #jtoc .ct{margin:12px 18px 4px;font:11px "Special Elite",monospace;letter-spacing:2px;color:#8a7d6b}#jr #jtoc button{display:flex;gap:12px;align-items:baseline;width:100%;border:0;background:none;padding:9px 18px;text-align:left;cursor:pointer;border-bottom:1px dashed #e2d8c6}#jr #jtoc button:hover,#jr #jtoc button.cur{background:#f3ead9}#jr #jtoc .d{font:12px "Special Elite",monospace;letter-spacing:1px;color:#3a3530;min-width:62px}#jr #jtoc .t{font:17px/1.2 "Hi Melody",cursive;color:#3a3530;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#jr #jtoc .t.p{color:#a39684}#jr #jtoc .h{color:#b8483d;font-size:12px}#jr #jtoc .end .t{color:#b8483d}border:1px solid #b8483d;color:#b8483d;background:#fbf6ec;font:700 8.5px/1.05 "Special Elite",monospace;letter-spacing:.08em;padding:4px 5px;margin-right:8px;transform:rotate(-6deg);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.18)}#jr .jpp{border:0;background:none;padding:0;width:42px;cursor:pointer;transform:rotate(-8deg);filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}#jr .jpp img{display:block;width:100%}
+#jr .ppt h2{margin:0}#jr .ppt .hint{font:300 16px 'Hi Melody';color:#5a554d;margin:4px 0 14px}
 #jr .pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 8px}
 #jr .pgrid .pcell{position:relative;aspect-ratio:1;border:1.5px dashed rgba(90,80,70,.28);border-radius:50%;display:grid;place-items:center}
 #jr .pgrid .pcell:not(.no){border-color:transparent}
@@ -321,13 +321,13 @@ function css() {
 #jr .pfoot .pn.nx{color:var(--cc,#7a5a3a)}#jr .pfoot .pn{font:11px 'Special Elite';letter-spacing:2px;color:#6a645b;min-height:40px;padding:0 4px;display:none}
 #jr .jdt,#jr .jpen,#jr .jdn{display:none}
 @media(max-width:760px){
- #jr{background:#ebe5d8!important}#jr .jend{border:1px solid #b8483d;color:#b8483d;background:#fbf6ec;font:700 8.5px/1.05 "Courier Prime",monospace;letter-spacing:.08em;padding:4px 5px;margin-right:8px;transform:rotate(-6deg);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.18)}@media(max-width:760px){#jr .jend{display:none!important}}
+ #jr{background:#ebe5d8!important}#jr .jcov{position:fixed;inset:0;z-index:200;perspective:1600px;pointer-events:none;animation:jcovbg 1.25s ease forwards;background:rgba(40,30,20,.35)}#jr .jcov .cvf{position:absolute;inset:0;background:#6b3f2a center/cover;transform-origin:0 50%;box-shadow:inset -18px 0 30px rgba(0,0,0,.35);animation:jcovo 1.1s cubic-bezier(.6,.02,.3,1) .15s forwards;backface-visibility:hidden}@keyframes jcovo{to{transform:rotateY(-118deg)}}@keyframes jcovbg{0%,40%{background:rgba(40,30,20,.35)}100%{background:rgba(40,30,20,0)}}@media(max-width:760px){#jr .jt .jdn{display:none!important}#jr .jpp small{display:none!important}#jr .jt{justify-content:space-between}}#jr .jend{border:1px solid #b8483d;color:#b8483d;background:#fbf6ec;font:700 8.5px/1.05 "Special Elite",monospace;letter-spacing:.08em;padding:4px 5px;margin-right:8px;transform:rotate(-6deg);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.18)}@media(max-width:760px){#jr .jend{display:none!important}}
  #jr .jt{padding:calc(env(safe-area-inset-top) + 8px) 14px 0;gap:6px;align-items:center}
- #jr .jx{width:40px;height:40px;background:none!important;box-shadow:none!important;font:300 26px/1 'Courier Prime',monospace;color:#3a3530;filter:none}
+ #jr .jx{width:40px;height:40px;background:none!important;box-shadow:none!important;font:300 26px/1 'Special Elite',monospace;color:#3a3530;filter:none}
  #jr .jcity,#jr .jt .jb.go,#jr .jnav,#jr .jtabs{display:none!important}
  #jr .jdt{display:block;position:absolute;left:50%;translate:-50% 0;text-align:center;cursor:pointer;padding:6px 10px;font:13px 'Special Elite',monospace;letter-spacing:2px;color:#3a3530}
  #jr .jt{position:relative}
- #jr .jdn{display:grid;place-items:center;position:absolute;width:34px;height:34px;margin-top:-3px;border:0;background:none;font:300 28px/1 'Gaegu';color:#6a5d50;z-index:2}#jr .jdn.l{left:calc(50% - 116px)}#jr .jdn.r{left:calc(50% + 82px);z-index:3}
+ #jr .jdn{display:grid;place-items:center;position:absolute;width:34px;height:34px;margin-top:-3px;border:0;background:none;font:300 28px/1 'Hi Melody';color:#6a5d50;z-index:2}#jr .jdn.l{left:calc(50% - 116px)}#jr .jdn.r{left:calc(50% + 82px);z-index:3}
  #jr .jbook{touch-action:pan-y}
  #jr .jpp{width:26px!important}
  #jr .jpen{display:grid;place-items:center;width:40px;height:40px}
@@ -369,7 +369,7 @@ function css() {
 #jr .gtop{position:relative;width:100%;text-align:center;padding-top:8px}
 #jr .gtop b{display:block;font:400 26px/1 'Special Elite',monospace;letter-spacing:8px;color:#1f1d1a}
 #jr .gtop .gd{display:block;margin-top:8px;font:11px 'Special Elite',monospace;letter-spacing:3px;color:#8a6a4a}
-#jr .gx{position:absolute;left:0;top:0;width:40px;height:40px;border:0;background:none;font:300 26px/1 'Courier Prime',monospace;color:#3a3530;cursor:pointer}
+#jr .gx{position:absolute;left:0;top:0;width:40px;height:40px;border:0;background:none;font:300 26px/1 'Special Elite',monospace;color:#3a3530;cursor:pointer}
 #jr .gcv{position:relative;flex:1;width:100%;max-width:760px;min-height:300px}
 #jr .gcv::after{content:'';position:absolute;left:22%;right:22%;bottom:4%;height:24px;border-radius:50%;background:radial-gradient(rgba(60,40,20,.28),transparent 70%);pointer-events:none;z-index:-1}
 #jr .gload{position:absolute;left:0;right:0;top:46%;text-align:center;font:14px 'Gowun Batang',serif;color:#8a7a66;letter-spacing:.02em}
@@ -385,10 +385,10 @@ function css() {
 @keyframes jwig{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-9deg) translateY(-3px)}84%{transform:rotate(7deg)}92%{transform:rotate(-3deg)}}
 #jr .grow .th{width:38px;height:38px;flex:none;background:#fbfaf6;padding:3px 3px 7px;box-shadow:0 1px 3px rgba(0,0,0,.2);transform:rotate(var(--r))}
 #jr .grow .th img{width:100%;height:100%;object-fit:cover;display:block;background:#e6e0d4}
-#jr .osm{margin:6px 0 0;font:10px 'Courier Prime',monospace;color:#9a8f80;text-align:right}
+#jr .osm{margin:6px 0 0;font:10px 'Special Elite',monospace;color:#9a8f80;text-align:right}
 #jr .grow{display:flex;align-items:center;gap:12px;border:0;border-top:1px dashed rgba(90,80,70,.25);background:none;padding:10px 2px;text-align:left;cursor:pointer;min-height:44px}
 #jr .grow b{font:12px 'Special Elite',monospace;letter-spacing:1.5px;color:#3a3530;width:56px;flex:none}
-#jr .grow span{flex:1;font:300 18px 'Gaegu';color:#24211d}
+#jr .grow span{flex:1;font:300 18px 'Hi Melody';color:#24211d}
 #jr .grow.no span{color:#a59c8e;font-size:15px}
 #jr .grow i{font-style:normal;color:#b8483d}
 #jr .gopen{min-width:220px}
@@ -493,7 +493,7 @@ function mapHTML(city, list, seed, opt = {}) { // list: [{ll:[lat,lng], name, zo
   const xy = gv ? gv.xy : project(list.map(p => p.ll)), d = curve(xy), id = "jm" + hash(seed);
   const marks = list.map((p, k) => {
     const [x, y] = xy[k], l = x.toFixed(1) + "%", t = (y / 62 * 100).toFixed(1) + "%", dl = (0.25 + (xy.length > 1 ? k / (xy.length - 1) : 0) * 1.5).toFixed(2) + "s";
-    const lab = opt.nolabel || k > 4 ? "" : `<span class="mlab${x > 66 ? " lf" : ""}" style="left:${l};top:${t};--d:${dl}">${e2(String(p.name).slice(0, 10))}</span>`;
+    const lab = opt.nolabel || k > 4 ? "" : `<span class="mlab${x > 66 || (x > 30 && k % 2) ? " lf" : ""}" style="left:${l};top:${t};--d:${dl}">${e2(String(p.name).slice(0, 10))}</span>`;
     return (p.zoom ? `<button class="pin" data-zoom="${e2(p.zoom)}" style="left:${l};top:${t};--d:${dl}" aria-label="${e2(p.name)} 사진 보기"></button>` : `<span class="hm" style="left:${l};top:${t};--d:${dl}">${HEART}</span>`) + lab;
   }).join("");
   return `<div class="tmap${opt.small ? " sm" : ""}" style="--r:${((rnd(seed, "mr") - .5) * 3).toFixed(1)}deg">
@@ -622,6 +622,15 @@ function openToc() { /* 날짜 목록: 눌러서 그날로 바로 가기 */
   const ov = document.createElement("div"); ov.id = "jtoc"; ov.innerHTML = `<div class="tc"><h4>DAYS</h4>${rows}</div>`;
   ov.addEventListener("click", e => { if (e.target === ov) ov.remove(); }); J.el.appendChild(ov); ov.querySelector(".cur")?.scrollIntoView({block: "center"});
 }
+let ACX = null; /* 작은 효과음: 책장 넘김, 표지 열림, 자석 탁 */
+function sfx(kind) { try {
+  ACX = ACX || new (window.AudioContext || window.webkitAudioContext)(); if (ACX.state !== "running") ACX.resume();
+  const ac = ACX, t0 = ac.currentTime + .01, len = kind === "tap" ? .07 : kind === "open" ? .7 : .32, sr = ac.sampleRate, buf = ac.createBuffer(1, Math.floor(sr * len), sr), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) { const t = i / sr, e = kind === "tap" ? Math.exp(-t * 90) : Math.sin(Math.PI * Math.min(1, t / len)) ** (kind === "open" ? 1.5 : 2.2); d[i] = (Math.random() * 2 - 1) * e * (kind === "tap" ? 1 : .55); }
+  const src = ac.createBufferSource(); src.buffer = buf; const fl = ac.createBiquadFilter(); fl.type = kind === "tap" ? "bandpass" : "lowpass";
+  fl.frequency.setValueAtTime(kind === "tap" ? 1400 : 900, t0); if (kind !== "tap") fl.frequency.linearRampToValueAtTime(kind === "open" ? 2600 : 3800, t0 + len * .6); fl.Q.value = kind === "tap" ? 3 : .6;
+  const g = ac.createGain(); g.gain.value = kind === "tap" ? .5 : .32; src.connect(fl).connect(g).connect(ac.destination); src.start(t0);
+} catch (e) {} }
 /* ── render ── */
 function render() {
   const i = J.di, m = isM(), mp = J.mp || 0, end = i >= DAYS.length;
@@ -659,7 +668,7 @@ async function fillPhotos(root) {
 let flipping = false;
 const isM = () => matchMedia("(max-width:760px)").matches;
 function turn(dir) {
-  if (flipping) return;
+  if (flipping) return; sfx("flip");
   if (isM() && ((dir === "next" && (J.mp || 0) === 0) || (dir === "prev" && J.mp === 1))) {
     J.mp = dir === "next" ? 1 : 0; const bk = J.el.querySelector(".jbook"); render(); bk.className = "jbook in-" + dir; J.el.scrollTo({top: 0}); setTimeout(() => bk.className = "jbook", 420); return;
   }
@@ -824,7 +833,7 @@ async function openGlobe() {
     const slow = setTimeout(() => { if (gl.isConnected) gl.textContent = `아직 ${stage}… 인터넷이 느리면 조금 걸려요`; }, 12000);
     const {mountGlobe} = await import("./globe.js?v=26");
     GB = await mountGlobe(cv, {onStage: s => { stage = s; if (gl.isConnected) gl.textContent = s + "…"; },texture: IMG("globe_tex").replace(".webp", ".jpg"), cities: globeCities(), route: globeRoute(), focus: [40, -78], zoom: isM() ? .9 : .7,
-      burstUrl: BASE + "burst.js?v=21", preload: Object.keys(CITYGLB).filter(k => globeCities().some(c => c.key === k)).map(k => ({key: k, src: BASE + "models/" + CITYGLB[k]})), onPick: c => globePop(c)});
+      burstUrl: BASE + "burst.js?v=22", preload: Object.keys(CITYGLB).filter(k => globeCities().some(c => c.key === k)).map(k => ({key: k, src: BASE + "models/" + CITYGLB[k]})), onPick: c => globePop(c)});
     clearTimeout(slow); gl.remove();
   } catch (e) { ov.querySelector(".gcv").innerHTML = `<p class="gerr">지구본을 불러오지 못했어요<br><small>${e2(String(e && e.message || e)).slice(0, 160)}</small></p>`; }
   try { localStorage.setItem("jr-globe", tY()); } catch (e) {}
@@ -907,10 +916,10 @@ function shell() {
     if (a === "prev" || a === "next") return turn(a);
     if (a === "mp") { const k = +b.dataset.i; if (k !== (J.mp || 0)) turn(k > (J.mp || 0) ? "next" : "prev"); return; }
     if (a === "write") { if (b.closest(".jt")) { const t = DAYS.findIndex(d => real(d) === tY()); if (t >= 0 && t !== J.di) { J.di = t; render(); } } return openEditor(); }
-    if (a === "pp") return openGlobe();
+    if (a === "pp") { sfx("tap"); return openGlobe(); }
     if (a === "toc") return openToc();
     if (a === "tocclose") return el.querySelector("#jtoc")?.remove();
-    if (a === "popbook") { el.querySelector("#jtoc")?.remove(); return openPop(); }
+    if (a === "popbook") { el.querySelector("#jtoc")?.remove(); sfx("open"); return openPop(); }
     if (a === "gclose") return closeGlobe();
     if (a === "doll") return pickDoll();
     if (a === "gback") { GB && GB.unburst(); el.querySelector("#jg .gpop").classList.remove("on"); el.querySelector("#jg").classList.remove("pop"); return; }
@@ -958,6 +967,7 @@ export async function open() {
   document.body.append(J.el); render(); if (matchMedia("(pointer:coarse)").matches && window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== "function") startTilt(); if (G) J.el.classList.add("gy"); J.el.classList.add("op"); setTimeout(() => J && J.el.classList.remove("op"), 800);
   let seen = ""; try { seen = localStorage.getItem("jr-globe") || ""; } catch (e) {} if (seen !== tY()) openGlobe();
   requestAnimationFrame(() => J.el.classList.add("on"));
+  { const cv = document.createElement("div"); cv.className = "jcov"; cv.innerHTML = `<div class="cvf" style="background-image:url(${IMG("cover_nyc")})"></div>`; J.el.appendChild(cv); setTimeout(() => sfx("open"), 120); setTimeout(() => cv.remove(), 1300); } /* 책 표지가 펼쳐지며 열림 */
   document.addEventListener("keydown", onKey);
 }
 export function close() {

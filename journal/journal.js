@@ -60,6 +60,14 @@ const SPOTS = {
   {img: "sg_hockey", mx: -0.303, mz: 0.089, my: -.313, h: 0.32, ry: 0.3, kw: ["nhl", "하키", "메이플리프스", "플라이어스", "hockey"]}
  ]
 };
+function cityPhotos(c) { /* 그날 사진 → 찍은 장소의 입간판 위에 폴라로이드 (장소마다 한 장) */
+  const low = x => String(x || "").toLowerCase(), out = [], used = new Set(), S = SPOTS[c] || [], hitK = (t, p) => p.kw && t && p.kw.some(k => t.includes(k));
+  DD().forEach(d => { if (d[1] !== c) return; const dayT = low((d[3] || []).map(it => it && it[1]).join(" "));
+    (MEM || []).filter(m => m.day === d[0] && m.path).forEach(m => { const nm = low(m.item != null && d[3] && d[3][m.item] ? d[3][m.item][1] : "");
+      const sp = S.find(p => hitK(nm, p)) || S.find(p => hitK(dayT, p)); if (!sp || used.has(sp.img)) return; used.add(sp.img);
+      out.push({mx: sp.mx, mz: sp.mz, my: sp.my || 0, h: sp.h || .6, path: m.path, day: d[0]}); }); });
+  return out.slice(0, 12);
+}
 function cityProps(c) { /* 일기에 나온 곳·일기 쓴 날의 일정 → 진짜 입간판, 다음 1~2일 일정 → 흐린 그림자 */
   const idx = DD().map((d, i) => d[1] === c ? i : -1).filter(i => i >= 0), low = x => String(x || "").toLowerCase();
   const z = n => String(n).padStart(2, "0"), dk = t => `${t.getFullYear()}-${z(t.getMonth() + 1)}-${z(t.getDate())}`;
@@ -841,7 +849,9 @@ function globePop(c) {
   const img = BURST[c] || COVER[c], p = J.el.querySelector("#jg .gpop");
   const g3 = !!(MAPS[c] && GB && GB.burst);
   p.innerHTML = `${!g3 && img ? `<div class="gbur" style="background-image:url(${IMG(img)});clip-path:${tornCP("gb" + c)}"></div>` : ""}<div class="gph" style="color:${CC[c]}"><span>${e2(CLAB[c] || c)}</span><button class="gback" data-j="doll">${DOLLURL ? "인형 바꾸기" : "우리 인형 붙이기"}</button><button class="gback" data-j="gback">← 지구본</button></div><div class="gl2">${rows}</div>${OSMC.has(c) ? `<p class="osm">건물 지도 © OpenStreetMap contributors</p>` : ""}`; fillPhotos(p); p.classList.remove("on"); void p.offsetWidth; const showP = () => { p.classList.add("on"); J.el.querySelector("#jg").classList.add("pop"); }; if (g3) { const t0 = Date.now(), w = () => { if (!J || !GB) return; if (GB.bursting || Date.now() - t0 > 6000) setTimeout(showP, 900); else setTimeout(w, 120); }; w(); } else showP(); // 도시로 다 날아간 뒤에 목록 띄우기
-  if (g3) GB.burst(CLL[c][0], CLL[c][1], {city: c, map: IMG(MAPS[c]), img: IMG, seed: hash(c) % 9999 + 7, cityModel: CITYGLB[c] ? BASE + "models/" + CITYGLB[c] : "", models: (MODELS[c] || []).map(m => ({...m, url: BASE + "models/" + m.file})), doll: DOLLURL || "", vex: {nyc: 1.4, dc: 2.6, tor: 1.0}[c] || 2, props: (PROPS[c] || []).map(p => ({...p, src: IMG(p.img)})), labels: LABELS[c] || null, mprops: (SPOTS[c] ? cityProps(c) : MPROPS[c] || []).map(p => ({...p, src: IMG(p.img)}))});
+  if (g3) (async () => { let pols = []; try { pols = (await Promise.all(cityPhotos(c).map(async q => ({...q, url: await (J.urls[q.path] || (J.urls[q.path] = photoUrl(q.path).catch(() => "")))})))).filter(q => q.url); } catch (e) {}
+    const onPhoto = q => { const lb = J.el.querySelector("#jlb"); lb.querySelector("img").src = q.url; lb.dataset.t = Date.now(); lb.classList.add("on"); sfx("tap"); };
+    GB && GB.burst(CLL[c][0], CLL[c][1], {city: c, map: IMG(MAPS[c]), img: IMG, seed: hash(c) % 9999 + 7, cityModel: CITYGLB[c] ? BASE + "models/" + CITYGLB[c] : "", models: (MODELS[c] || []).map(m => ({...m, url: BASE + "models/" + m.file})), doll: DOLLURL || "", vex: {nyc: 1.4, dc: 2.6, tor: 1.0}[c] || 2, props: (PROPS[c] || []).map(p => ({...p, src: IMG(p.img)})), labels: LABELS[c] || null, mprops: (SPOTS[c] ? cityProps(c) : MPROPS[c] || []).map(p => ({...p, src: IMG(p.img)})), pols, onPhoto}); })();
 }
 /* ── 우리 둘 종이 인형 (사진은 우리 저장소에만, 깃허브엔 안 올림) ── */
 let DOLLURL = "";
@@ -872,9 +882,9 @@ async function openGlobe() {
   try {
     const cv = ov.querySelector(".gcv"); cv.innerHTML = `<p class="gload">지구본 펼치는 중…</p>`; const gl = cv.querySelector(".gload"); let stage = "파일 받는 중";
     const slow = setTimeout(() => { if (gl.isConnected) gl.textContent = `아직 ${stage}… 인터넷이 느리면 조금 걸려요`; }, 12000);
-    const {mountGlobe} = await import("./globe.js?v=26");
+    const {mountGlobe} = await import("./globe.js?v=27");
     GB = await mountGlobe(cv, {onStage: s => { stage = s; if (gl.isConnected) gl.textContent = s + "…"; },texture: IMG("globe_tex").replace(".webp", ".jpg"), cities: globeCities(), route: globeRoute(), focus: (() => { const g = globeCities(); return g.length ? [g.reduce((t, c) => t + c.lat, 0) / g.length, g.reduce((t, c) => t + c.lng, 0) / g.length] : [40, -78]; })(), zoom: isM() ? .9 : .7,
-      burstUrl: BASE + "burst.js?v=22", preload: Object.keys(CITYGLB).filter(k => globeCities().some(c => c.key === k)).map(k => ({key: k, src: BASE + "models/" + CITYGLB[k]})), onPick: c => globePop(c)});
+      burstUrl: BASE + "burst.js?v=23", preload: Object.keys(CITYGLB).filter(k => globeCities().some(c => c.key === k)).map(k => ({key: k, src: BASE + "models/" + CITYGLB[k]})), onPick: c => globePop(c)});
     clearTimeout(slow); gl.remove();
     { const g = globeCities(); if (g.length === 1) setTimeout(() => { if (GB && ov.classList.contains("on")) globePop(g[0].key); }, 700); } /* 도시가 하나뿐인 여행은 바로 그 도시로 내려가기 */
   } catch (e) { ov.querySelector(".gcv").innerHTML = `<p class="gerr">지구본을 불러오지 못했어요<br><small>${e2(String(e && e.message || e)).slice(0, 160)}</small></p>`; }
@@ -978,7 +988,7 @@ function shell() {
     if (a === "nosave") { const t = el.querySelector("#jnt").value.trim(); if (!t) return; const d = DD()[J.di];
       try { await save(`jn:${d[0]}:${J.noteTo}:${ME}:${Date.now()}`, {text: t, at: Date.now()}); el.querySelector("#jno").classList.remove("on"); render(); } catch (e) { toast("붙이지 못했어요"); } return; }
     if (a === "delnote") { try { await drop(b.dataset.id); render(); } catch (e) { toast("떼지 못했어요"); } return; }
-    if (a === "lbclose" && !ev.target.closest("img")) el.querySelector("#jlb").classList.remove("on");
+    if (a === "lbclose" && !ev.target.closest("img") && Date.now() - (+el.querySelector("#jlb").dataset.t || 0) > 450) el.querySelector("#jlb").classList.remove("on");
   });
   el.querySelector("#jup").onchange = e => { const f = [...e.target.files]; e.target.value = ""; if (f.length) upload(f); };
   el.addEventListener("pointermove", e => { const ci = e.target.closest(".cov.big .ci"); if (!ci) return; const r = ci.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;

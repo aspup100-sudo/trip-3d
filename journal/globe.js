@@ -107,6 +107,8 @@ float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i)
     const k = .0024 * (dist - 1) / 2.4; vy = dx * k; vx = dy * k; ry += vy; rx = Math.max(-1.4, Math.min(1.4, rx + vx)); });
   const up = e => { ptrs.delete(e.pointerId);
     if (drag && moved < 8 && !B) { audio(); pick(e); }
+    else if (drag && moved < 8 && B && B.D && B.D.pols && B.D.pols.length && B.onPhoto && (() => { const r = cv.getBoundingClientRect(), rc = new T.Raycaster(); rc.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), C);
+      const h = rc.intersectObjects(B.D.pols, false)[0]; if (h) { B.onPhoto(h.object.userData.q); return true; } return false; })()) {}
     else if (drag && moved < 8 && B && B.D && B.D.doll) { const r = cv.getBoundingClientRect(), rc = new T.Raycaster(); rc.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), C);
       if (rc.intersectObject(B.D.doll, true).length) B.D.poke(); }
     drag = null; };
@@ -171,7 +173,7 @@ float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i)
     try { holder.traverse(o => { const ms = o.material ? [].concat(o.material) : []; ms.forEach(m => m.map && R.initTexture(m.map)); }); if (R.compileAsync) await Promise.race([R.compileAsync(holder, C), new Promise(r => setTimeout(r, 700))]); } catch (e) {} // 줌 들어가기 전에 미리 준비 (아이폰에서 안 끝나는 경우가 있어 0.7초까지만 기다림)
     G.add(holder); Dmod = D;
     PRE = null; picks.forEach(p => p.visible = false); burstCam.last = performance.now();
-    B = {holder, D, rf: rf.done ? null : rf, yaw: opt2.yaw ?? .35, yaw0: opt2.yaw ?? .35, tilt: 1.1, d: .56, d0: .56, t0: 0, user: false};
+    B = {holder, D, onPhoto: opt2.onPhoto, rf: rf.done ? null : rf, yaw: opt2.yaw ?? .35, yaw0: opt2.yaw ?? .35, tilt: 1.1, d: .56, d0: .56, t0: 0, user: false};
   }
   function unburst(now) { if (!B) return; Bold = B; B = null; burstCam.last = performance.now(); if (now) { camK = 0; burstCam(performance.now()); } }
   const wp = new T.Vector3(), cd = new T.Vector3();

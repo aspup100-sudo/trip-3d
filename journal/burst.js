@@ -78,6 +78,14 @@ function tagTex(text) { // 손글씨 꼬리표
   x.fillStyle = "#2b2621"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(text, 12, 3); x.restore();
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
 }
+function polaroid(url, i) { // 흰 테두리 폴라로이드 사진 (스프라이트: 항상 카메라 쪽을 봄)
+  const cv = document.createElement("canvas"); cv.width = 240; cv.height = 284; const x = cv.getContext("2d");
+  x.fillStyle = "#fbfaf6"; x.fillRect(0, 0, 240, 284); x.fillStyle = "#d9d3c6"; x.fillRect(14, 14, 212, 212);
+  const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace;
+  const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => { const s = Math.min(im.width, im.height); x.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 14, 14, 212, 212); x.strokeStyle = "rgba(0,0,0,.12)"; x.strokeRect(.5, .5, 239, 283); tex.needsUpdate = true; }; im.src = url;
+  const sp = new T.Sprite(new T.SpriteMaterial({map: tex, transparent: true, opacity: 0, depthWrite: false})); sp.center.set(.5, 0);
+  const w = .3; sp.scale.set(w, w * 284 / 240, 1); sp.material.rotation = ((i * 37) % 9 - 4) * .025; return sp;
+}
 function standee(img, h) { // 자석 그림을 종이 인형처럼 세우기 (모델 없을 때)
   const tex = new T.TextureLoader().load(img); tex.colorSpace = T.SRGBColorSpace;
   const m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshStandardMaterial({map: tex, transparent: true, alphaTest: .4, side: T.DoubleSide, roughness: .9}));
@@ -230,7 +238,7 @@ export async function buildDiorama(TT, opt) {
   const tm = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshStandardMaterial({color: 0xe9ece6, roughness: 1}), trees.length); tm.castShadow = true; plat.add(tm);
   const stands = (cfg.stand || []).map(([img, x, z, h]) => { const s = standee(opt.img(img), h); s.position.set(x, 0, z); s.rotation.y = .3; plat.add(s); return s; });
   // 도시 통째 모델(GLB)이 있으면 직접 만든 빌딩 대신 사용
-  let city = null; const labels = [], props = [];
+  let city = null; const labels = [], props = [], pols = [];
   if (opt.cityModel) {
     try { const gl = await preloadCity(T, opt.city, opt.cityModel); if (!gl) throw new Error("no model");
       const o = gl.scene.clone(), box = new T.Box3().setFromObject(o), sz = box.getSize(new T.Vector3()), c = box.getCenter(new T.Vector3());
@@ -245,6 +253,9 @@ export async function buildDiorama(TT, opt) {
         s.rotation.order = "YXZ"; s.rotation.y = p.ry || 0; s.rotation.x = -Math.PI / 2; s.visible = false;
         if (p.ghost) { const gm = s.children[0], mt = gm.material; mt.transparent = true; mt.opacity = .4; mt.alphaTest = .05; mt.depthWrite = false; mt.color.setRGB(.78, .82, .9); gm.castShadow = false; } /* 일정에만 있는 곳: 흐린 그림자 */
         plat.add(s); props.push(s); }
+      if (GLOBE && opt.pols) opt.pols.forEach((q, i) => { // 그날 사진: 장소 입간판 위에 떠 있는 폴라로이드
+        const sp = polaroid(q.url, i), y = ((q.my || 0) - (box.min.y + D0 * .072)) * k * (opt.vex || 1.6) + .01 + q.h * .92 + .06;
+        sp.position.set((q.mx - c.x) * k, y, (q.mz - c.z) * k); sp.userData.q = q; sp.userData.y0 = y; sp.userData.i = i; sp.renderOrder = 7; plat.add(sp); pols.push(sp); });
       if (GLOBE && opt.labels) for (const L of opt.labels) { // 랜드마크 이름표 (종이 꼬리표 + 막대)
         const sp = new T.Sprite(new T.SpriteMaterial({map: tagTex(L.t), transparent: true, depthWrite: false, opacity: 0})); sp.center.set(.5, 0);
         const w = R0 * .85, ar = sp.material.map.image.height / sp.material.map.image.width; sp.scale.set(w, w * ar, 1);
@@ -289,6 +300,7 @@ export async function buildDiorama(TT, opt) {
     if (city && t < GROW[1] + .6) { const k = ease.back(clamp01((t - (GLOBE ? 2.0 : GROW[0])) / 1.1)); city.scale.set(1, Math.max(.0001, k) * (GLOBE ? (opt.vex || 1.6) : 1), 1); } // 건물을 위로 길쭉하게
     lastT = t;
     if (doll && doll.userData.p0 != null) { const u = t - doll.userData.p0; if (u < 1.4) { const d = Math.exp(-u * 3.2); doll.rotation.z = Math.sin(u * 22) * .16 * d; doll.position.y = .01 + Math.max(0, Math.sin(u * 9)) * .12 * d; } else { doll.rotation.z = 0; doll.position.y = .01; doll.userData.p0 = null; } }
+    pols.forEach(sp => { const i = sp.userData.i; sp.material.opacity = clamp01((t - 3.5 - i * .1) / .5); sp.position.y = sp.userData.y0 + Math.sin(t * 1.7 + i * 1.3) * .018; });
     if (labels.length && t < 5.2) labels.forEach((s, i) => { s.material.opacity = clamp01((t - 3.3 - i * .12) / .5); });
     if (props.length && t < 4.6) props.forEach((s, i) => { const k = ease.back(clamp01((t - 2.6 - i * .15) / .6)); s.visible = t > 2.55; s.rotation.x = (1 - k) * -Math.PI / 2; });
     if (doll && t < GROW[1] + 1.6) { const k = ease.back(clamp01((t - 3.0) / .7)); doll.visible = t > 2.95; doll.rotation.x = (1 - k) * -Math.PI / 2; const sm = doll.userData.sh; if (sm) { sm.visible = doll.visible; sm.material.opacity = clamp01(k); } }
@@ -301,7 +313,7 @@ export async function buildDiorama(TT, opt) {
     }
   }
   let lastT = 0; tick(0);
-  return {root: S, tick, doll, poke() { if (doll && doll.visible) doll.userData.p0 = lastT; },
+  return {root: S, tick, doll, pols, poke() { if (doll && doll.visible) doll.userData.p0 = lastT; },
     place(camW) { if (!doll) return; const h = doll.parent.worldToLocal(camW.clone()), x = h.x, z = h.z, l = Math.hypot(x, z) || 1, nx = x / l, nz = z / l, rr = R0 * .84; doll.position.x = nx * rr; doll.position.z = nz * rr; doll.rotation.y = Math.atan2(nx, nz);
       const sm = doll.userData.sh; if (sm) { sm.position.x = doll.position.x; sm.position.z = doll.position.z; sm.rotation.z = -doll.rotation.y; } }, dispose() { S.traverse(o => { if (o.geometry) o.geometry.dispose(); }); S.removeFromParent(); }};
 }

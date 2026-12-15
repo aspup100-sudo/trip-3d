@@ -682,7 +682,7 @@ function calHTML() { /* 목차 달력: 여행 기간을 한 장에 이어서, �
     const d = days[i], es = J.members.map(m => entryOf(d, m)).filter(Boolean), ph = (MEM || []).find(x => x.day === d[0] && x.path);
     const ttl = es.map(e => e.title).find(Boolean) || dayHL(d);
     let sp; const prev = i > 0 ? days[i - 1][1] : null, cityTag = prev && prev !== d[1] && CNAME[d[1]] ? `<em>${e2(d[1] === "sel" ? "HOME" : d[1].toUpperCase())}</em>` : "";
-    sp = ph ? null : daySpot(d, ttl);
+    sp = null; /* 칸 안 그림은 빼기 (깔끔하게) */
     cells += `<button class="cd${ph ? " ph" : ""}${sp ? " hi" : ""}${k === today ? " td" : ""}" data-j="goday" data-i="${i}" style="--cc:${CC[d[1]] || "#888"};--r:${((rnd(d[0], "cal") - .5) * 2.4).toFixed(1)}deg">${ph ? `<img data-path="${e2(ph.path)}" alt="">` : ""}${ph ? `<span class="tp" style="background-image:url(${IMG("tape" + (hash(d[0]) % 8))})"></span>` : ""}${mo}<span class="n">${c.getDate()}</span>${sp ? `<img class="ic" src="${IMG(sp.img)}" alt="" loading="lazy">` : ""}${ttl ? `<span class="tt">${e2(ttl)}</span>` : ""}${es.length ? `<i>♥</i>` : ""}</button>`; }
   const cs = [...new Set(days.map(d => d[1]))].filter(x => CNAME[x]);
   const dec = days.some(d => d[1] === "nyc") ? `<img class="dk d1" src="${IMG("mg_liberty")}" alt=""><img class="dk d2" src="${IMG("sg_lion")}" alt="">` : "";

@@ -27,7 +27,7 @@ const PROPS = {};
 const MPROPS = {}; /* 도시 모형 위 종이 입간판: always는 늘 서 있고, 나머지는 일정에 있으면 점선 그림자, 일기를 쓰면 진짜로 섬 */
 const SPOTS = {nyc: [
   {img: "mg_liberty", mx: -0.128, mz: 0.393, my: -.13, h: .6, ry: .5, always: 1},
-  {img: "sg_ilny", mx: 0.023, mz: 0.349, my: -.13, h: 0.36, ry: .15, always: 1},
+  {img: "sg_ilny", mx: 0.023, mz: 0.349, my: -.13, h: .44, ry: .15, always: 1},
   {img: "mg_taxi", mx: -0.259, mz: 0.362, my: -.13, h: .16, ry: .4, always: 1},
   {img: "sg_times", mx: -0.258, mz: 0.119, my: -.13, h: 0.62, ry: .2, kw: ["타임스", "타임즈", "브로드웨이", "broadway", "times sq", "times square", "뮤지컬", "볼드롭", "ball drop"]},
   {img: "sg_tree", mx: -0.136, mz: 0.155, my: -.13, h: 0.6, ry: 0, kw: ["록펠러", "락펠러", "rockefeller", "탑오브더락", "탑 오브 더 락", "top of the rock", "아이스링크"]},

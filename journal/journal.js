@@ -61,12 +61,12 @@ const SPOTS = {
  ]
 };
 function cityProps(c) { /* 일기에 나온 곳·일기 쓴 날의 일정 → 진짜 입간판, 다음 1~2일 일정 → 흐린 그림자 */
-  const idx = DAYS.map((d, i) => d[1] === c ? i : -1).filter(i => i >= 0), low = x => String(x || "").toLowerCase();
+  const idx = DD().map((d, i) => d[1] === c ? i : -1).filter(i => i >= 0), low = x => String(x || "").toLowerCase();
   const z = n => String(n).padStart(2, "0"), dk = t => `${t.getFullYear()}-${z(t.getMonth() + 1)}-${z(t.getDate())}`;
-  const first = idx.length ? DAYS[idx[0]][0] : "", now = dk(new Date()), ref = now > first ? now : first;
+  const first = idx.length ? DD()[idx[0]][0] : "", now = dk(new Date()), ref = now > first ? now : first;
   const r = new Date(ref + "T12:00:00"); r.setDate(r.getDate() + 1); const until = dk(r);
   const diary = [], plan = [];
-  idx.forEach(i => { const d = DAYS[i], es = J.members.map(m => entryOf(d, m)).filter(Boolean), names = (d[3] || []).map(it => low(it && it[1])).join(" ");
+  idx.forEach(i => { const d = DD()[i], es = J.members.map(m => entryOf(d, m)).filter(Boolean), names = (d[3] || []).map(it => low(it && it[1])).join(" ");
     es.forEach(e => diary.push(low(e.title) + " " + low(e.text)));
     if (es.length) diary.push(names); else if (d[0] >= ref && d[0] <= until) plan.push(names); });
   const D = diary.join(" "), P = plan.join(" "), hit = (t, kw) => kw.some(k => t.includes(k));
@@ -420,13 +420,28 @@ function css() {
 const FILTERS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="jpencil" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5 0 0 0 1.75" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="g"/><feDisplacementMap in="g" in2="n" scale="1.3" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="jink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" seed="8" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.6 0 0 0 2.05" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="g"/><feDisplacementMap in="g" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`;
 
 /* ── data ── */
-const real = d => sd(d[0]);
+let ARCH = null; /* 지난 여행 책장: 다른 여행을 펼쳐 볼 때 그 여행의 날들 */
+const DD = () => ARCH ? ARCH.days : DAYS;
+const real = d => ARCH ? (ARCH.r[d[0]] || d[0]) : sd(d[0]);
+const tripKey = () => DAYS.length ? `jt:${sd(DAYS[0][0])}_${sd(DAYS[DAYS.length - 1][0])}` : "";
+const trips = () => Object.values(BKO).filter(r => r && typeof r.id === "string" && r.id.startsWith("jt:") && r.codes && r.codes.days).sort((a, b) => a.id < b.id ? 1 : -1);
+async function snapTrip() { /* 지금 여행을 책장에 꽂아 두기 (일정이 바뀌면 갱신) */
+  const k = tripKey(); if (!k) return; const r = {}; DAYS.forEach(d => r[d[0]] = sd(d[0]));
+  const cs = [...new Set(DAYS.map(d => d[1]))].filter(c => c !== "sel"), t = (BKO["trip:meta"] && BKO["trip:meta"].codes && BKO["trip:meta"].codes.t) || cs.map(c => CNAME[c] || c).join(" · ");
+  const codes = {t, days: DAYS.map(d => [d[0], d[1], d[2], (d[3] || []).map(it => it && [it[0], it[1], it[2], it[3]])]), r};
+  const old = BKO[k] && BKO[k].codes; if (old && JSON.stringify(old) === JSON.stringify(codes)) return;
+  try { await save(k, codes); } catch (e) {}
+}
+function useTrip(k) { /* k가 지금 여행이면 원래대로, 아니면 책장의 그 여행으로 */
+  if (!k || k === tripKey()) ARCH = null; else { const t = BKO[k] && BKO[k].codes; if (!t) return; ARCH = {k, days: t.days, r: t.r || {}, t: t.t}; }
+  if (J.el.querySelector("#jg.on")) closeGlobe(); J.di = 0; J.mp = Math.max(0, J.members.indexOf(ME)); render(); J.el.scrollTo({top: 0});
+}
 const entryOf = (d, who) => { const r = BKO["jr:" + d[0] + ":" + who]; return r && r.codes ? r.codes : null; };
 const notesOf = (d, who) => Object.values(BKO).filter(r => r && typeof r.id === "string" && r.id.startsWith(`jn:${d[0]}:${who}:`)).sort((a, b) => (a.codes?.at || 0) - (b.codes?.at || 0));
 const photosOf = (d, who) => (MEM || []).filter(m => m.day === d[0] && m.by === who).slice(0, 5); // 한 페이지에 5장까지
 const nameOf = who => { if (!who) return "짝꿍"; const l = BKO["loc:" + who]; const n = l && l.codes && l.codes.nm; return n || (who === ME ? myName() : who.split("@")[0]); };
 function moveOf(i) { // 이 날 도시를 옮기면 [출발, 도착]
-  const d = DAYS[i], p = DAYS[i - 1], n = DAYS[i + 1];
+  const d = DD()[i], p = DD()[i - 1], n = DD()[i + 1];
   if (i === 0) return ["sel", d[1]];
   if (p && p[1] !== d[1]) return [p[1], d[1]];
   if (!n) return [d[1], "sel"];
@@ -502,7 +517,7 @@ function mapHTML(city, list, seed, opt = {}) { // list: [{ll:[lat,lng], name, zo
     ${marks}${opt.tag ? `<span class="mtag" style="background-image:url(${IMG("tape" + hash(seed) % 8)})">${e2(opt.tag)}</span>` : ""}</div>`;
 }
 function dayMap(i, seed) {
-  const d = DAYS[i], mem = MEM || [];
+  const d = DD()[i], mem = MEM || [];
   const list = placesOf(d).map(({it, k}) => { const m = mem.find(x => x.day === d[0] && x.item === k); return {ll: [it[2], it[3]], name: it[1], zoom: m ? m.path : ""}; });
   return mapHTML(d[1], list, seed);
 }
@@ -516,7 +531,7 @@ function layFor(n, seed) {
            : {H: 192, s: [["pr", 8, 3, 84, 1.32], ["po", 0, 62, 48], ["po", 50, 69, 47], ["po", 3, 126, 46], ["po", 49, 132, 48]]};
 }
 function picsHTML(i, who, seed, over) {
-  const d = DAYS[i], ps = photosOf(d, who), n = ps.length; if (!n) return "";
+  const d = DD()[i], ps = photosOf(d, who), n = ps.length; if (!n) return "";
   const L = layFor(n, seed), mv = moveOf(i), dt = pdate(real(d));
   const items = L.s.map(([k, x, y, w, ar], j) => {
     const p = ps[j], r = ((rnd(seed, "r" + j) - .5) * (k === "po" ? 11 : 4)).toFixed(1);
@@ -530,7 +545,7 @@ function picsHTML(i, who, seed, over) {
 }
 function passHTML(i, seed) {
   const mv = moveOf(i); if (!mv) return "";
-  const dt = pdate(real(DAYS[i]));
+  const dt = pdate(real(DD()[i]));
   const W2 = (x, y, t) => `<span class="pw" style="left:${x}%;top:${y}%">${e2(t)}</span>`;
   return `<div class="pass" style="--r:${((rnd(seed, "ps") - .5) * 8).toFixed(1)}deg">${W2(31, 41.5, `${dt.getMonth() + 1}/${dt.getDate()}`)}${W2(12, 77.5, CODE[mv[0]] || mv[0])}${W2(42, 77.5, CODE[mv[1]] || mv[1])}</div>`;
 }
@@ -541,18 +556,18 @@ function seoulNow() {
   return `서울은 지금 ${w} ${h % 12 || 12}시`;
 }
 function coverHTML(i) {
-  const d = DAYS[i], c = COVER[d[1]]; if (!c || !SHOW_COVER) return "";
-  const firstDay = i === 0 || DAYS[i - 1][1] !== d[1];
+  const d = DD()[i], c = COVER[d[1]]; if (!c || !SHOW_COVER) return "";
+  const firstDay = i === 0 || DD()[i - 1][1] !== d[1];
   if (true) return `<div class="cov strip" style="background-image:url(${IMG(c)});background-position:50% ${20 + Math.round(rnd(d[0], "cv") * 50)}%" aria-hidden="true"></div>`;
-  let j = i; while (DAYS[j + 1] && DAYS[j + 1][1] === d[1]) j++;
-  const a = pdate(real(d)), b = pdate(real(DAYS[j])), f = x => `${MON[x.getMonth()]} ${x.getDate()}`;
+  let j = i; while (DD()[j + 1] && DD()[j + 1][1] === d[1]) j++;
+  const a = pdate(real(d)), b = pdate(real(DD()[j])), f = x => `${MON[x.getMonth()]} ${x.getDate()}`;
   return `<div class="cov big"><div class="cw"><div class="ci" style="background-image:url(${IMG(c)})"><span class="gl"></span><span class="t3d">TAP · 3D</span></div></div><div class="cl"><b>${e2(CNAME[d[1]] || "")}</b><span>${f(a)} — ${f(b)}</span></div></div>`;
 }
 function pageHTML(i, who, side) {
-  const d = DAYS[i], dt = pdate(real(d)), e = who ? entryOf(d, who) : null, seed = d[0] + (who || side), first = side === "L";
+  const d = DD()[i], dt = pdate(real(d)), e = who ? entryOf(d, who) : null, seed = d[0] + (who || side), first = side === "L";
   const tz = real(d) === tY() && d[1] !== "sel" ? `<span class="tz">${seoulNow()}</span>` : "";
   const head = `<header class="ph"><div class="clab">${CLAB[d[1]] || CNAME[d[1]] || ""} &nbsp;—&nbsp; DAY ${String(i + 1).padStart(2, "0")}</div>${e ? wx(e.weather) : ""}</header>${tz}`;
-  const last = i === DAYS.length - 1;
+  const last = i === DD().length - 1;
   const pf = first ? `<div class="pfoot"><span>${e2(nameOf(who))}의 페이지</span><button class="pn" data-j="next">1 / 2 &nbsp;→</button></div>` : `<div class="pfoot"><button class="pn" data-j="prev">← &nbsp;2 / 2</button><button class="pn nx" data-j="next">${last ? "엔딩 보기" : "다음 날"} &nbsp;→</button></div>`;
   const n = who ? photosOf(d, who).length : 0;
   if (who && who !== ME && J.members.includes(ME) && !entryOf(d, ME) && (e || n))
@@ -581,24 +596,24 @@ function pageHTML(i, who, side) {
 }
 /* ── 엔딩 ── */
 function endingHTML(side) {
-  const a = pdate(real(DAYS[0])), b = pdate(real(DAYS[DAYS.length - 1])), md = x => `${x.getMonth() + 1}.${x.getDate()}`;
+  const a = pdate(real(DD()[0])), b = pdate(real(DD()[DD().length - 1])), md = x => `${x.getMonth() + 1}.${x.getDate()}`;
   if (side === "L") {
-    const cities = [...new Set(DAYS.map(d => d[1]))].filter(c => MAPS[c]);
-    const maps = cities.map(c => { const list = []; DAYS.filter(d => d[1] === c).forEach(d => placesOf(d).forEach(({it}) => list.push({ll: [it[2], it[3]], name: it[1]}))); return mapHTML(c, list, "end" + c, {small: 1, nolabel: 1, tag: CITY[c] ? CITY[c][0] : c}); }).join("");
+    const cities = [...new Set(DD().map(d => d[1]))].filter(c => MAPS[c]);
+    const maps = cities.map(c => { const list = []; DD().filter(d => d[1] === c).forEach(d => placesOf(d).forEach(({it}) => list.push({ll: [it[2], it[3]], name: it[1]}))); return mapHTML(c, list, "end" + c, {small: 1, nolabel: 1, tag: CITY[c] ? CITY[c][0] : c}); }).join("");
     const f = x => `${MON[x.getMonth()]} ${x.getDate()}`;
-    return `<article class="pg L end"><div class="cov big"><div class="cw"><div class="ci glb" style="background-image:url(${IMG("cover_end")})"><span class="gl"></span><span class="t3d">TAP · 3D</span></div></div><div class="cl"><b>OUR TRIP</b><span>${f(a)} — ${f(b)} · ${DAYS.length} DAYS</span></div></div>${maps}<div class="pfoot"><span>THE END</span><button class="pn" data-j="next">크레딧 &nbsp;→</button></div></article>`;
+    return `<article class="pg L end"><div class="cov big"><div class="cw"><div class="ci glb" style="background-image:url(${IMG("cover_end")})"><span class="gl"></span><span class="t3d">TAP · 3D</span></div></div><div class="cl"><b>OUR TRIP</b><span>${f(a)} — ${f(b)} · ${DD().length} DD()</span></div></div>${maps}<div class="pfoot"><span>THE END</span><button class="pn" data-j="next">크레딧 &nbsp;→</button></div></article>`;
   }
-  const ph = (MEM || []).slice(0, 30), nP = new Set(DAYS.flatMap(d => placesOf(d).map(p => p.it[1]))).size;
+  const ph = (MEM || []).slice(0, 30), nP = new Set(DD().flatMap(d => placesOf(d).map(p => p.it[1]))).size;
   const nE = Object.keys(BKO).filter(k => k.startsWith("jr:")).length;
   const roll = ph.map((p, k) => `<div class="cr" style="--r:${((rnd(p.path, "c") - .5) * 8).toFixed(1)}deg;margin-left:${Math.round(rnd(p.path, "x") * 30)}%"><img data-path="${e2(p.path)}" alt=""></div>`).join("");
-  return `<article class="pg R end"><div class="credits"><div class="roll" style="--n:${Math.max(ph.length, 4)}">${roll}<p class="fin">${DAYS.length}일 · 장소 ${nP}곳<br>사진 ${(MEM || []).length}장 · 일기 ${nE}장<br><br>the end ♡</p><button class="popb" data-j="popbook">팝업북으로 다시 보기 ✦</button></div></div><div class="pfoot"><button class="pn" data-j="prev">← &nbsp;지도</button><button class="pn nx" data-j="goday" data-i="0">처음으로 &nbsp;↺</button></div></article>`;
+  return `<article class="pg R end"><div class="credits"><div class="roll" style="--n:${Math.max(ph.length, 4)}">${roll}<p class="fin">${DD().length}일 · 장소 ${nP}곳<br>사진 ${(MEM || []).length}장 · 일기 ${nE}장<br><br>the end ♡</p><button class="popb" data-j="popbook">팝업북으로 다시 보기 ✦</button></div></div><div class="pfoot"><button class="pn" data-j="prev">← &nbsp;지도</button><button class="pn nx" data-j="goday" data-i="0">처음으로 &nbsp;↺</button></div></article>`;
 }
 /* ── 자석 모으기 ── */
 function passportHTML() {
-  const need = Math.max(1, J.members.length), cities = [...new Set(DAYS.map(d => d[1]))].filter(c => MAG[c]);
+  const need = Math.max(1, J.members.length), cities = [...new Set(DD().map(d => d[1]))].filter(c => MAG[c]);
   let got = 0, all = 0;
   const boards = cities.map(c => {
-    const idx = DAYS.map((d, i) => d[1] === c ? i : -1).filter(i => i >= 0), done = idx.filter(i => J.members.filter(m => entryOf(DAYS[i], m)).length >= need).length;
+    const idx = DD().map((d, i) => d[1] === c ? i : -1).filter(i => i >= 0), done = idx.filter(i => J.members.filter(m => entryOf(DD()[i], m)).length >= need).length;
     const ms = MAG[c], on = done ? Math.max(1, Math.ceil(done / idx.length * ms.length)) : 0; got += on; all += ms.length;
     const mags = ms.map((m, k) => `<button class="mag${k < on ? " on" : ""}" data-j="goday" data-i="${idx[0]}" style="--r:${((rnd(c + m, "r") - .5) * 18).toFixed(0)}deg;left:${12 + k * (76 / Math.max(1, ms.length))}%" aria-label="${e2(CITY[c] ? CITY[c][0] : c)} 페이지로"><img src="${IMG(m)}" alt=""></button>`).join("");
     return `<div class="board"><div class="bm" style="background-image:url(${IMG(MAPS[c])});clip-path:${tornCP("bd" + c)}"></div><span class="bl" style="color:${CC[c]}">${e2(CLAB[c] || c)} · ${done}/${idx.length}</span>${mags}</div>`;
@@ -608,17 +623,19 @@ function passportHTML() {
 
 /* ── 팝업북 엔딩 ── */
 async function openPop() {
-  try { const m = await import("./popbook.js?v=2"); await m.openPopbook({DAYS, MEM, BKO, ME, members: J.members, nameOf, photoUrl, save, toast, real, onClose: () => render()}); }
+  try { const m = await import("./popbook.js?v=2"); await m.openPopbook({DAYS: DD(), MEM, BKO, ME, members: J.members, nameOf, photoUrl, save, toast, real, onClose: () => render()}); }
   catch (e) { toast("팝업북을 못 열었어요"); }
 }
 function openToc() { /* 날짜 목록: 눌러서 그날로 바로 가기 */
   J.el.querySelector("#jtoc")?.remove(); let last = "", rows = "";
-  DAYS.forEach((d, i) => { const dt = pdate(real(d)), es = J.members.map(m => entryOf(d, m)).filter(Boolean), ttl = es.map(e => e.title).find(Boolean);
+  DD().forEach((d, i) => { const dt = pdate(real(d)), es = J.members.map(m => entryOf(d, m)).filter(Boolean), ttl = es.map(e => e.title).find(Boolean);
     const pl = (d[3] || []).map(it => it[1]).filter(x => x && !/→|\(미정/.test(x))[0] || "";
     const cn = CNAME[d[1]] || (CITY[d[1]] ? CITY[d[1]][1] : "");
     if (cn !== last) { rows += `<div class="ct">${e2(cn)}</div>`; last = cn; }
     rows += `<button data-j="goday" data-i="${i}" class="${i === J.di ? "cur" : ""}"><span class="d">${MON[dt.getMonth()]} ${dt.getDate()}</span><span class="t ${ttl ? "" : "p"}">${e2(ttl || pl || "·")}</span>${es.length ? `<span class="h">♥${es.length > 1 ? "♥" : ""}</span>` : ""}</button>`; });
   rows += `<button data-j="popbook" class="end"><span class="d">THE END</span><span class="t">엔딩 팝업북 보기</span></button>`;
+  const ts = trips(); if (ts.length > 1 || ARCH) { rows += `<div class="ct">우리 여행 책장</div>`; ts.forEach(t => { const cur = ARCH ? ARCH.k === t.id : t.id === tripKey(), [a, z] = t.id.slice(3).split("_");
+    rows += `<button data-j="trip" data-k="${e2(t.id)}" class="${cur ? "cur" : ""}"><span class="d">${e2(a.slice(2).replace(/-/g, "."))}</span><span class="t">${e2(t.codes.t || "여행")}</span></button>`; }); }
   const ov = document.createElement("div"); ov.id = "jtoc"; ov.innerHTML = `<div class="tc"><h4>DAYS</h4>${rows}</div>`;
   ov.addEventListener("click", e => { if (e.target === ov) ov.remove(); }); J.el.appendChild(ov); ov.querySelector(".cur")?.scrollIntoView({block: "center"});
 }
@@ -633,7 +650,7 @@ function sfx(kind) { try {
 } catch (e) {} }
 /* ── render ── */
 function render() {
-  const i = J.di, m = isM(), mp = J.mp || 0, end = i >= DAYS.length;
+  const i = J.di, m = isM(), mp = J.mp || 0, end = i >= DD().length;
   if (end) {
     if (!J.popShown) { J.popShown = 1; setTimeout(openPop, 350); }
     J.el.querySelector(".jcity").textContent = "THE END";
@@ -644,7 +661,7 @@ function render() {
     [...J.el.querySelector(".jtabs").children].forEach((t, k) => { t.textContent = ["지도", "크레딧"][k]; t.setAttribute("aria-pressed", k === mp); });
     fillPhotos(J.el.querySelector(".jbook")); return;
   }
-  const d = DAYS[i], dt = pdate(real(d));
+  const d = DD()[i], dt = pdate(real(d));
   J.el.querySelector(".jcity").textContent = CNAME[d[1]] || (CITY[d[1]] ? CITY[d[1]][1] : "");
   J.el.querySelector(".jday").textContent = `${MON[dt.getMonth()]} ${dt.getDate()} · ${DOWE[dt.getDay()]} · DAY ${String(i + 1).padStart(2, "0")}`;
   J.el.querySelector(".jdt").textContent = `${MON[dt.getMonth()]} ${dt.getDate()} · ${DOWE[dt.getDay()]}`;
@@ -672,7 +689,7 @@ function turn(dir) {
   if (isM() && ((dir === "next" && (J.mp || 0) === 0) || (dir === "prev" && J.mp === 1))) {
     J.mp = dir === "next" ? 1 : 0; const bk = J.el.querySelector(".jbook"); render(); bk.className = "jbook in-" + dir; J.el.scrollTo({top: 0}); setTimeout(() => bk.className = "jbook", 420); return;
   }
-  const i = J.di + (dir === "prev" ? -1 : 1); if (i < 0 || i > DAYS.length) return;
+  const i = J.di + (dir === "prev" ? -1 : 1); if (i < 0 || i > DD().length) return;
   if (isM()) J.mp = dir === "next" ? 0 : 1;
   const book = J.el.querySelector(".jbook");
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) { J.di = i; render(); return; }
@@ -708,7 +725,7 @@ function chips(el, items, multi, max, key) {
     for (const x of el.children) x.setAttribute("aria-pressed", multi ? ed.stickers.includes(x.dataset.k) : ed[key] === x.dataset.k); };
 }
 function openEditor() {
-  const d = DAYS[J.di], e = entryOf(d, ME);
+  const d = DD()[J.di], e = entryOf(d, ME);
   ed = e ? JSON.parse(JSON.stringify(e)) : {title: "", text: "", memo: "", weather: "sun", tstyle: "pen", stickers: []};
   ed.stickers = ed.stickers || [];
   const ov = J.el.querySelector("#jed"), q = s => ov.querySelector(s), dt = pdate(real(d));
@@ -722,7 +739,7 @@ function openEditor() {
   q(".msg").textContent = ""; ov.classList.add("on");
 }
 async function saveEditor() {
-  const ov = J.el.querySelector("#jed"), q = s => ov.querySelector(s), d = DAYS[J.di];
+  const ov = J.el.querySelector("#jed"), q = s => ov.querySelector(s), d = DD()[J.di];
   const codes = {title: q("#jti").value.trim(), text: q("#jtx").value.replace(/\s+$/, ""), memo: q("#jme").value.trim(), weather: ed.weather, tstyle: ed.tstyle, stickers: ed.stickers.slice(0, 3), at: Date.now()};
   q(".msg").textContent = "붙이는 중…";
   const sealed = !entryOf(d, ME) && J.members.some(m => m !== ME && (entryOf(d, m) || photosOf(d, m).length));
@@ -756,13 +773,13 @@ async function sortPhoto(f) { // → {day, item}
   const ex = await exifOf(f);
   let date = ex.dt && /^\d{4}:\d\d:\d\d/.test(ex.dt) ? ex.dt.slice(0, 10).replace(/:/g, "-") : "";
   if (!date && f.lastModified) date = new Intl.DateTimeFormat("en-CA", {timeZone: "America/New_York"}).format(new Date(f.lastModified));
-  const d = DAYS.find(x => real(x) === date); if (!d) return null;
+  const d = DD().find(x => real(x) === date); if (!d) return null;
   let item = null;
   if (ex.ll) { let best = 0.8; placesOf(d).forEach(({it, k}) => { const km = distKm(ex.ll, [it[2], it[3]]); if (km < best) { best = km; item = k; } }); }
   return {day: d[0], item};
 }
 async function upload(files) {
-  const cur = DAYS[J.di], ov = J.el.querySelector("#jed"); let k = 0, moved = 0, nodate = 0;
+  const cur = DD()[J.di], ov = J.el.querySelector("#jed"); let k = 0, moved = 0, nodate = 0;
   for (const f of files) {
     k++; ov.querySelector(".msg").textContent = `사진 정리하는 중 ${k}/${files.length}`;
     try {
@@ -781,19 +798,20 @@ async function upload(files) {
 
 /* ── 3D 지구본 ── */
 let GB = null;
-function globeCities() {
-  const cs = [...new Set(DAYS.map(d => d[1]))].filter(c => CLL[c] && c !== "sel");
-  return cs.map(c => { const idx = DAYS.map((d, i) => d[1] === c ? i : -1).filter(i => i >= 0), on = idx.some(i => J.members.some(m => entryOf(DAYS[i], m)));
+function globeCities() { /* 지금 펼친 여행 + 책장의 다른 여행 도시도 지구본에 */
+  const cs = [...new Set([...DD().map(d => d[1]), ...trips().flatMap(t => t.codes.days.map(d => d[1]))])].filter(c => CLL[c] && c !== "sel");
+  return cs.map(c => { const idx = DD().map((d, i) => d[1] === c ? i : -1).filter(i => i >= 0), on = idx.some(i => J.members.some(m => entryOf(DD()[i], m)));
     return {key: c, lat: CLL[c][0], lng: CLL[c][1], mlat: (MOFF[c] || CLL[c])[0], mlng: (MOFF[c] || CLL[c])[1], img: MAG[c] ? IMG(MAG[c][0]) : "", on, color: CC[c], h: .14}; });
 }
 function globeRoute() {
-  const seq = []; DAYS.forEach(d => { if (CLL[d[1]] && seq[seq.length - 1] !== d[1]) seq.push(d[1]); });
+  const seq = []; DD().forEach(d => { if (CLL[d[1]] && seq[seq.length - 1] !== d[1]) seq.push(d[1]); });
   if (seq[0] !== "sel") seq.unshift("sel"); if (seq[seq.length - 1] !== "sel") seq.push("sel");
   return seq.map(c => CLL[c]);
 }
 function globePop(c) {
-  const idx = DAYS.map((d, i) => d[1] === c ? i : -1).filter(i => i >= 0);
-  const rows = idx.map(i => { const d = DAYS[i], dt = pdate(real(d)), es = J.members.map(m => entryOf(d, m)).filter(Boolean), t = (es.find(e => e.title) || {}).title || "";
+  if (!DD().some(d => d[1] === c)) { const t = trips().find(t => t.codes.days.some(d => d[1] === c)); if (t) { ARCH = t.id === tripKey() ? null : {k: t.id, days: t.codes.days, r: t.codes.r || {}, t: t.codes.t}; render(); } } /* 다른 여행의 도시를 누르면 그 여행으로 */
+  const idx = DD().map((d, i) => d[1] === c ? i : -1).filter(i => i >= 0);
+  const rows = idx.map(i => { const d = DD()[i], dt = pdate(real(d)), es = J.members.map(m => entryOf(d, m)).filter(Boolean), t = (es.find(e => e.title) || {}).title || "";
     const ph = J.members.map(m => photosOf(d, m)[0]).find(Boolean), pl = placesOf(d).map(({it}) => it[1]).filter(Boolean)[0];
     const th = ph ? `<span class="th" style="--r:${((rnd(d[0], "th") - .5) * 10).toFixed(0)}deg"><img data-path="${e2(ph.path)}" alt=""></span>` : "";
     return `<button class="grow${es.length || ph ? "" : " no"}" data-j="goday" data-i="${i}"><b>${MON[dt.getMonth()]} ${dt.getDate()}</b>${th}<span>${es.length ? e2(t || "일기 있음") : ph ? "사진만 붙어 있어" : pl ? e2(pl) + " 예정" : "아직 비어 있어"}</span>${es.length ? "<i>♡</i>" : ""}</button>`; }).join("");
@@ -825,7 +843,7 @@ async function pickDoll() {
 async function openGlobe() {
   loadDoll();
   const ov = J.el.querySelector("#jg"); ov.classList.add("on"); ov.classList.remove("pop"); ov.querySelector(".gpop").classList.remove("on");
-  const a = pdate(real(DAYS[0])), b = pdate(real(DAYS[DAYS.length - 1]));
+  const a = pdate(real(DD()[0])), b = pdate(real(DD()[DD().length - 1]));
   ov.querySelector(".gd").textContent = `${MON[a.getMonth()]} ${a.getDate()} — ${MON[b.getMonth()]} ${b.getDate()}`;
   if (GB) { GB.dispose(); GB = null; }
   try {
@@ -915,9 +933,10 @@ function shell() {
     if (a === "close") return close();
     if (a === "prev" || a === "next") return turn(a);
     if (a === "mp") { const k = +b.dataset.i; if (k !== (J.mp || 0)) turn(k > (J.mp || 0) ? "next" : "prev"); return; }
-    if (a === "write") { if (b.closest(".jt")) { const t = DAYS.findIndex(d => real(d) === tY()); if (t >= 0 && t !== J.di) { J.di = t; render(); } } return openEditor(); }
+    if (a === "write") { if (b.closest(".jt")) { const t = DD().findIndex(d => real(d) === tY()); if (t >= 0 && t !== J.di) { J.di = t; render(); } } return openEditor(); }
     if (a === "pp") { sfx("tap"); return openGlobe(); }
     if (a === "toc") return openToc();
+    if (a === "trip") { el.querySelector("#jtoc")?.remove(); sfx("open"); return useTrip(b.dataset.k); }
     if (a === "tocclose") return el.querySelector("#jtoc")?.remove();
     if (a === "popbook") { el.querySelector("#jtoc")?.remove(); sfx("open"); return openPop(); }
     if (a === "gclose") return closeGlobe();
@@ -929,7 +948,7 @@ function shell() {
     if (a === "edsave") return saveEditor();
     if (a === "note") { J.noteTo = b.dataset.who; el.querySelector("#jnt").value = ""; return el.querySelector("#jno").classList.add("on"); }
     if (a === "noclose") return el.querySelector("#jno").classList.remove("on");
-    if (a === "nosave") { const t = el.querySelector("#jnt").value.trim(); if (!t) return; const d = DAYS[J.di];
+    if (a === "nosave") { const t = el.querySelector("#jnt").value.trim(); if (!t) return; const d = DD()[J.di];
       try { await save(`jn:${d[0]}:${J.noteTo}:${ME}:${Date.now()}`, {text: t, at: Date.now()}); el.querySelector("#jno").classList.remove("on"); render(); } catch (e) { toast("붙이지 못했어요"); } return; }
     if (a === "delnote") { try { await drop(b.dataset.id); render(); } catch (e) { toast("떼지 못했어요"); } return; }
     if (a === "lbclose" && !ev.target.closest("img")) el.querySelector("#jlb").classList.remove("on");
@@ -958,10 +977,11 @@ export async function open() {
   let members = [];
   try { const {data} = await SB.from("members").select("email"); members = (data || []).map(r => r.email).filter(Boolean).sort(); } catch (e) {}
   if (!members.includes(ME)) members.push(ME);
+  ARCH = null; snapTrip();
   members = members.slice(0, 2);
-  const t = DAYS.findIndex(d => real(d) === tY());
+  const t = DD().findIndex(d => real(d) === tY());
   let di = t >= 0 ? t : 0;
-  if (t < 0 && real(DAYS[DAYS.length - 1]) < tY()) di = DAYS.length - 1;
+  if (t < 0 && real(DD()[DD().length - 1]) < tY()) di = DD().length - 1;
   if (J && J.el.isConnected) J.el.remove();
   J = {el: shell(), di, members, urls: {}, mp: Math.max(0, members.indexOf(ME))};
   document.body.append(J.el); render(); if (matchMedia("(pointer:coarse)").matches && window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== "function") startTilt(); if (G) J.el.classList.add("gy"); J.el.classList.add("op"); setTimeout(() => J && J.el.classList.remove("op"), 800);

@@ -645,7 +645,8 @@ function openToc(full) { /* 날짜 목록: 눌러서 그날로 바로 가기. fu
 
   const ov = document.createElement("div"); ov.id = "jtoc";
   if (full) { const d0 = pdate(real(DD()[0])), d1 = pdate(real(DD()[DD().length - 1])); ov.className = "full";
-    ov.innerHTML = `<div class="tc"><div class="cx"><button class="tx" data-j="close" aria-label="닫기">×</button><button class="shb" data-j="shelf">우리 여행 책장 ›</button></div><div class="ttl"><button class="tmg" data-j="pp" aria-label="여행 지구본"><img src="${IMG("mg_liberty")}" alt=""><small>지구본</small></button><small>${d0.getFullYear()}</small><h2>${e2(mainCity(DD()))}</h2><p>우리 여행 일기 · ${MON[d0.getMonth()]} ${d0.getDate()} — ${MON[d1.getMonth()]} ${d1.getDate()}</p></div><div class="tq">어느 날을 기록할까요?</div>${rows}</div>`; }
+    rows += `<button data-j="shelf" class="end shr"><span class="d">SHELF</span><span class="t">우리가 다녀온 여행 책장 보기</span></button>`;
+    ov.innerHTML = `<div class="tc"><div class="cx"><button class="tx" data-j="close" aria-label="닫기">×</button></div><div class="ttl"><button class="tmg" data-j="pp" aria-label="여행 지구본"><img src="${IMG("mg_liberty")}" alt=""><small>지구본</small></button><small>${d0.getFullYear()}</small><h2>${e2(mainCity(DD()))}</h2><p>우리 여행 일기 · ${MON[d0.getMonth()]} ${d0.getDate()} — ${MON[d1.getMonth()]} ${d1.getDate()}</p></div><div class="tq">어느 날을 기록할까요?</div>${rows}</div>`; }
   else ov.innerHTML = `<div class="tc"><h4>DAYS<button class="shb" data-j="shelf">우리 여행 책장 ›</button></h4>${rows}</div>`;
   ov.addEventListener("click", e => { if (e.target === ov && !full) ov.remove(); }); J.el.appendChild(ov); ov.querySelector(".cur")?.scrollIntoView({block: "center"});
 }

@@ -190,7 +190,7 @@ function css() {
 #jr .plan b{display:block;font:12px 'Special Elite',monospace;letter-spacing:2px;color:#9a4a3a;margin-bottom:4px}
 #jr .plan span{display:flex;align-items:center;gap:10px;font:300 21px/28px 'Gaegu';color:#2a2622;filter:url(#jpencil);animation:jin .5s var(--d) both}
 #jr .plan i{width:13px;height:13px;border:1.6px solid #5a5148;border-radius:2px;flex:none;transform:rotate(-4deg)}
-#jr .frame0{border:0;cursor:pointer;width:min(300px,74%);aspect-ratio:1/1.12;background:#fbfaf6;padding:14px 14px 56px;box-shadow:0 3px 8px rgba(0,0,0,.16);transform:rotate(var(--r));display:grid;place-items:center;position:relative}
+#jr .none{margin:22vh 0 10px;font:26px 'Hi Melody';color:rgba(90,80,70,.55);text-align:center}#jr .frame0{border:0;cursor:pointer;width:min(300px,74%);aspect-ratio:1/1.12;background:#fbfaf6;padding:14px 14px 56px;box-shadow:0 3px 8px rgba(0,0,0,.16);transform:rotate(var(--r));display:grid;place-items:center;position:relative}
 #jr .frame0::before{content:'';position:absolute;inset:14px 14px 56px;border:2px dashed rgba(90,80,70,.28);border-radius:2px}
 #jr .frame0 span{font:300 54px/1 'Gaegu';color:rgba(90,80,70,.4);margin-bottom:-30px}
 #jr .frame0 em{position:absolute;left:0;right:0;bottom:16px;font:300 22px 'Hi Melody';font-style:normal;color:#5a5148;filter:url(#jpencil)}
@@ -547,10 +547,10 @@ function pageHTML(i, who, side) {
   if (!e && !pics) {
     const pl = placesOf(d).map(({it}) => String(it[1] || "").trim()).filter(Boolean).slice(0, 4), future = real(d) > tY();
     const plan = pl.length ? `<div class="plan" style="--r:${((rnd(seed, "pl") - .5) * 4).toFixed(1)}deg"><b>${future ? "이날 갈 곳" : "이날 간 곳"}</b>${pl.map((t, k) => `<span style="--d:${k * .12}s"><i></i>${e2(t)}</span>`).join("")}</div>` : "";
-    const inner = who === ME ? `${plan}<button class="frame0" data-j="write" style="--r:${((rnd(seed, "f0") - .5) * 6).toFixed(1)}deg"><span>＋</span><em>${future ? "여기에 첫 사진" : "사진 한 장 붙이기"}</em></button><button class="lnk" data-j="write">일기 쓰기</button>`
+    const inner = who === ME ? `<p class="none">아직 아무것도 없어요</p><button class="lnk" data-j="write">일기 쓰기</button>` /* 빈 날은 비워 두기 */
       : !who ? `<div class="dash"><p>짝꿍 자리</p></div>` : `<div class="wait" style="--r:${((rnd(seed, "wt") - .5) * 6).toFixed(1)}deg;background-image:url(${IMG("postit" + hash(seed) % 4)})"><p>${e2(nameOf(who))}는<br>아직 쓰는 중…</p><span class="dots"><i></i><i></i><i></i></span></div><button class="lnk" data-j="note" data-who="${e2(who)}">먼저 한마디 붙여 두기</button>`;
     const ns0 = who ? notesOf(d, who) : [], nt0 = ns0.length ? `<div class="notes">${ns0.map((nt, k) => { const by = nt.id.split(":").slice(3, -1).join(":"); return `<div class="note" style="background-image:url(${IMG("postit" + k % 4)});--r:${((rnd(nt.id, 1) - .5) * 7).toFixed(1)}deg">${e2(nt.codes?.text)}<small>${e2(nameOf(by))}</small>${by === ME ? `<button data-j="delnote" data-id="${e2(nt.id)}" aria-label="떼기">✕</button>` : ""}</div>`; }).join("")}</div>` : "";
-    return `<article class="pg ${side}" style="--cc:${CC[d[1]] || "#7a5a3a"}">${cov}${head}${map}${pass}<div class="emp">${inner}</div>${nt0}${pf}</article>`;
+    return `<article class="pg ${side}" style="--cc:${CC[d[1]] || "#7a5a3a"}">${cov}${head}<div class="emp">${inner}</div>${nt0}${pf}</article>`;
   }
   const stk = ((e && e.stickers) || []).slice(0, 1).map((k, j) => {
     const slot = SLOTS[(hash(seed) + j) % SLOTS.length], pos = Object.entries(slot).map(([a, b]) => a + ":" + b).join(";");

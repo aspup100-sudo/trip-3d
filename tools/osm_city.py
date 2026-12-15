@@ -4,6 +4,7 @@ from shapely.ops import unary_union
 src, out, lat0, lon0, Rm = sys.argv[1], sys.argv[2], float(sys.argv[3]), float(sys.argv[4]), float(sys.argv[5])
 tol = float(sys.argv[6]) if len(sys.argv) > 6 else 1.5
 EXTRA = sys.argv[8] if len(sys.argv) > 8 else None
+ROT180 = len(sys.argv) > 9 and sys.argv[9] == 'rot'  # 북쪽(센트럴파크)이 카메라 앞에 오게
 minA = float(sys.argv[7]) if len(sys.argv) > 7 else 40
 kx = math.cos(math.radians(lat0)) * 111320; ky = 110540
 circ = Point(0, 0).buffer(Rm, 128)
@@ -23,7 +24,7 @@ def colour(v):
     v = str(v).strip().lower()
     if v.startswith('#') and len(v) == 7: return np.array([int(v[i:i + 2], 16) for i in (1, 3, 5)], float)
     return np.array(NAMED[v], float) if v in NAMED else None
-GLASS = np.array([[96, 132, 160], [78, 112, 128], [120, 140, 150], [70, 96, 120], [138, 150, 140], [104, 120, 140]], float)
+GLASS = np.array([[120, 162, 192], [104, 146, 160], [146, 168, 180], [96, 128, 160], [160, 176, 168], [132, 152, 176]], float)
 BRICK = np.array([[164, 88, 66], [140, 80, 62], [178, 112, 80], [120, 72, 58], [190, 140, 104], [150, 100, 76]], float)
 STONE = np.array([[226, 212, 186], [212, 196, 168], [232, 224, 206], [200, 188, 166]], float)
 CONC = np.array([[200, 198, 192], [182, 180, 176], [214, 210, 200]], float)
@@ -56,6 +57,7 @@ for f in json.load(open(src))['features']:
     g = f['geometry']
     if g['type'] not in ('Polygon', 'MultiPolygon'): continue
     p = f['properties']
+    if 'building' not in p: continue
     h = num(p.get('height')); 
     if h is None and p.get('building:levels'): h = (num(p['building:levels']) or 3) * 3.3
     if h is None: h = 12
@@ -91,7 +93,7 @@ for Q, h, mh, info in OUT:
                 vv, ff, uu = wallquads(r, mh, h)
                 o = sum(len(v) for v in V); vv = np.asarray(vv, float); V.append(vv); F.append(np.asarray(ff) + o); UV.append(np.asarray(uu, float)); M.append(np.full(len(ff), mat))
                 # 벽 아래쪽은 어둡게(골목 그늘), 위로 갈수록 밝게 → 깊이감
-                t = np.clip(vv[:, 1] / 60.0, 0, 1) ** .6; sh = (.6 if mat == 1 else .5) + (.4 if mat == 1 else .5) * t
+                t = np.clip(vv[:, 1] / 60.0, 0, 1) ** .6; sh = (.72 if mat == 1 else .64) + (.28 if mat == 1 else .36) * t
                 C.append(col[None, :] * sh[:, None])
             nb += 1; hs.append(h)
 def box(cx, cy, w, d, y0, y1, rot, col):
@@ -148,11 +150,11 @@ if parks is not None and not parks.is_empty:
     for Q in (parks.geoms if hasattr(parks, 'geoms') else [parks]):
         if Q.area < 900: continue
         x0, y0, x1, y1 = Q.bounds
-        for gx in np.arange(x0, x1, 17):
-            for gy in np.arange(y0, y1, 17):
+        for gx in np.arange(x0, x1, 24):
+            for gy in np.arange(y0, y1, 24):
                 px, py = gx + rng2.uniform(-5, 5), gy + rng2.uniform(-5, 5)
                 if not Q.contains(Point(px, py)) or rng2.random() < .25: continue
-                r = rng2.uniform(3.2, 5.2); v = ico.vertices * [r, r * 1.1, r] + [px, r + 1.5, -py]
+                r = rng2.uniform(4.5, 7.5); v = ico.vertices * [r, r * 1.1, r] + [px, r + 1.5, -py]
                 add(v, ico.faces, GR[rng2.integers(4)])
 # ground disk + wood plinth (plinth height = 7.2% of diameter, as the app expects)
 D = 2 * Rm; ph = D * .072; N = 160
@@ -165,8 +167,8 @@ for i in range(N):
     a, b = ring[i], ring[(i + 1) % N]; k = len(sv)
     sv += [[a[0], -ph, a[1]], [b[0], -ph, b[1]], [b[0], .2, b[1]], [a[0], .2, a[1]]]; sf += [[k, k + 2, k + 1], [k, k + 3, k + 2]]
 add(sv, sf, wood)
-Vs = (np.vstack(V) / Rm).astype(np.float32); Fs = np.vstack(F).astype(np.uint32); Ms = np.concatenate(M); Cs = np.clip(np.vstack(C), 0, 255) / 255.; Us = np.vstack(UV).astype(np.float32)
-Cl = (Cs ** 1.45).astype(np.float32)
+Vs = (np.vstack(V) / Rm) * ([-1, 1, -1] if ROT180 else 1); Vs = Vs.astype(np.float32); Fs = np.vstack(F).astype(np.uint32); Ms = np.concatenate(M); Cs = np.clip(np.vstack(C), 0, 255) / 255.; Us = np.vstack(UV).astype(np.float32)
+Cl = (Cs ** 1.25).astype(np.float32)
 from PIL import Image, ImageDraw
 import io, struct, json
 def tex(kind):

@@ -321,7 +321,7 @@ function css() {
 #jr .pfoot .pn.nx{color:var(--cc,#7a5a3a)}#jr .pfoot .pn{font:11px 'Special Elite';letter-spacing:2px;color:#6a645b;min-height:40px;padding:0 4px;display:none}
 #jr .jdt,#jr .jpen,#jr .jdn{display:none}
 @media(max-width:760px){
- #jr{background:#ebe5d8!important}#jr .jcov{position:fixed;inset:0;z-index:200;perspective:1600px;pointer-events:none;animation:jcovbg 1.25s ease forwards;background:rgba(40,30,20,.35)}#jr .jcov .cvf{position:absolute;inset:0;background:#6b3f2a center/cover;transform-origin:0 50%;box-shadow:inset -18px 0 30px rgba(0,0,0,.35);animation:jcovo 1.1s cubic-bezier(.6,.02,.3,1) .15s forwards;backface-visibility:hidden}@keyframes jcovo{to{transform:rotateY(-118deg)}}@keyframes jcovbg{0%,40%{background:rgba(40,30,20,.35)}100%{background:rgba(40,30,20,0)}}@media(max-width:760px){#jr .jt .jdn{display:none!important}#jr .jpp small{display:none!important}#jr .jt{justify-content:space-between}}#jr .jend{border:1px solid #b8483d;color:#b8483d;background:#fbf6ec;font:700 8.5px/1.05 "Special Elite",monospace;letter-spacing:.08em;padding:4px 5px;margin-right:8px;transform:rotate(-6deg);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.18)}@media(max-width:760px){#jr .jend{display:none!important}}
+ #jr{background:#ebe5d8!important}#jr #jshelf{position:fixed;inset:0;z-index:70;background:rgba(30,22,16,.55);display:flex;align-items:center;justify-content:center;padding:20px}#jr #jshelf .sh{position:relative;width:min(520px,100%);background:linear-gradient(#5b3f2a,#4a3322);border-radius:4px;padding:18px 18px 14px;box-shadow:0 16px 40px rgba(0,0,0,.45),inset 0 0 0 6px #6d4b33}#jr #jshelf h3{margin:0 0 12px;text-align:center;font:14px 'Special Elite',monospace;letter-spacing:4px;color:#f1e3c8}#jr #jshelf .shx{position:absolute;right:10px;top:6px;border:0;background:none;color:#f1e3c8;font-size:24px;cursor:pointer}#jr #jshelf .row{height:230px;display:flex;align-items:flex-end;gap:3px;padding:0 10px;background:linear-gradient(#2a1d14,#3a2819);box-shadow:inset 0 10px 18px rgba(0,0,0,.55)}#jr #jshelf .board{height:12px;background:linear-gradient(#8a6243,#5e4029);box-shadow:0 4px 6px rgba(0,0,0,.4)}#jr #jshelf p{margin:10px 0 0;text-align:center;font:12px 'Gowun Batang',serif;color:#e8d8bc}#jr #jshelf .bk{position:relative;height:var(--h);width:var(--w);border:0;padding:8px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:space-between;color:#f3dfae;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.12) 18%,rgba(0,0,0,0) 40%,rgba(0,0,0,.25)),var(--bc);border-radius:2px 3px 3px 2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),2px 0 3px rgba(0,0,0,.35);transition:transform .45s cubic-bezier(.3,.7,.3,1)}#jr #jshelf .bk::before,#jr #jshelf .bk::after{content:'';position:absolute;left:4px;right:4px;height:2px;background:#c9a55a;opacity:.85}#jr #jshelf .bk::before{top:22px}#jr #jshelf .bk::after{bottom:24px}#jr #jshelf .bk .yr{font:10px 'Special Elite',monospace;letter-spacing:1px}#jr #jshelf .bk .tt{writing-mode:vertical-rl;font:15px 'Hi Melody';letter-spacing:2px;max-height:62%;overflow:hidden;text-shadow:0 1px 0 rgba(0,0,0,.4)}#jr #jshelf .bk .dt{font:10px 'Hi Melody'}#jr #jshelf .bk:hover{transform:translateY(-8px)}#jr #jshelf .bk.cur{outline:2px solid #e9c46a;outline-offset:2px}#jr #jshelf .bk.pull{transform:translateY(-40px) scale(1.06);z-index:2}#jr #jshelf .bend{width:18px;height:72%;margin-left:6px;background:linear-gradient(90deg,#7b6a55,#a08b70);transform:rotate(-8deg);transform-origin:bottom left;border-radius:2px;opacity:.85}#jr .jcov{position:fixed;inset:0;z-index:200;perspective:1600px;pointer-events:none;animation:jcovbg 1.25s ease forwards;background:rgba(40,30,20,.35)}#jr .jcov .cvf{position:absolute;inset:0;background:#6b3f2a center/cover;transform-origin:0 50%;box-shadow:inset -18px 0 30px rgba(0,0,0,.35);animation:jcovo 1.1s cubic-bezier(.6,.02,.3,1) .15s forwards;backface-visibility:hidden}@keyframes jcovo{to{transform:rotateY(-118deg)}}@keyframes jcovbg{0%,40%{background:rgba(40,30,20,.35)}100%{background:rgba(40,30,20,0)}}@media(max-width:760px){#jr .jt .jdn{display:none!important}#jr .jpp small{display:none!important}#jr .jt{justify-content:space-between}}#jr .jend{border:1px solid #b8483d;color:#b8483d;background:#fbf6ec;font:700 8.5px/1.05 "Special Elite",monospace;letter-spacing:.08em;padding:4px 5px;margin-right:8px;transform:rotate(-6deg);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.18)}@media(max-width:760px){#jr .jend{display:none!important}}
  #jr .jt{padding:calc(env(safe-area-inset-top) + 8px) 14px 0;gap:6px;align-items:center}
  #jr .jx{width:40px;height:40px;background:none!important;box-shadow:none!important;font:300 26px/1 'Special Elite',monospace;color:#3a3530;filter:none}
  #jr .jcity,#jr .jt .jb.go,#jr .jnav,#jr .jtabs{display:none!important}
@@ -634,8 +634,7 @@ function openToc() { /* 날짜 목록: 눌러서 그날로 바로 가기 */
     if (cn !== last) { rows += `<div class="ct">${e2(cn)}</div>`; last = cn; }
     rows += `<button data-j="goday" data-i="${i}" class="${i === J.di ? "cur" : ""}"><span class="d">${MON[dt.getMonth()]} ${dt.getDate()}</span><span class="t ${ttl ? "" : "p"}">${e2(ttl || pl || "·")}</span>${es.length ? `<span class="h">♥${es.length > 1 ? "♥" : ""}</span>` : ""}</button>`; });
   rows += `<button data-j="popbook" class="end"><span class="d">THE END</span><span class="t">엔딩 팝업북 보기</span></button>`;
-  const ts = trips(); if (ts.length > 1 || ARCH) { rows += `<div class="ct">우리 여행 책장</div>`; ts.forEach(t => { const cur = ARCH ? ARCH.k === t.id : t.id === tripKey(), [a, z] = t.id.slice(3).split("_");
-    rows += `<button data-j="trip" data-k="${e2(t.id)}" class="${cur ? "cur" : ""}"><span class="d">${e2(a.slice(2).replace(/-/g, "."))}</span><span class="t">${e2(t.codes.t || "여행")}</span></button>`; }); }
+  rows += `<button data-j="shelf" class="end"><span class="d">SHELF</span><span class="t">우리 여행 책장 ›</span></button>`;
   const ov = document.createElement("div"); ov.id = "jtoc"; ov.innerHTML = `<div class="tc"><h4>DAYS</h4>${rows}</div>`;
   ov.addEventListener("click", e => { if (e.target === ov) ov.remove(); }); J.el.appendChild(ov); ov.querySelector(".cur")?.scrollIntoView({block: "center"});
 }
@@ -648,6 +647,18 @@ function sfx(kind) { try {
   fl.frequency.setValueAtTime(kind === "tap" ? 1400 : 900, t0); if (kind !== "tap") fl.frequency.linearRampToValueAtTime(kind === "open" ? 2600 : 3800, t0 + len * .6); fl.Q.value = kind === "tap" ? 3 : .6;
   const g = ac.createGain(); g.gain.value = kind === "tap" ? .5 : .32; src.connect(fl).connect(g).connect(ac.destination); src.start(t0);
 } catch (e) {} }
+function mainCity(days) { const n = {}; days.forEach(d => { if (d[1] !== "sel") n[d[1]] = (n[d[1]] || 0) + 1; }); const c = Object.keys(n).sort((x, y) => n[y] - n[x])[0]; return CNAME[c] || (c || "TRIP").toUpperCase(); }
+function openShelf() { /* 진짜 책장: 여행마다 책 한 권, 눌러서 꺼내 펼치기 */
+  J.el.querySelector("#jshelf")?.remove(); const ts = trips(); if (!ts.length) { snapTrip(); }
+  const list = ts.length ? ts.slice().reverse() : [{id: tripKey(), codes: {t: "지금 여행", days: DAYS}}];
+  const COLS2 = ["#7a2e2a", "#2f4b3a", "#2b3d5c", "#6b4a2b", "#4b3557", "#7a5a22", "#355a5a"];
+  const books = list.map((t, i) => { const [a, z] = t.id.slice(3).split("_"), cs = [...new Set(t.codes.days.map(d => d[1]))].filter(c => c !== "sel"), cur = ARCH ? ARCH.k === t.id : t.id === tripKey();
+    const col = CC[cs[0]] ? COLS2[hash(t.id) % COLS2.length] : COLS2[i % COLS2.length], h = 78 + hash(t.id + "h") % 18, w = 34 + Math.min(26, t.codes.days.length);
+    return `<button class="bk${cur ? " cur" : ""}" data-j="trip" data-k="${e2(t.id)}" style="--bc:${col};--h:${h}%;--w:${w}px" aria-label="${e2(t.codes.t || "여행")} 펼치기"><span class="yr">${e2((a || "").slice(0, 4))}</span><span class="tt">${e2(mainCity(t.codes.days))}</span><span class="dt">${e2((a || "").slice(5, 7))}월</span></button>`; }).join("");
+  const ov = document.createElement("div"); ov.id = "jshelf";
+  ov.innerHTML = `<div class="sh"><button class="shx" data-j="shelfx" aria-label="닫기">×</button><h3>우리 여행 책장</h3><div class="row">${books}<span class="bend"></span></div><div class="board"></div><p>책을 누르면 그 여행 일기장이 펼쳐져요</p></div>`;
+  ov.addEventListener("click", e => { if (e.target === ov) ov.remove(); }); J.el.appendChild(ov);
+}
 /* ── render ── */
 function render() {
   const i = J.di, m = isM(), mp = J.mp || 0, end = i >= DD().length;
@@ -936,7 +947,10 @@ function shell() {
     if (a === "write") { if (b.closest(".jt")) { const t = DD().findIndex(d => real(d) === tY()); if (t >= 0 && t !== J.di) { J.di = t; render(); } } return openEditor(); }
     if (a === "pp") { sfx("tap"); return openGlobe(); }
     if (a === "toc") return openToc();
-    if (a === "trip") { el.querySelector("#jtoc")?.remove(); sfx("open"); return useTrip(b.dataset.k); }
+    if (a === "shelf") { el.querySelector("#jtoc")?.remove(); sfx("tap"); return openShelf(); }
+    if (a === "shelfx") return el.querySelector("#jshelf")?.remove();
+    if (a === "trip") { el.querySelector("#jtoc")?.remove(); const sh = el.querySelector("#jshelf"); b.classList.add("pull"); sfx("open");
+      setTimeout(() => { sh?.remove(); useTrip(b.dataset.k); const cv = document.createElement("div"); cv.className = "jcov"; cv.innerHTML = `<div class="cvf" style="background:${b.style.getPropertyValue("--bc")}"></div>`; el.appendChild(cv); setTimeout(() => cv.remove(), 1300); }, sh ? 520 : 0); return; }
     if (a === "tocclose") return el.querySelector("#jtoc")?.remove();
     if (a === "popbook") { el.querySelector("#jtoc")?.remove(); sfx("open"); return openPop(); }
     if (a === "gclose") return closeGlobe();

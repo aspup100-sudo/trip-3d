@@ -17,7 +17,7 @@ const MAPS = {nyc: "map_nyc", dc: "map_dc", tor: "map_tor"};
 const COVER = {nyc: "cover_nyc"}, SHOW_COVER = false;
 const BURST = {};
 const MODELS = {};
-const CITYGLB = {nyc: "nyc.glb?v=6", tor: "tor.glb?v=3", dc: "dc.glb"}; // 예: {nyc: "nyc.glb"} → journal/models/nyc.glb // 예: {nyc: [{file: "liberty.glb", x: -1, z: .9, h: .6}]}
+const CITYGLB = {nyc: "nyc.glb?v=7", tor: "tor.glb?v=3", dc: "dc.glb"}; // 예: {nyc: "nyc.glb"} → journal/models/nyc.glb // 예: {nyc: [{file: "liberty.glb", x: -1, z: .9, h: .6}]}
 const C3D = {nyc: [40.7527, -73.9772, 30], dc: [38.8893, -77.0198, 80], tor: [43.6426, -79.3871, 330]};
 const CLL = {sel: [37.56, 126.98], nyc: [40.71, -74.0], dc: [38.9, -77.04], tor: [43.65, -79.38]};
 const MOFF = {}; // 자석은 실제 위치에 바로
@@ -293,7 +293,7 @@ function css() {
 #jr .env{display:grid;justify-items:center;text-align:center;gap:4px;padding:50px 0 30px}
 #jr .env img{width:min(270px,82%);transform:rotate(-4deg);filter:drop-shadow(0 8px 12px rgba(50,30,10,.25));margin-bottom:12px}
 #jr .env p{margin:0;font:25px 'Hi Melody';filter:url(#jpencil)}#jr .env span{font:300 17px 'Gaegu';color:#6a645b;margin-bottom:12px}
-#jr .jpp{border:0;background:none;padding:0;width:42px;cursor:pointer;transform:rotate(-8deg);filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}#jr .jpp img{display:block;width:100%}
+#jr .jday,#jr .jdt{cursor:pointer}#jr .jday::after,#jr .jdt::after{content:" ▾";font-size:.6em;opacity:.55}#jr #jtoc{position:fixed;inset:0;z-index:60;background:rgba(40,32,24,.38);display:flex;align-items:flex-start;justify-content:center;padding:70px 14px 20px}#jr #jtoc .tc{background:#fbf6ec;width:min(460px,100%);max-height:100%;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:14px 0 8px;transform:rotate(-.6deg);border-radius:2px}#jr #jtoc h4{margin:0 18px 8px;font:13px "Special Elite",monospace;letter-spacing:3px;color:#b8483d}#jr #jtoc .ct{margin:12px 18px 4px;font:11px "Special Elite",monospace;letter-spacing:2px;color:#8a7d6b}#jr #jtoc button{display:flex;gap:12px;align-items:baseline;width:100%;border:0;background:none;padding:9px 18px;text-align:left;cursor:pointer;border-bottom:1px dashed #e2d8c6}#jr #jtoc button:hover,#jr #jtoc button.cur{background:#f3ead9}#jr #jtoc .d{font:12px "Special Elite",monospace;letter-spacing:1px;color:#3a3530;min-width:62px}#jr #jtoc .t{font:17px/1.2 "Gaegu","Hi Melody",cursive;color:#3a3530;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#jr #jtoc .t.p{color:#a39684}#jr #jtoc .h{color:#b8483d;font-size:12px}#jr #jtoc .end .t{color:#b8483d}border:1px solid #b8483d;color:#b8483d;background:#fbf6ec;font:700 8.5px/1.05 "Courier Prime",monospace;letter-spacing:.08em;padding:4px 5px;margin-right:8px;transform:rotate(-6deg);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.18)}#jr .jpp{border:0;background:none;padding:0;width:42px;cursor:pointer;transform:rotate(-8deg);filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}#jr .jpp img{display:block;width:100%}
 #jr .ppt h2{margin:0}#jr .ppt .hint{font:300 16px 'Gaegu';color:#5a554d;margin:4px 0 14px}
 #jr .pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 8px}
 #jr .pgrid .pcell{position:relative;aspect-ratio:1;border:1.5px dashed rgba(90,80,70,.28);border-radius:50%;display:grid;place-items:center}
@@ -325,7 +325,7 @@ function css() {
  #jr .jt{padding:calc(env(safe-area-inset-top) + 8px) 14px 0;gap:6px;align-items:center}
  #jr .jx{width:40px;height:40px;background:none!important;box-shadow:none!important;font:300 26px/1 'Courier Prime',monospace;color:#3a3530;filter:none}
  #jr .jcity,#jr .jt .jb.go,#jr .jnav,#jr .jtabs{display:none!important}
- #jr .jdt{display:block;position:absolute;left:0;right:0;text-align:center;pointer-events:none;font:13px 'Special Elite',monospace;letter-spacing:2px;color:#3a3530}
+ #jr .jdt{display:block;position:absolute;left:50%;translate:-50% 0;text-align:center;cursor:pointer;padding:6px 10px;font:13px 'Special Elite',monospace;letter-spacing:2px;color:#3a3530}
  #jr .jt{position:relative}
  #jr .jdn{display:grid;place-items:center;position:absolute;width:34px;height:34px;margin-top:-3px;border:0;background:none;font:300 28px/1 'Gaegu';color:#6a5d50;z-index:2}#jr .jdn.l{left:calc(50% - 116px)}#jr .jdn.r{left:calc(50% + 82px);z-index:3}
  #jr .jbook{touch-action:pan-y}
@@ -594,6 +594,17 @@ async function openPop() {
   try { const m = await import("./popbook.js?v=2"); await m.openPopbook({DAYS, MEM, BKO, ME, members: J.members, nameOf, photoUrl, save, toast, real, onClose: () => render()}); }
   catch (e) { toast("팝업북을 못 열었어요"); }
 }
+function openToc() { /* 날짜 목록: 눌러서 그날로 바로 가기 */
+  J.el.querySelector("#jtoc")?.remove(); let last = "", rows = "";
+  DAYS.forEach((d, i) => { const dt = pdate(real(d)), es = J.members.map(m => entryOf(d, m)).filter(Boolean), ttl = es.map(e => e.title).find(Boolean);
+    const pl = (d[3] || []).map(it => it[1]).filter(x => x && !/→|\(미정/.test(x))[0] || "";
+    const cn = CNAME[d[1]] || (CITY[d[1]] ? CITY[d[1]][1] : "");
+    if (cn !== last) { rows += `<div class="ct">${e2(cn)}</div>`; last = cn; }
+    rows += `<button data-j="goday" data-i="${i}" class="${i === J.di ? "cur" : ""}"><span class="d">${MON[dt.getMonth()]} ${dt.getDate()}</span><span class="t ${ttl ? "" : "p"}">${e2(ttl || pl || "·")}</span>${es.length ? `<span class="h">♥${es.length > 1 ? "♥" : ""}</span>` : ""}</button>`; });
+  rows += `<button data-j="popbook" class="end"><span class="d">THE END</span><span class="t">엔딩 팝업북 보기</span></button>`;
+  const ov = document.createElement("div"); ov.id = "jtoc"; ov.innerHTML = `<div class="tc"><h4>DAYS</h4>${rows}</div>`;
+  ov.addEventListener("click", e => { if (e.target === ov) ov.remove(); }); J.el.appendChild(ov); ov.querySelector(".cur")?.scrollIntoView({block: "center"});
+}
 /* ── render ── */
 function render() {
   const i = J.di, m = isM(), mp = J.mp || 0, end = i >= DAYS.length;
@@ -796,7 +807,7 @@ async function openGlobe() {
     const slow = setTimeout(() => { if (gl.isConnected) gl.textContent = `아직 ${stage}… 인터넷이 느리면 조금 걸려요`; }, 12000);
     const {mountGlobe} = await import("./globe.js?v=26");
     GB = await mountGlobe(cv, {onStage: s => { stage = s; if (gl.isConnected) gl.textContent = s + "…"; },texture: IMG("globe_tex").replace(".webp", ".jpg"), cities: globeCities(), route: globeRoute(), focus: [40, -78], zoom: isM() ? .9 : .7,
-      burstUrl: BASE + "burst.js?v=20", preload: Object.keys(CITYGLB).filter(k => globeCities().some(c => c.key === k)).map(k => ({key: k, src: BASE + "models/" + CITYGLB[k]})), onPick: c => globePop(c)});
+      burstUrl: BASE + "burst.js?v=21", preload: Object.keys(CITYGLB).filter(k => globeCities().some(c => c.key === k)).map(k => ({key: k, src: BASE + "models/" + CITYGLB[k]})), onPick: c => globePop(c)});
     clearTimeout(slow); gl.remove();
   } catch (e) { ov.querySelector(".gcv").innerHTML = `<p class="gerr">지구본을 불러오지 못했어요<br><small>${e2(String(e && e.message || e)).slice(0, 160)}</small></p>`; }
   try { localStorage.setItem("jr-globe", tY()); } catch (e) {}
@@ -848,8 +859,8 @@ async function askTilt() {
 function shell() {
   const el = document.createElement("div"); el.id = "jr";
   el.innerHTML = `${FILTERS}
-  <header class="jt"><button class="jx" data-j="close" aria-label="닫기">×</button><span class="jcity"></span><button class="jdn l" data-j="prev" aria-label="이전">‹</button><span class="jdt"></span><button class="jdn r" data-j="next" aria-label="다음">›</button><span class="jsp"></span><button class="jpp hint" data-j="pp" aria-label="여행 지구본"><img src="${IMG("mg_liberty")}" alt=""><small>지구본</small></button><button class="jb go" data-j="write">일기 쓰기</button><button class="jpen" data-j="write" aria-label="일기 쓰기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3a3530" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg></button></header>
-  <nav class="jnav"><button class="jarw" data-j="prev" aria-label="이전 날">‹</button><div class="jday"></div><button class="jarw" data-j="next" aria-label="다음 날">›</button></nav>
+  <header class="jt"><button class="jx" data-j="close" aria-label="닫기">×</button><span class="jcity"></span><button class="jdn l" data-j="prev" aria-label="이전">‹</button><span class="jdt" data-j="toc"></span><button class="jdn r" data-j="next" aria-label="다음">›</button><span class="jsp"></span><button class="jend" data-j="popbook" aria-label="엔딩 팝업북 미리 보기">THE<br>END</button><button class="jpp hint" data-j="pp" aria-label="여행 지구본"><img src="${IMG("mg_liberty")}" alt=""><small>지구본</small></button><button class="jb go" data-j="write">일기 쓰기</button><button class="jpen" data-j="write" aria-label="일기 쓰기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3a3530" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg></button></header>
+  <nav class="jnav"><button class="jarw" data-j="prev" aria-label="이전 날">‹</button><div class="jday" data-j="toc" title="날짜 목록"></div><button class="jarw" data-j="next" aria-label="다음 날">›</button></nav>
   <div class="jtabs"><button data-j="mp" data-i="0"></button><button data-j="mp" data-i="1"></button></div>
   <div class="jw"><img class="prop pp" src="${IMG("compass")}" alt=""><main class="jbook"></main></div>
   <div class="ov" id="jed" role="dialog" aria-modal="true"><div class="sheet">
@@ -880,11 +891,13 @@ function shell() {
     if (a === "mp") { const k = +b.dataset.i; if (k !== (J.mp || 0)) turn(k > (J.mp || 0) ? "next" : "prev"); return; }
     if (a === "write") { if (b.closest(".jt")) { const t = DAYS.findIndex(d => real(d) === tY()); if (t >= 0 && t !== J.di) { J.di = t; render(); } } return openEditor(); }
     if (a === "pp") return openGlobe();
-    if (a === "popbook") return openPop();
+    if (a === "toc") return openToc();
+    if (a === "tocclose") return el.querySelector("#jtoc")?.remove();
+    if (a === "popbook") { el.querySelector("#jtoc")?.remove(); return openPop(); }
     if (a === "gclose") return closeGlobe();
     if (a === "doll") return pickDoll();
     if (a === "gback") { GB && GB.unburst(); el.querySelector("#jg .gpop").classList.remove("on"); el.querySelector("#jg").classList.remove("pop"); return; }
-    if (a === "goday") { el.querySelector("#jpo").classList.remove("on"); closeGlobe(); J.di = +b.dataset.i; J.mp = 0; render(); J.el.scrollTo({top: 0}); return; }
+    if (a === "goday") { el.querySelector("#jtoc")?.remove(); el.querySelector("#jpo").classList.remove("on"); closeGlobe(); J.di = +b.dataset.i; J.mp = 0; render(); J.el.scrollTo({top: 0}); return; }
     if (a === "ppclose") return el.querySelector("#jpo").classList.remove("on");
     if (a === "edclose") return el.querySelector("#jed").classList.remove("on");
     if (a === "edsave") return saveEditor();

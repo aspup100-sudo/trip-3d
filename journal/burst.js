@@ -125,7 +125,7 @@ export async function buildDiorama(TT, opt) {
   const emat = new T.MeshStandardMaterial({map: surf, roughness: .95, side: T.DoubleSide}); // 찢긴 가장자리는 하얀 종이 속살
   emat.onBeforeCompile = sh => {
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float edge; varying float vEdge;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvEdge = edge;");
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vEdge;").replace("#include <map_fragment>", "#include <map_fragment>\n if (!gl_FrontFacing) diffuseColor.rgb = vec3(.93,.89,.80);\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.97,.95,.9), smoothstep(.55, .98, vEdge));");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vEdge;").replace("#include <map_fragment>", "#include <map_fragment>\n if (!gl_FrontFacing) diffuseColor.rgb = vec3(.93,.89,.80);\n float fz = fract(sin(dot(floor(vMapUv * 1400.), vec2(12.9898, 78.233))) * 43758.5453), fe = vEdge + (fz - .5) * .38;\n if (fe > .9 && fz > .5) discard;\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.97,.95,.9), smoothstep(.42, .78, fe));");/* 찢긴 단면: 보풀처럼 들쭉날쭉한 흰 섬유 */
   };
   if (!GLOBE) { // 바닥 (구멍)
     const sh = new T.Shape(); sh.moveTo(-SZ / 2, -SZ / 2); sh.lineTo(SZ / 2, -SZ / 2); sh.lineTo(SZ / 2, SZ / 2); sh.lineTo(-SZ / 2, SZ / 2);
@@ -170,6 +170,16 @@ export async function buildDiorama(TT, opt) {
     p.needsUpdate = true; f.g.computeVertexNormals();
   }
   flaps.forEach(f => bend(f, 0));
+  const cracks = []; const CR = GLOBE ? .32 : 0; // 누른 자리에서 금이 먼저 퍼져 나감
+  if (GLOBE) { const cmat = new T.MeshBasicMaterial({color: 0x3a2e24, transparent: true, opacity: .85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2});
+    for (let i = 0; i < N; i++) { const a0 = rim[i][0], n = 26, pts = [], wob = rand() * 9;
+      for (let j = 0; j <= n; j++) { const v = j / n, R = rimAt(a0) * v, aa = a0 + (j && j < n ? (Math.sin(v * 37 + wob) * .03 + (rand() - .5) * .05) / (.25 + v) * .25 : 0); pts.push([Math.cos(aa) * R, Math.sin(aa) * R]); }
+      const pos = new Float32Array((n + 1) * 2 * 3), idx = [];
+      for (let j = 0; j <= n; j++) { const [x, z] = pts[j], [x2, z2] = pts[Math.min(n, j + 1)], [x1, z1] = pts[Math.max(0, j - 1)]; let dx = x2 - x1, dz = z2 - z1; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; const w = .0045 * (1.2 - j / n * .6);
+        for (let s2 = 0; s2 < 2; s2++) { const sg = s2 ? 1 : -1, X = x - dz * w * sg, Z = z + dx * w * sg; pos.set([X, .0055 - cv(X, Z), Z], (j * 2 + s2) * 3); }
+        if (j < n) idx.push(j * 2, j * 2 + 1, j * 2 + 2, j * 2 + 1, j * 2 + 3, j * 2 + 2); }
+      const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(pos, 3)); g.setIndex(idx); g.setDrawRange(0, 0);
+      const m = new T.Mesh(g, cmat); m.renderOrder = 3; S.add(m); cracks.push({m, g, n, d: rand() * .08}); } }
   let center; { const sh = new T.Shape(); for (let k = 0; k <= 90; k++) { const a = k / 90 * Math.PI * 2, r = rimAt(a) * (1 - FL) + .01; k ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
     const g = new T.ShapeGeometry(sh, 4); g.rotateX(-Math.PI / 2); const p = g.attributes.position, u = new Float32Array(p.count * 2); for (let k = 0; k < p.count; k++) { const [a, b] = uv(p.getX(k), p.getZ(k)); u[k * 2] = a; u[k * 2 + 1] = b; }
     for (let k = 0; k < p.count; k++) p.setY(k, p.getY(k) - cv(p.getX(k), p.getZ(k)));
@@ -265,15 +275,16 @@ export async function buildDiorama(TT, opt) {
     const bm = new T.MeshStandardMaterial({color: 0xf1e9d8, roughness: .9, side: T.DoubleSide, emissive: 0x3a352c});
     for (let k = 0; k < 22; k++) { const a = rand() * Math.PI * 2, r = R0 * (.75 + rand() * .3), s = .4 + rand() * .7;
       const m = new T.Mesh(bg, bm); m.scale.setScalar(s); m.visible = false; S.add(m);
-      bits.push({m, x: Math.cos(a) * r, z: Math.sin(a) * r, vx: Math.cos(a) * (.4 + rand() * .9), vz: Math.sin(a) * (.4 + rand() * .9), vy: 1.4 + rand() * 1.8, t0: .15 + rand() * .45, sp: [rand() * 9, rand() * 9, rand() * 9]}); } }
+      bits.push({m, x: Math.cos(a) * r, z: Math.sin(a) * r, vx: Math.cos(a) * (.4 + rand() * .9), vz: Math.sin(a) * (.4 + rand() * .9), vy: 1.4 + rand() * 1.8, t0: .15 + (GLOBE ? .32 : 0) + rand() * .45, sp: [rand() * 9, rand() * 9, rand() * 9]}); } }
   const TEAR = 1.1, RISE = [.9, 2.0], GROW = [1.4, 3.4], TOP = GLOBE ? (city ? .07 : .03) : 0;
   function tick(t) {
-    if (GLOBE) { const o = clamp01((t - .35) / .4) * .92 * (city ? 1 - clamp01((t - 1.95) / .25) : 1); pit.visible = o > .01; pit.material.opacity = o; if (AO) AO.material.opacity = clamp01((t - 1.6) / 1.2); }
-    if (t < TEAR + .2) flaps.forEach(f => bend(f, clamp01(t / TEAR)));
+    if (GLOBE) { const o = clamp01((t - .35 - CR) / .4) * .92 * (city ? 1 - clamp01((t - 1.95) / .25) : 1); pit.visible = o > .01; pit.material.opacity = o; if (AO) AO.material.opacity = clamp01((t - 1.6) / 1.2); }
+    for (const c of cracks) { const k = clamp01((t - c.d) / (CR - .04)); c.g.setDrawRange(0, Math.floor(c.n * k * k * (3 - 2 * k)) * 6); c.m.visible = t < CR + .35; c.m.material.opacity = .85 * (1 - clamp01((t - CR) / .3)); }
+    if (t < TEAR + CR + .2) flaps.forEach(f => bend(f, clamp01((t - CR) / TEAR)));
     for (const q of bits) { const u = t - q.t0; if (u < 0 || u > 2.2) { q.m.visible = false; continue; } q.m.visible = true;
       let y = q.vy * u - 2.6 * u * u; const X = q.x + q.vx * u, Z = q.z + q.vz * u, gnd = .004 - cv(X, Z); if (y < gnd) y = gnd;
       q.m.position.set(X, Math.max(gnd, y), Z); const sp = y > gnd + .01 ? u * 7 : 1.4; q.m.rotation.set(q.sp[0] + sp, q.sp[1] + sp * .7, y > gnd + .01 ? q.sp[2] + sp * 1.3 : 0); if (y <= gnd + .001) q.m.rotation.x = 0; }
-    if (center.visible) { const k = clamp01(t / (GLOBE ? .45 : TEAR * .8)); center.position.y = .003 - k * k * 1.2; center.rotation.z = k * .5; center.material.opacity = 1 - k; if (k >= 1) center.visible = false; }
+    if (center.visible) { const k = clamp01((t - CR) / (GLOBE ? .45 : TEAR * .8)); center.position.y = .003 - k * k * 1.2 - (GLOBE ? Math.min(1, t / CR) * .004 : 0); center.rotation.z = k * .5; center.material.opacity = 1 - k; if (k >= 1) center.visible = false; }
     const rk = ease.back(clamp01((t - RISE[0]) / (RISE[1] - RISE[0]))); plat.position.y = -1.3 + rk * (1.3 + TOP); plat.visible = rk > 0;
     if (city && t < GROW[1] + .6) { const k = ease.back(clamp01((t - (GLOBE ? 2.0 : GROW[0])) / 1.1)); city.scale.set(1, Math.max(.0001, k) * (GLOBE ? (opt.vex || 1.6) : 1), 1); } // 건물을 위로 길쭉하게
     lastT = t;

@@ -415,6 +415,7 @@ function css() {
 #jr .jg.pop .gopen{display:none}
 #jr .jg .gpop{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);width:auto;margin:0;z-index:3}
 #jr .gph{display:flex;justify-content:space-between;align-items:center}
+#jr .gsum{font:16px "Hi Melody";color:#3a3530;padding:2px 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}#jr .gsum small{font:11px "Gowun Batang",serif;color:#8a7d6b}#jr .ov.lb{flex-direction:column;align-items:center;justify-content:center}#jr .ov.lb.on{display:flex}#jr .ov.lb img{max-height:calc(100dvh - 150px);margin:0 auto}#jr .lb .lbgo{margin-top:14px;border:0;background:#fbf6ec;color:#3a3530;font:17px "Hi Melody";padding:9px 18px;border-radius:2px;box-shadow:0 3px 8px rgba(0,0,0,.35);cursor:pointer;transform:rotate(-1deg)}#jr .lb .lbgo[hidden]{display:none}
 #jr .popb{display:block;margin:18px auto 0;border:0;background:#2b2621;color:#f3e6c8;font:13px 'Gowun Batang',serif;padding:10px 16px;border-radius:20px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 #jr .gback{border:0;background:none;font:12px 'Gowun Batang',serif;color:#6a645b;min-height:36px;padding:0 4px;cursor:pointer;letter-spacing:0}
 #jr .gl2{max-height:24vh}
@@ -848,9 +849,9 @@ function globePop(c) {
     return `<button class="grow${es.length || ph ? "" : " no"}" data-j="goday" data-i="${i}"><b>${MON[dt.getMonth()]} ${dt.getDate()}</b>${th}<span>${es.length ? e2(t || "일기 있음") : ph ? "사진만 붙어 있어" : pl ? e2(pl) + " 예정" : "아직 비어 있어"}</span>${es.length ? "<i>♡</i>" : ""}</button>`; }).join("");
   const img = BURST[c] || COVER[c], p = J.el.querySelector("#jg .gpop");
   const g3 = !!(MAPS[c] && GB && GB.burst);
-  p.innerHTML = `${!g3 && img ? `<div class="gbur" style="background-image:url(${IMG(img)});clip-path:${tornCP("gb" + c)}"></div>` : ""}<div class="gph" style="color:${CC[c]}"><span>${e2(CLAB[c] || c)}</span><button class="gback" data-j="doll">${DOLLURL ? "인형 바꾸기" : "우리 인형 붙이기"}</button><button class="gback" data-j="gback">← 지구본</button></div><div class="gl2">${rows}</div>${OSMC.has(c) ? `<p class="osm">건물 지도 © OpenStreetMap contributors</p>` : ""}`; fillPhotos(p); p.classList.remove("on"); void p.offsetWidth; const showP = () => { p.classList.add("on"); J.el.querySelector("#jg").classList.add("pop"); }; if (g3) { const t0 = Date.now(), w = () => { if (!J || !GB) return; if (GB.bursting || Date.now() - t0 > 6000) setTimeout(showP, 900); else setTimeout(w, 120); }; w(); } else showP(); // 도시로 다 날아간 뒤에 목록 띄우기
+  p.innerHTML = `${!g3 && img ? `<div class="gbur" style="background-image:url(${IMG(img)});clip-path:${tornCP("gb" + c)}"></div>` : ""}<div class="gph" style="color:${CC[c]}"><span>${e2(CLAB[c] || c)}</span><button class="gback" data-j="doll">${DOLLURL ? "인형 바꾸기" : "우리 인형 붙이기"}</button><button class="gback" data-j="gback">← 지구본</button></div>${g3 ? `<div class="gsum">일기 ${idx.filter(i => J.members.some(m => entryOf(DD()[i], m))).length}일 · 사진 ${(MEM || []).filter(m => idx.some(i => DD()[i][0] === m.day)).length}장<small>사진을 누르면 크게 볼 수 있어요</small></div>` : `<div class="gl2">${rows}</div>`}${OSMC.has(c) ? `<p class="osm">건물 지도 © OpenStreetMap contributors</p>` : ""}`; fillPhotos(p); p.classList.remove("on"); void p.offsetWidth; const showP = () => { p.classList.add("on"); J.el.querySelector("#jg").classList.add("pop"); }; if (g3) { const t0 = Date.now(), w = () => { if (!J || !GB) return; if (GB.bursting || Date.now() - t0 > 6000) setTimeout(showP, 900); else setTimeout(w, 120); }; w(); } else showP(); // 도시로 다 날아간 뒤에 목록 띄우기
   if (g3) (async () => { let pols = []; try { pols = (await Promise.all(cityPhotos(c).map(async q => ({...q, url: await (J.urls[q.path] || (J.urls[q.path] = photoUrl(q.path).catch(() => "")))})))).filter(q => q.url); } catch (e) {}
-    const onPhoto = q => { const lb = J.el.querySelector("#jlb"); lb.querySelector("img").src = q.url; lb.dataset.t = Date.now(); lb.classList.add("on"); sfx("tap"); };
+    const onPhoto = q => { const lb = J.el.querySelector("#jlb"); lb.querySelector("img").src = q.url; lb.dataset.t = Date.now(); { const bt = lb.querySelector(".lbgo"), i = DD().findIndex(d => d[0] === q.day), dt = i >= 0 ? pdate(real(DD()[i])) : null; bt.hidden = i < 0; if (dt) { bt.dataset.i = i; bt.textContent = `${dt.getMonth() + 1}월 ${dt.getDate()}일 일기 보기 →`; } } lb.classList.add("on"); sfx("tap"); };
     GB && GB.burst(CLL[c][0], CLL[c][1], {city: c, map: IMG(MAPS[c]), img: IMG, seed: hash(c) % 9999 + 7, cityModel: CITYGLB[c] ? BASE + "models/" + CITYGLB[c] : "", models: (MODELS[c] || []).map(m => ({...m, url: BASE + "models/" + m.file})), doll: DOLLURL || "", vex: {nyc: 1.4, dc: 2.6, tor: 1.0}[c] || 2, props: (PROPS[c] || []).map(p => ({...p, src: IMG(p.img)})), labels: LABELS[c] || null, mprops: (SPOTS[c] ? cityProps(c) : MPROPS[c] || []).map(p => ({...p, src: IMG(p.img)})), pols, onPhoto}); })();
 }
 /* ── 우리 둘 종이 인형 (사진은 우리 저장소에만, 깃허브엔 안 올림) ── */
@@ -958,11 +959,11 @@ function shell() {
     <div class="acts"><button class="jb" data-j="noclose">닫기</button><button class="jb go" data-j="nosave">붙이기</button></div></div></div>
   <div class="jg" id="jg" role="dialog" aria-modal="true" aria-label="여행 지구본"><div class="gtop"><button class="gx" data-j="gclose" aria-label="닫기">×</button><b>OUR TRIP</b><span class="gd"></span></div><div class="gcv"></div><p class="ghint">손가락으로 돌려보세요 · 자석을 누르면 그 도시 일기로</p><div class="gpop"></div><button class="jb go gopen" data-j="gclose">오늘 페이지 펼치기</button></div>
   <div class="ov" id="jpo" role="dialog" aria-modal="true"><div class="sheet ppt"></div></div>
-  <div class="ov lb" id="jlb" data-j="lbclose"><img alt=""></div>`;
+  <div class="ov lb" id="jlb" data-j="lbclose"><img alt=""><button class="lbgo" data-j="goday" hidden></button></div>`;
   el.addEventListener("click", async ev => {
     if (ev.target.closest(".cov.big")) { if (G) G.b = null; else askTilt(); return; }
     const b = ev.target.closest("[data-j],[data-zoom]"); if (!b) return;
-    if (b.dataset.zoom) { const u = await (J.urls[b.dataset.zoom] || photoUrl(b.dataset.zoom)); el.querySelector("#jlb img").src = u; el.querySelector("#jlb").classList.add("on"); return; }
+    if (b.dataset.zoom) { el.querySelector("#jlb .lbgo").hidden = true; const u = await (J.urls[b.dataset.zoom] || photoUrl(b.dataset.zoom)); el.querySelector("#jlb img").src = u; el.querySelector("#jlb").classList.add("on"); return; }
     const a = b.dataset.j;
     if (a === "close") return close();
     if (a === "prev" || a === "next") return turn(a);
@@ -979,7 +980,7 @@ function shell() {
     if (a === "gclose") return closeGlobe();
     if (a === "doll") return pickDoll();
     if (a === "gback") { GB && GB.unburst(); el.querySelector("#jg .gpop").classList.remove("on"); el.querySelector("#jg").classList.remove("pop"); return; }
-    if (a === "goday") { if (el.querySelector("#jtoc.full")) sfx("flip"); el.querySelector("#jtoc")?.remove(); el.querySelector("#jpo").classList.remove("on"); closeGlobe(); J.di = +b.dataset.i; J.mp = 0; render(); J.el.scrollTo({top: 0}); return; }
+    if (a === "goday") { if (el.querySelector("#jtoc.full")) sfx("flip"); el.querySelector("#jlb").classList.remove("on"); el.querySelector("#jtoc")?.remove(); el.querySelector("#jpo").classList.remove("on"); closeGlobe(); J.di = +b.dataset.i; J.mp = 0; render(); J.el.scrollTo({top: 0}); return; }
     if (a === "ppclose") return el.querySelector("#jpo").classList.remove("on");
     if (a === "edclose") return el.querySelector("#jed").classList.remove("on");
     if (a === "edsave") return saveEditor();

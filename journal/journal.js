@@ -55,9 +55,9 @@ const SPOTS = {
   {img: "sg_whitehouse", mx: 0.303, mz: -0.089, my: -0.023, h: 0.34, ry: -0.3, always: 1}
  ],
  tor: [
-  {img: "sg_torsign", mx: -0.062, mz: 0.347, my: -0.192, h: 0.24, ry: 0.2, always: 1},
-  {img: "sg_niagara", mx: 0.376, mz: -0.018, my: -0.193, h: 0.34, ry: -0.3, kw: ["나이아가라", "niagara"]},
-  {img: "sg_hockey", mx: -0.303, mz: 0.089, my: -0.191, h: 0.32, ry: 0.3, kw: ["nhl", "하키", "메이플리프스", "플라이어스", "hockey"]}
+  {img: "sg_torsign", mx: -0.006, mz: 0.43, my: -.313, h: 0.3, ry: 0.2, always: 1},
+  {img: "sg_niagara", mx: 0.376, mz: -0.018, my: -.313, h: 0.34, ry: -0.3, kw: ["나이아가라", "niagara"]},
+  {img: "sg_hockey", mx: -0.303, mz: 0.089, my: -.313, h: 0.32, ry: 0.3, kw: ["nhl", "하키", "메이플리프스", "플라이어스", "hockey"]}
  ]
 };
 function cityProps(c) { /* 일기에 나온 곳·일기 쓴 날의 일정 → 진짜 입간판, 다음 1~2일 일정 → 흐린 그림자 */
@@ -763,7 +763,7 @@ function globePop(c) {
   const img = BURST[c] || COVER[c], p = J.el.querySelector("#jg .gpop");
   const g3 = !!(MAPS[c] && GB && GB.burst);
   p.innerHTML = `${!g3 && img ? `<div class="gbur" style="background-image:url(${IMG(img)});clip-path:${tornCP("gb" + c)}"></div>` : ""}<div class="gph" style="color:${CC[c]}"><span>${e2(CLAB[c] || c)}</span><button class="gback" data-j="doll">${DOLLURL ? "인형 바꾸기" : "우리 인형 붙이기"}</button><button class="gback" data-j="gback">← 지구본</button></div><div class="gl2">${rows}</div>${OSMC.has(c) ? `<p class="osm">건물 지도 © OpenStreetMap contributors</p>` : ""}`; fillPhotos(p); p.classList.remove("on"); void p.offsetWidth; const showP = () => { p.classList.add("on"); J.el.querySelector("#jg").classList.add("pop"); }; if (g3) { const t0 = Date.now(), w = () => { if (!J || !GB) return; if (GB.bursting || Date.now() - t0 > 6000) setTimeout(showP, 900); else setTimeout(w, 120); }; w(); } else showP(); // 도시로 다 날아간 뒤에 목록 띄우기
-  if (g3) GB.burst(CLL[c][0], CLL[c][1], {city: c, map: IMG(MAPS[c]), img: IMG, seed: hash(c) % 9999 + 7, cityModel: CITYGLB[c] ? BASE + "models/" + CITYGLB[c] : "", models: (MODELS[c] || []).map(m => ({...m, url: BASE + "models/" + m.file})), doll: DOLLURL || "", vex: {nyc: 1.4, dc: 2.6, tor: 1.9}[c] || 2, props: (PROPS[c] || []).map(p => ({...p, src: IMG(p.img)})), labels: LABELS[c] || null, mprops: (SPOTS[c] ? cityProps(c) : MPROPS[c] || []).map(p => ({...p, src: IMG(p.img)}))});
+  if (g3) GB.burst(CLL[c][0], CLL[c][1], {city: c, map: IMG(MAPS[c]), img: IMG, seed: hash(c) % 9999 + 7, cityModel: CITYGLB[c] ? BASE + "models/" + CITYGLB[c] : "", models: (MODELS[c] || []).map(m => ({...m, url: BASE + "models/" + m.file})), doll: DOLLURL || "", vex: {nyc: 1.4, dc: 2.6, tor: 1.0}[c] || 2, props: (PROPS[c] || []).map(p => ({...p, src: IMG(p.img)})), labels: LABELS[c] || null, mprops: (SPOTS[c] ? cityProps(c) : MPROPS[c] || []).map(p => ({...p, src: IMG(p.img)}))});
 }
 /* ── 우리 둘 종이 인형 (사진은 우리 저장소에만, 깃허브엔 안 올림) ── */
 let DOLLURL = "";

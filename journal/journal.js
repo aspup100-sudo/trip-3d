@@ -634,8 +634,8 @@ function openToc() { /* 날짜 목록: 눌러서 그날로 바로 가기 */
     if (cn !== last) { rows += `<div class="ct">${e2(cn)}</div>`; last = cn; }
     rows += `<button data-j="goday" data-i="${i}" class="${i === J.di ? "cur" : ""}"><span class="d">${MON[dt.getMonth()]} ${dt.getDate()}</span><span class="t ${ttl ? "" : "p"}">${e2(ttl || pl || "·")}</span>${es.length ? `<span class="h">♥${es.length > 1 ? "♥" : ""}</span>` : ""}</button>`; });
   rows += `<button data-j="popbook" class="end"><span class="d">THE END</span><span class="t">엔딩 팝업북 보기</span></button>`;
-  rows += `<button data-j="shelf" class="end"><span class="d">SHELF</span><span class="t">우리 여행 책장 ›</span></button>`;
-  const ov = document.createElement("div"); ov.id = "jtoc"; ov.innerHTML = `<div class="tc"><h4>DAYS<button class="shb" data-j="shelf">우리 여행 책장 ›</button></h4>${rows}</div>`;
+
+  const ov = document.createElement("div"); ov.id = "jtoc"; ov.innerHTML = `<div class="tc"><h4>DAYS${trips().length > 1 ? `<button class="shb" data-j="shelf">우리 여행 책장 ›</button>` : ""}</h4>${rows}</div>`;
   ov.addEventListener("click", e => { if (e.target === ov) ov.remove(); }); J.el.appendChild(ov); ov.querySelector(".cur")?.scrollIntoView({block: "center"});
 }
 let ACX = null; /* 작은 효과음: 책장 넘김, 표지 열림, 자석 탁 */
@@ -809,8 +809,8 @@ async function upload(files) {
 
 /* ── 3D 지구본 ── */
 let GB = null;
-function globeCities() { /* 지금 펼친 여행 + 책장의 다른 여행 도시도 지구본에 */
-  const cs = [...new Set([...DD().map(d => d[1]), ...trips().flatMap(t => t.codes.days.map(d => d[1]))])].filter(c => CLL[c] && c !== "sel");
+function globeCities() { /* 지구본은 지금 펼친 여행의 도시만 (다른 여행은 책장에서) */
+  const cs = [...new Set(DD().map(d => d[1]))].filter(c => CLL[c] && c !== "sel");
   return cs.map(c => { const idx = DD().map((d, i) => d[1] === c ? i : -1).filter(i => i >= 0), on = idx.some(i => J.members.some(m => entryOf(DD()[i], m)));
     return {key: c, lat: CLL[c][0], lng: CLL[c][1], mlat: (MOFF[c] || CLL[c])[0], mlng: (MOFF[c] || CLL[c])[1], img: MAG[c] ? IMG(MAG[c][0]) : "", on, color: CC[c], h: .14}; });
 }
@@ -861,9 +861,10 @@ async function openGlobe() {
     const cv = ov.querySelector(".gcv"); cv.innerHTML = `<p class="gload">지구본 펼치는 중…</p>`; const gl = cv.querySelector(".gload"); let stage = "파일 받는 중";
     const slow = setTimeout(() => { if (gl.isConnected) gl.textContent = `아직 ${stage}… 인터넷이 느리면 조금 걸려요`; }, 12000);
     const {mountGlobe} = await import("./globe.js?v=26");
-    GB = await mountGlobe(cv, {onStage: s => { stage = s; if (gl.isConnected) gl.textContent = s + "…"; },texture: IMG("globe_tex").replace(".webp", ".jpg"), cities: globeCities(), route: globeRoute(), focus: [40, -78], zoom: isM() ? .9 : .7,
+    GB = await mountGlobe(cv, {onStage: s => { stage = s; if (gl.isConnected) gl.textContent = s + "…"; },texture: IMG("globe_tex").replace(".webp", ".jpg"), cities: globeCities(), route: globeRoute(), focus: (() => { const g = globeCities(); return g.length ? [g.reduce((t, c) => t + c.lat, 0) / g.length, g.reduce((t, c) => t + c.lng, 0) / g.length] : [40, -78]; })(), zoom: isM() ? .9 : .7,
       burstUrl: BASE + "burst.js?v=22", preload: Object.keys(CITYGLB).filter(k => globeCities().some(c => c.key === k)).map(k => ({key: k, src: BASE + "models/" + CITYGLB[k]})), onPick: c => globePop(c)});
     clearTimeout(slow); gl.remove();
+    { const g = globeCities(); if (g.length === 1) setTimeout(() => { if (GB && ov.classList.contains("on")) globePop(g[0].key); }, 700); } /* 도시가 하나뿐인 여행은 바로 그 도시로 내려가기 */
   } catch (e) { ov.querySelector(".gcv").innerHTML = `<p class="gerr">지구본을 불러오지 못했어요<br><small>${e2(String(e && e.message || e)).slice(0, 160)}</small></p>`; }
   try { localStorage.setItem("jr-globe", tY()); } catch (e) {}
 }

@@ -110,7 +110,7 @@ function css() {
   l.href = "https://fonts.googleapis.com/css2?family=Hi+Melody&family=Gaegu:wght@300;400;700&family=Special+Elite&family=Gowun+Batang&display=swap"; document.head.append(l);
   const s = document.createElement("style"); s.id = "jr-css";
   s.textContent = `
-#jr{position:fixed;inset:0;z-index:80;overflow:auto;-webkit-overflow-scrolling:touch;color:#222226;font-family:'Hi Melody',cursive;--lead:#222226;
+#jr{position:fixed;inset:0;bottom:calc(0px - var(--gap, 0px));z-index:80;overflow:auto;-webkit-overflow-scrolling:touch;color:#222226;font-family:'Hi Melody',cursive;--lead:#222226;
  background:linear-gradient(rgba(0,0,0,.04),rgba(0,0,0,.04)),url(${IMG("desk").replace(".webp",".jpg")}) center/cover fixed #b88a5f;opacity:0;transition:opacity .25s}
 #jr.on{opacity:1}
 #jr *{box-sizing:border-box;min-width:0}
@@ -244,7 +244,7 @@ function css() {
  #jr .jnav{margin:4px auto 14px}#jr .jday{white-space:nowrap;font-size:19px;padding:10px 12px 7px}#jr .pp,#jr .pc{display:none}
  #jr .emp{min-height:240px}#jr .ttl{font-size:34px}#jr .jday{font-size:22px;min-width:0}#jr .pc{display:none}
 }
-#jr .ov{position:fixed;inset:0;z-index:90;background:rgba(28,20,14,.6);display:none;place-items:center;padding:16px;overflow:auto}#jr .ov{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}#jr #jed{place-items:start center;padding-top:calc(env(safe-area-inset-top) + 16px);padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}#jr:has(.ov.on),#jr:has(#jtoc.full){overflow:hidden}
+#jr .ov{position:fixed;inset:0;bottom:calc(0px - var(--gap, 0px));z-index:90;background:rgba(28,20,14,.6);display:none;place-items:center;padding:16px;overflow:auto}#jr .ov{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}#jr #jed{place-items:start center;padding-top:calc(env(safe-area-inset-top) + 16px);padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}#jr:has(.ov.on),#jr:has(#jtoc.full){overflow:hidden}
 #jr .ov.on{display:grid}
 #jr .sheet{background:url(${IMG("pageL")}) center/100% 100%;width:min(600px,100%);padding:30px 30px 24px;filter:drop-shadow(0 20px 24px rgba(0,0,0,.45));max-height:calc(100dvh - 32px);overflow:auto}
 #jr .sheet h2{margin:0 0 10px;font:400 34px/1 'Hi Melody';filter:url(#jpencil)}
@@ -524,9 +524,11 @@ function mapHTML(city, list, seed, opt = {}) { // list: [{ll:[lat,lng], name, zo
   const gv = geoView(city, list.map(p => p.ll), seed);
   if (gv) { const ok = gv.xy.map(([x, y]) => x > -2 && x < 102 && y > -2 && y < 64); list = list.filter((_, k) => ok[k]); gv.xy = gv.xy.filter((_, k) => ok[k]); } /* 지도 밖(공항 등)은 빼기 */
   const xy = gv ? gv.xy : project(list.map(p => p.ll)), d = curve(xy), id = "jm" + hash(seed);
+  const placed = []; /* 이름표끼리 겹치면 뒤엣것은 빼기 */
   const marks = list.map((p, k) => {
     const [x, y] = xy[k], l = x.toFixed(1) + "%", t = (y / 62 * 100).toFixed(1) + "%", dl = (0.25 + (xy.length > 1 ? k / (xy.length - 1) : 0) * 1.5).toFixed(2) + "s";
-    const lab = opt.nolabel || k > 4 ? "" : `<span class="mlab${x > 66 || (x > 30 && k % 2) ? " lf" : ""}" style="left:${l};top:${t};--d:${dl}">${e2(String(p.name).slice(0, 10))}</span>`;
+    const crowd = placed.some(([px, py]) => Math.abs(px - x) < 26 && Math.abs(py - y) < 7); if (!crowd && !opt.nolabel && k <= 4) placed.push([x, y]);
+    const lab = opt.nolabel || k > 4 || crowd ? "" : `<span class="mlab${x > 66 || (x > 30 && k % 2) ? " lf" : ""}" style="left:${l};top:${t};--d:${dl}">${e2(String(p.name).slice(0, 10))}</span>`;
     return (p.zoom ? `<button class="pin" data-zoom="${e2(p.zoom)}" style="left:${l};top:${t};--d:${dl}" aria-label="${e2(p.name)} 사진 보기"></button>` : `<span class="hm" style="left:${l};top:${t};--d:${dl}">${HEART}</span>`) + lab;
   }).join("");
   return `<div class="tmap${opt.small ? " sm" : ""}" style="--r:${((rnd(seed, "mr") - .5) * 3).toFixed(1)}deg">

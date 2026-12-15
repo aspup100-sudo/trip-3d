@@ -10,12 +10,38 @@ circ = Point(0, 0).buffer(Rm, 128)
 def num(v):
     try: return float(str(v).replace('m','').replace(',','.').split(';')[0].strip())
     except: return None
-V, F, C, UV = [], [], [], []
+V, F, C, UV, M = [], [], [], [], []
 SOLID = (0.5, 0.06)
-def add(verts, faces, col, uv=None):
-    o = sum(len(v) for v in V); V.append(np.asarray(verts, float)); F.append(np.asarray(faces) + o); C.append(np.tile(col, (len(verts), 1)))
+def add(verts, faces, col, uv=None, mat=0):
+    o = sum(len(v) for v in V); V.append(np.asarray(verts, float)); F.append(np.asarray(faces) + o); C.append(np.tile(col, (len(verts), 1))); M.append(np.full(len(faces), mat))
     UV.append(np.asarray(uv, float) if uv is not None else np.tile(SOLID, (len(verts), 1)))
 BAY, FLR = 4.2, 3.8
+# 재료: 0 단색(지붕·땅), 1 유리 커튼월, 2 벽돌, 3 석재(라임스톤), 4 콘크리트
+NAMED = {'black': (60, 60, 64), 'white': (236, 234, 228), 'grey': (150, 150, 150), 'gray': (150, 150, 150), 'brown': (130, 90, 60), 'red': (160, 70, 55), 'beige': (214, 198, 170), 'yellow': (220, 196, 120), 'tan': (200, 170, 130), 'silver': (190, 194, 200), 'blue': (90, 120, 160)}
+def colour(v):
+    if not v: return None
+    v = str(v).strip().lower()
+    if v.startswith('#') and len(v) == 7: return np.array([int(v[i:i + 2], 16) for i in (1, 3, 5)], float)
+    return np.array(NAMED[v], float) if v in NAMED else None
+GLASS = np.array([[96, 132, 160], [78, 112, 128], [120, 140, 150], [70, 96, 120], [138, 150, 140], [104, 120, 140]], float)
+BRICK = np.array([[164, 88, 66], [140, 80, 62], [178, 112, 80], [120, 72, 58], [190, 140, 104], [150, 100, 76]], float)
+STONE = np.array([[226, 212, 186], [212, 196, 168], [232, 224, 206], [200, 188, 166]], float)
+CONC = np.array([[200, 198, 192], [182, 180, 176], [214, 210, 200]], float)
+ROOF = np.array([[132, 130, 124], [150, 146, 136], [112, 112, 108], [168, 162, 150]], float)
+def pickmat(h, info, n):
+    r = (n * 2654435761 % 1000) / 1000; m = (info.get('m') or '').lower(); y = info.get('y') or 0
+    if m == 'glass' or m == 'metal': mat = 1
+    elif m == 'brick': mat = 2
+    elif m in ('stone', 'marble', 'limestone'): mat = 3
+    elif m in ('concrete', 'plaster'): mat = 4
+    elif h > 120: mat = 1 if (y == 0 and r < .6) or y >= 1965 else 3
+    elif h > 35: mat = [2, 3, 4, 1][int(r * 4)] if y == 0 else (2 if y < 1940 and r < .5 else 3 if y < 1960 else 4 if r < .5 else 1)
+    else: mat = 2 if r < .68 else 3 if r < .88 else 4
+    pal = {1: GLASS, 2: BRICK, 3: STONE, 4: CONC}[mat]
+    col = colour(info.get('c'))
+    if col is None: col = pal[int(r * 997) % len(pal)]
+    rc = colour(info.get('rc')); rcol = rc if rc is not None else ROOF[int(r * 613) % len(ROOF)]
+    return mat, col, rcol
 def wallquads(r, y0, y1):
     vv, ff, uu = [], [], []; n = len(r); acc = 0.
     for i in range(n):
@@ -46,44 +72,33 @@ for f in json.load(open(src))['features']:
         P = P.simplify(tol, preserve_topology=True)
         for Q in (P.geoms if hasattr(P, 'geoms') else [P]):
             if Q.geom_type != 'Polygon' or Q.area < minA: continue
-            ITEMS.append((Q, h, mh))
+            ITEMS.append((Q, h, mh, {'c': p.get('building:colour'), 'm': p.get('building:material'), 'rc': p.get('roof:colour'), 'y': num(p.get('start_date')), 't': p.get('building')}))
 # 랜드마크는 지도 데이터 대신 손으로 단 모양 (계단처럼 좁아지는 층 + 첨탑)
 LM = {'esb': (40.74844, -73.98566, 29), 'chrysler': (40.75162, -73.97545, 29)}
 def lmxy(k): la, lo, _ = LM[k]; return ((lo - lon0) * kx, (la - lat0) * ky)
 LMS = [k for k in LM if math.hypot(*lmxy(k)) < Rm - 60]
-ITEMS = [(Q, h, mh) for Q, h, mh in ITEMS if not any(Q.distance(Point(*lmxy(k))) < 25 and h > 120 for k in LMS)]
-from collections import defaultdict
-B = defaultdict(list); OUT = []
-for Q, h, mh in ITEMS:
-    if h < 90 and mh == 0: B[round(h / 9)].append(Q)   # 낮은 건물은 같은 높이끼리 붙여서 블록으로
-    else: OUT.append((Q, h, mh))
-for k, qs in B.items():
-    U = unary_union([q.buffer(.6) for q in qs]).buffer(-.6).simplify(tol * 1.8)
-    for Q in (U.geoms if hasattr(U, 'geoms') else [U]):
-        if Q.geom_type == 'Polygon' and Q.area >= minA: OUT.append((Q, max(k * 9, 6), 0))
-for Q, h, mh in OUT:
+ITEMS = [it for it in ITEMS if not any(it[0].distance(Point(*lmxy(k))) < 25 and it[1] > 120 for k in LMS)]
+OUT = ITEMS  # 건물 하나하나 따로 (재료·색 정보 살리려고)
+for Q, h, mh, info in OUT:
         if True:
             rings = [np.array(Q.exterior.coords)[:-1]] + [np.array(r.coords)[:-1] for r in Q.interiors]
             pts = np.vstack(rings); ends = np.cumsum([len(r) for r in rings])
             tri = ec.triangulate_float64(pts, ends.astype(np.uint32)).reshape(-1, 3)
-            rr = (nb * 2654435761 % 1000) / 1000
-            PAST = np.array([[214,150,118],[178,198,166],[160,190,212],[232,198,138],[210,168,176],[196,178,150]], float)
-            col = PAST[nb % len(PAST)] if rr < .38 else PAL[nb % len(PAL)]   # 3분의 1은 파스텔: 장난감 도시처럼
-            if h > 250: col = np.array([236, 222, 190.])   # 초고층(엠파이어 스테이트 등)은 따뜻한 상아색
+            mat, col, rcol = pickmat(h, info, nb)
             roof = np.c_[pts[:, 0], np.full(len(pts), h), -pts[:, 1]]
-            add(roof, tri, col * 1.02)
+            add(roof, tri, rcol, mat=0)
             for r in rings:
                 vv, ff, uu = wallquads(r, mh, h)
-                o = sum(len(v) for v in V); vv = np.asarray(vv, float); V.append(vv); F.append(np.asarray(ff) + o); UV.append(np.asarray(uu, float))
+                o = sum(len(v) for v in V); vv = np.asarray(vv, float); V.append(vv); F.append(np.asarray(ff) + o); UV.append(np.asarray(uu, float)); M.append(np.full(len(ff), mat))
                 # 벽 아래쪽은 어둡게(골목 그늘), 위로 갈수록 밝게 → 깊이감
-                t = np.clip(vv[:, 1] / 60.0, 0, 1) ** .6; sh = .52 + .48 * t
+                t = np.clip(vv[:, 1] / 60.0, 0, 1) ** .6; sh = (.6 if mat == 1 else .5) + (.4 if mat == 1 else .5) * t
                 C.append(col[None, :] * sh[:, None])
             nb += 1; hs.append(h)
 def box(cx, cy, w, d, y0, y1, rot, col):
     c, s_ = math.cos(math.radians(rot)), math.sin(math.radians(rot)); pts = []
     for (u, v) in [(-w/2, -d/2), (w/2, -d/2), (w/2, d/2), (-w/2, d/2)]: pts.append((cx + u * c - v * s_, cy + u * s_ + v * c))
     vv, ff, uu = wallquads(pts, y0, y1)
-    add(vv, ff, col, uu)
+    add(vv, ff, col, uu, mat=3)
     add([[p[0], y1, -p[1]] for p in pts], [[0, 1, 2], [0, 2, 3]], col * 1.03)
     add([[p[0], y1, -p[1]] for p in pts], [[0, 2, 1], [0, 3, 2]], col * 1.03)
 def spire(cx, cy, r, y0, y1, col, n=10):
@@ -114,7 +129,7 @@ if EXTRA:
 if WAT:
     water = unary_union(WAT).intersection(circ).simplify(3); land = circ.difference(water).simplify(3)
 else:
-    land = unary_union([q.buffer(140) for q, h, mh in OUT]).buffer(-90).intersection(circ).simplify(8)
+    land = unary_union([it[0].buffer(140) for it in OUT]).buffer(-90).intersection(circ).simplify(8)
     water = circ.difference(land).simplify(8)
 parks = unary_union(PARKS).intersection(land).simplify(2) if PARKS else None
 def flat(poly, y, col):
@@ -150,34 +165,52 @@ for i in range(N):
     a, b = ring[i], ring[(i + 1) % N]; k = len(sv)
     sv += [[a[0], -ph, a[1]], [b[0], -ph, b[1]], [b[0], .2, b[1]], [a[0], .2, a[1]]]; sf += [[k, k + 2, k + 1], [k, k + 3, k + 2]]
 add(sv, sf, wood)
-Vs = np.vstack(V) / Rm; Fs = np.vstack(F).astype(np.uint32); Cs = np.clip(np.vstack(C), 0, 255) / 255.; Us = np.vstack(UV).astype(np.float32)
-# 창문 무늬 텍스처 (한 칸 = 창 하나, 층 하나). 흰 부분은 건물 색 그대로, 창은 어둡게
+Vs = (np.vstack(V) / Rm).astype(np.float32); Fs = np.vstack(F).astype(np.uint32); Ms = np.concatenate(M); Cs = np.clip(np.vstack(C), 0, 255) / 255.; Us = np.vstack(UV).astype(np.float32)
+Cl = (Cs ** 1.45).astype(np.float32)
 from PIL import Image, ImageDraw
-T = Image.new("RGB", (64, 64), (255, 255, 255)); d = ImageDraw.Draw(T)
-d.rectangle([13, 12, 50, 50], fill=(112, 122, 134)); d.rectangle([13, 12, 50, 15], fill=(150, 158, 168)); d.rectangle([12, 51, 51, 53], fill=(232, 230, 226)); d.line([31, 12, 31, 50], fill=(150, 156, 164), width=2)
 import io, struct, json
-pb = io.BytesIO(); T.save(pb, "PNG"); png = pb.getvalue()
-srgb2lin = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
-Cl = (Cs ** 1.45).astype(np.float32)  # 너무 바래지도, 너무 탁하지도 않게
-parts = [Vs.astype(np.float32).tobytes(), Cl.tobytes(), Us.tobytes(), Fs.tobytes(), png]
-offs = []; blob = b""
-for p_ in parts:
+def tex(kind):
+    T = Image.new("RGB", (64, 64), (255, 255, 255)); d = ImageDraw.Draw(T)
+    if kind == 1:   # 유리 커튼월: 유리 + 층마다 띠 + 세로 멀리언
+        d.rectangle([0, 0, 63, 63], fill=(214, 218, 222)); d.rectangle([0, 54, 63, 63], fill=(150, 154, 160))
+        for x in (0, 31): d.rectangle([x, 0, x + 1, 63], fill=(250, 250, 250))
+        d.rectangle([4, 4, 26, 30], fill=(232, 236, 240))
+    elif kind == 2: # 벽돌: 흰 창틀 + 어두운 창
+        d.rectangle([16, 14, 47, 49], fill=(244, 242, 236)); d.rectangle([19, 17, 44, 46], fill=(64, 70, 80)); d.rectangle([19, 31, 44, 32], fill=(230, 228, 222)); d.rectangle([14, 50, 49, 52], fill=(236, 232, 224))
+        for y in (6, 58): d.line([0, y, 63, y], fill=(226, 220, 214))
+    elif kind == 3: # 석재: 작은 창 + 창턱
+        d.rectangle([21, 15, 42, 47], fill=(74, 80, 92)); d.rectangle([19, 48, 44, 51], fill=(250, 248, 242)); d.rectangle([0, 60, 63, 63], fill=(236, 230, 220))
+    elif kind == 4: # 콘크리트: 가로 띠 창
+        d.rectangle([0, 18, 63, 44], fill=(86, 96, 108))
+        for x in (0, 21, 42): d.rectangle([x, 18, x + 1, 44], fill=(210, 212, 214))
+    b = io.BytesIO(); T.save(b, "PNG"); return b.getvalue()
+blob = b""; views = []
+def put(data, target=None):
+    global blob
     while len(blob) % 4: blob += b"\0"
-    offs.append(len(blob)); blob += p_
-while len(blob) % 4: blob += b"\0"
+    v = {"buffer": 0, "byteOffset": len(blob), "byteLength": len(data)}
+    if target: v["target"] = target
+    views.append(v); blob += data; return len(views) - 1
+acc = []
+def accessor(view, ctype, count, typ, **kw): acc.append({"bufferView": view, "componentType": ctype, "count": count, "type": typ, **kw}); return len(acc) - 1
 nv = len(Vs)
-G = {"asset": {"version": "2.0"}, "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0}],
- "meshes": [{"primitives": [{"attributes": {"POSITION": 0, "COLOR_0": 1, "TEXCOORD_0": 2}, "indices": 3, "material": 0}]}],
- "materials": [{"pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicFactor": 0, "roughnessFactor": .85}}],
- "textures": [{"source": 0, "sampler": 0}], "images": [{"bufferView": 4, "mimeType": "image/png"}], "samplers": [{"wrapS": 10497, "wrapT": 10497, "minFilter": 9987, "magFilter": 9729}],
- "buffers": [{"byteLength": len(blob)}],
- "bufferViews": [{"buffer": 0, "byteOffset": offs[0], "byteLength": len(parts[0]), "target": 34962}, {"buffer": 0, "byteOffset": offs[1], "byteLength": len(parts[1]), "target": 34962},
-   {"buffer": 0, "byteOffset": offs[2], "byteLength": len(parts[2]), "target": 34962}, {"buffer": 0, "byteOffset": offs[3], "byteLength": len(parts[3]), "target": 34963}, {"buffer": 0, "byteOffset": offs[4], "byteLength": len(parts[4])}],
- "accessors": [{"bufferView": 0, "componentType": 5126, "count": nv, "type": "VEC3", "min": Vs.min(0).tolist(), "max": Vs.max(0).tolist()},
-   {"bufferView": 1, "componentType": 5126, "count": nv, "type": "VEC3"}, {"bufferView": 2, "componentType": 5126, "count": nv, "type": "VEC2"},
-   {"bufferView": 3, "componentType": 5125, "count": Fs.size, "type": "SCALAR"}]}
-js = json.dumps(G).encode();
+aP = accessor(put(Vs.tobytes(), 34962), 5126, nv, "VEC3", min=Vs.min(0).tolist(), max=Vs.max(0).tolist())
+aC = accessor(put(Cl.tobytes(), 34962), 5126, nv, "VEC3"); aU = accessor(put(Us.tobytes(), 34962), 5126, nv, "VEC2")
+prims = []; mats = []; texs = []; imgs = []
+for k in range(5):
+    fk = Fs[Ms == k]
+    if not len(fk): continue
+    ai = accessor(put(fk.astype(np.uint32).tobytes(), 34963), 5125, fk.size, "SCALAR")
+    mat = {"pbrMetallicRoughness": {"metallicFactor": .12 if k == 1 else 0, "roughnessFactor": .32 if k == 1 else .88}}
+    if k:
+        imgs.append({"bufferView": put(tex(k)), "mimeType": "image/png"}); texs.append({"source": len(imgs) - 1, "sampler": 0}); mat["pbrMetallicRoughness"]["baseColorTexture"] = {"index": len(texs) - 1}
+    mats.append(mat)
+    prims.append({"attributes": {"POSITION": aP, "COLOR_0": aC, "TEXCOORD_0": aU}, "indices": ai, "material": len(mats) - 1})
+while len(blob) % 4: blob += b"\0"
+G = {"asset": {"version": "2.0"}, "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0}], "meshes": [{"primitives": prims}], "materials": mats,
+     "textures": texs, "images": imgs, "samplers": [{"wrapS": 10497, "wrapT": 10497, "minFilter": 9987, "magFilter": 9729}], "buffers": [{"byteLength": len(blob)}], "bufferViews": views, "accessors": acc}
+js = json.dumps(G).encode()
 while len(js) % 4: js += b" "
 glb = struct.pack("<III", 0x46546C67, 2, 12 + 8 + len(js) + 8 + len(blob)) + struct.pack("<II", len(js), 0x4E4F534A) + js + struct.pack("<II", len(blob), 0x004E4942) + blob
 open(out, "wb").write(glb)
-print('buildings', nb, 'tris', len(Fs), 'maxh', max(hs), 'MB', round(len(glb) / 1e6, 2))
+print('buildings', nb, 'tris', len(Fs), 'maxh', max(hs), 'MB', round(len(glb) / 1e6, 2), 'mats', np.bincount(Ms))

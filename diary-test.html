@@ -22,7 +22,7 @@
   --sh:inset 0 1px 0 rgba(255,255,255,.16),0 10px 30px rgba(0,0,0,.2);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#1a1816;color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.012em}
+html,body{margin:0;height:100%;overflow:hidden;background:#15120f;color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.012em}
 button,a{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-decoration:none}
 svg{display:block}
 #map{position:fixed;inset:0}
@@ -1628,7 +1628,7 @@ function applyLook() {
   }
   document.body.classList.toggle("lt", lt);
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", lt ? "#efe9e1" : "#1a1816");
-  document.documentElement.style.background = document.body.style.background = lt ? "#efe9e1" : "#1a1816"; /* 아이폰 아래 빈틈도 같은 색 */
+  document.documentElement.style.background = document.body.style.background = lt ? "#efe9e1" : "#15120f"; /* 아래 탭바 색과 똑같이 */ /* 아이폰 아래 빈틈도 같은 색 */
 }
 setInterval(() => { try { applyLook(); } catch (e) {} }, 300000);
 

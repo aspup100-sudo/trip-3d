@@ -13,7 +13,7 @@ const W = "url(" + IMG("polaroid") + ") 50% 100%/100% 500%";
 
 const CODE = {sel: "ICN", nyc: "NYC", dc: "WAS", tor: "YTO"};
 const CNAME = {sel: "SEOUL", nyc: "NEW YORK", dc: "WASHINGTON DC", tor: "TORONTO"};
-const MAPS = {nyc: "map_nyc2", dc: "map_dc", tor: "map_tor"};
+const MAPS = {nyc: "map_nyc2", dc: "map_dc2", tor: "map_tor2"};
 const COVER = {nyc: "cover_nyc"}, SHOW_COVER = false;
 const BURST = {};
 const MODELS = {};
@@ -497,8 +497,8 @@ function curve(xy) {
 const HEART = '<svg viewBox="-6 -6 12 11"><path d="M0 3C-4 0-5-3-3-4.6c1.4-1 2.6-.3 3 .8.4-1.1 1.6-1.8 3-.8C5-3 4 0 0 3z" fill="none" stroke="#3a3530" stroke-width="1.2"/></svg>';
 const GEO = { // 옛날 지도 그림의 좌표 맞춤: 픽셀 x = a·위도 + b·경도 + c (기준점으로 맞춤, 오차 5px 안팎)
   nyc: {hd: 2.24, s: [766, 1056], m: [[219.5382, 5335.3929, 386131.5824], [-7377.5043, -540.6118, 261251.2047]], min: 300},
-  dc: {s: [1011, 798], m: [[757.7734, 9011.8566, 665144.3205], [-10890.4891, -184.4947, 409727.9964]], min: 360},
-  tor: {s: [1038, 803], m: [[2997.9115, 4524.2196, 228790.8901], [-5755.6267, 1234.8018, 349737.7191]], min: 360}};
+  dc: {hd: 2.24, s: [1011, 798], m: [[757.7734, 9011.8566, 665144.3205], [-10890.4891, -184.4947, 409727.9964]], min: 360},
+  tor: {hd: 2.2, s: [1038, 803], m: [[2997.9115, 4524.2196, 228790.8901], [-5755.6267, 1234.8018, 349737.7191]], min: 360}};
 function geoView(city, lls, seed) { // 장소가 다 들어오게 지도를 자르고, 각 장소의 진짜 자리를 0..100 × 0..62 로
   const G = GEO[city]; if (!G) return null; const [W, H] = G.s, [A, B] = G.m;
   const px = lls.map(([la, lo]) => [A[0] * la + A[1] * lo + A[2], B[0] * la + B[1] * lo + B[2]]).filter(([x, y]) => x > -40 && y > -40 && x < W + 40 && y < H + 40);

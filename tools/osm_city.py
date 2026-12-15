@@ -3,6 +3,7 @@ from shapely.geometry import shape, Point, Polygon, MultiPolygon
 from shapely.ops import unary_union
 src, out, lat0, lon0, Rm = sys.argv[1], sys.argv[2], float(sys.argv[3]), float(sys.argv[4]), float(sys.argv[5])
 tol = float(sys.argv[6]) if len(sys.argv) > 6 else 1.5
+EXTRA = sys.argv[8] if len(sys.argv) > 8 else None
 minA = float(sys.argv[7]) if len(sys.argv) > 7 else 40
 kx = math.cos(math.radians(lat0)) * 111320; ky = 110540
 circ = Point(0, 0).buffer(Rm, 128)
@@ -101,8 +102,21 @@ if 'chrysler' in LMS:
     spire(x, y, 3.5, 286, 319, SL)
 # 땅/물: 건물들을 넓게 부풀려 합친 모양 = 땅, 나머지 = 물
 from shapely.geometry import Polygon as SP
-land = unary_union([q.buffer(140) for q, h, mh in OUT]).buffer(-90).intersection(circ).simplify(8)
-water = circ.difference(land).simplify(8)
+PARKS = []; WAT = []
+if EXTRA:
+    for f in json.load(open(EXTRA))['features']:
+        g = f['geometry']; p = f['properties']
+        if g['type'] not in ('Polygon', 'MultiPolygon'): continue
+        for pc in ([g['coordinates']] if g['type'] == 'Polygon' else g['coordinates']):
+            try: P = Polygon([((x - lon0) * kx, (y - lat0) * ky) for x, y in pc[0]], [[((x - lon0) * kx, (y - lat0) * ky) for x, y in r] for r in pc[1:]]).buffer(0)
+            except Exception: continue
+            (PARKS if p.get('leisure') == 'park' else WAT).append(P)
+if WAT:
+    water = unary_union(WAT).intersection(circ).simplify(3); land = circ.difference(water).simplify(3)
+else:
+    land = unary_union([q.buffer(140) for q, h, mh in OUT]).buffer(-90).intersection(circ).simplify(8)
+    water = circ.difference(land).simplify(8)
+parks = unary_union(PARKS).intersection(land).simplify(2) if PARKS else None
 def flat(poly, y, col):
     for Q in (poly.geoms if hasattr(poly, 'geoms') else [poly]):
         if Q.geom_type != 'Polygon' or Q.area < 50: continue
@@ -110,7 +124,21 @@ def flat(poly, y, col):
         pts = np.vstack(rings); ends = np.cumsum([len(r) for r in rings]).astype(np.uint32)
         tri = ec.triangulate_float64(pts, ends).reshape(-1, 3)
         add(np.c_[pts[:, 0], np.full(len(pts), y), -pts[:, 1]], tri, col)
-flat(land, .6, np.array([196, 186, 168.])); flat(water, .4, np.array([168, 190, 192.]))
+flat(land, .6, np.array([196, 186, 168.])); flat(water, .4, np.array([140, 176, 190.]))
+if parks is not None and not parks.is_empty:
+    flat(parks, 1.0, np.array([150, 184, 120.]))
+    # 공원엔 동글동글한 나무
+    ico = trimesh.creation.icosphere(subdivisions=0, radius=1.0)
+    rng2 = np.random.default_rng(7); GR = np.array([[104, 150, 88], [124, 166, 96], [92, 136, 84], [140, 176, 104.]])
+    for Q in (parks.geoms if hasattr(parks, 'geoms') else [parks]):
+        if Q.area < 900: continue
+        x0, y0, x1, y1 = Q.bounds
+        for gx in np.arange(x0, x1, 17):
+            for gy in np.arange(y0, y1, 17):
+                px, py = gx + rng2.uniform(-5, 5), gy + rng2.uniform(-5, 5)
+                if not Q.contains(Point(px, py)) or rng2.random() < .25: continue
+                r = rng2.uniform(3.2, 5.2); v = ico.vertices * [r, r * 1.1, r] + [px, r + 1.5, -py]
+                add(v, ico.faces, GR[rng2.integers(4)])
 # ground disk + wood plinth (plinth height = 7.2% of diameter, as the app expects)
 D = 2 * Rm; ph = D * .072; N = 160
 ang = np.linspace(0, 2 * np.pi, N, endpoint=False); ring = np.c_[np.cos(ang) * Rm, np.sin(ang) * Rm]

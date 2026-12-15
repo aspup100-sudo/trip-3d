@@ -21,9 +21,10 @@ const CITYGLB = {nyc: "nyc.glb", tor: "tor.glb", dc: "dc.glb"}; // 예: {nyc: "n
 const C3D = {nyc: [40.7527, -73.9772, 30], dc: [38.8893, -77.0198, 80], tor: [43.6426, -79.3871, 330]};
 const CLL = {sel: [37.56, 126.98], nyc: [40.71, -74.0], dc: [38.9, -77.04], tor: [43.65, -79.38]};
 const MOFF = {}; // 자석은 실제 위치에 바로
-const OSMC = new Set(["nyc"]); // 오픈스트리트맵 데이터로 만든 도시 (출처 표시 필요)
-const LABELS = {nyc: [{"t": "EMPIRE STATE", "x": 0.097, "z": -0.767, "h": 0.3476}, {"t": "CHRYSLER", "x": -0.497, "z": -0.524, "h": 0.2549}, {"t": "ROCKEFELLER", "x": -0.274, "z": 0.02, "h": 0.2086}, {"t": "TIMES SQ", "x": 0.087, "z": -0.038, "h": 0.0414}, {"t": "CENTRAL PARK", "x": -0.368, "z": 0.72, "h": 0.0172}]}; // 모형 위 이름표 (도시 만드는 스크립트가 뽑아 줌)
-const PROPS = {nyc: [{img: "mg_liberty", x: .08, z: .96, h: .8, ry: .45}]}; // 도시 모형 가장자리에 세우는 상징물 // 자석끼리 안 겹치게 벌려 둠
+const OSMC = new Set([]); // 오픈스트리트맵 데이터로 만든 도시 (출처 표시 필요)
+const LABELS = {}; // 모형 위 이름표 (도시 만드는 스크립트가 뽑아 줌)
+const PROPS = {};
+const MPROPS = {nyc: [{img: "mg_liberty", mx: -.37, mz: -.207, my: -.075, h: .62, ry: .5}]}; // 모델 안 상징물 대신 세울 종이 인형 // 도시 모형 가장자리에 세우는 상징물 // 자석끼리 안 겹치게 벌려 둠
 const MAG = {nyc: ["mg_liberty", "mg_taxi", "mg_empire"], dc: ["mg_capitol"], tor: ["mg_cntower", "mg_maple"]};
 const CLAB = {sel: "SEOUL", nyc: "NEW YORK, NY", dc: "WASHINGTON, DC", tor: "TORONTO, ON"};
 const CC = {nyc: "#b8483d", dc: "#3d6c9a", tor: "#4f7a4a", sel: "#555"};
@@ -714,8 +715,8 @@ function globePop(c) {
     return `<button class="grow${es.length || ph ? "" : " no"}" data-j="goday" data-i="${i}"><b>${MON[dt.getMonth()]} ${dt.getDate()}</b>${th}<span>${es.length ? e2(t || "일기 있음") : ph ? "사진만 붙어 있어" : pl ? e2(pl) + " 예정" : "아직 비어 있어"}</span>${es.length ? "<i>♡</i>" : ""}</button>`; }).join("");
   const img = BURST[c] || COVER[c], p = J.el.querySelector("#jg .gpop");
   const g3 = !!(MAPS[c] && GB && GB.burst);
-  p.innerHTML = `${!g3 && img ? `<div class="gbur" style="background-image:url(${IMG(img)});clip-path:${tornCP("gb" + c)}"></div>` : ""}<div class="gph" style="color:${CC[c]}"><span>${e2(CLAB[c] || c)}</span><button class="gback" data-j="gback">← 지구본</button></div><div class="gl2">${rows}</div>${OSMC.has(c) ? `<p class="osm">건물 지도 © OpenStreetMap contributors</p>` : ""}`; fillPhotos(p); p.classList.remove("on"); void p.offsetWidth; const showP = () => { p.classList.add("on"); J.el.querySelector("#jg").classList.add("pop"); }; if (g3) { const t0 = Date.now(), w = () => { if (!J || !GB) return; if (GB.bursting || Date.now() - t0 > 6000) setTimeout(showP, 900); else setTimeout(w, 120); }; w(); } else showP(); // 도시로 다 날아간 뒤에 목록 띄우기
-  if (g3) GB.burst(CLL[c][0], CLL[c][1], {city: c, map: IMG(MAPS[c]), img: IMG, seed: hash(c) % 9999 + 7, cityModel: CITYGLB[c] ? BASE + "models/" + CITYGLB[c] : "", models: (MODELS[c] || []).map(m => ({...m, url: BASE + "models/" + m.file})), doll: "" /* 도시 위엔 인형을 안 세움: 도시를 가리고 그림자가 커서 */, vex: {nyc: 2.3, dc: 2.6, tor: 1.9}[c] || 2, props: (PROPS[c] || []).map(p => ({...p, src: IMG(p.img)})), labels: LABELS[c] || null});
+  p.innerHTML = `${!g3 && img ? `<div class="gbur" style="background-image:url(${IMG(img)});clip-path:${tornCP("gb" + c)}"></div>` : ""}<div class="gph" style="color:${CC[c]}"><span>${e2(CLAB[c] || c)}</span><button class="gback" data-j="doll">${DOLLURL ? "인형 바꾸기" : "우리 인형 붙이기"}</button><button class="gback" data-j="gback">← 지구본</button></div><div class="gl2">${rows}</div>${OSMC.has(c) ? `<p class="osm">건물 지도 © OpenStreetMap contributors</p>` : ""}`; fillPhotos(p); p.classList.remove("on"); void p.offsetWidth; const showP = () => { p.classList.add("on"); J.el.querySelector("#jg").classList.add("pop"); }; if (g3) { const t0 = Date.now(), w = () => { if (!J || !GB) return; if (GB.bursting || Date.now() - t0 > 6000) setTimeout(showP, 900); else setTimeout(w, 120); }; w(); } else showP(); // 도시로 다 날아간 뒤에 목록 띄우기
+  if (g3) GB.burst(CLL[c][0], CLL[c][1], {city: c, map: IMG(MAPS[c]), img: IMG, seed: hash(c) % 9999 + 7, cityModel: CITYGLB[c] ? BASE + "models/" + CITYGLB[c] : "", models: (MODELS[c] || []).map(m => ({...m, url: BASE + "models/" + m.file})), doll: DOLLURL || "", vex: {nyc: 2.1, dc: 2.6, tor: 1.9}[c] || 2, props: (PROPS[c] || []).map(p => ({...p, src: IMG(p.img)})), labels: LABELS[c] || null, mprops: (MPROPS[c] || []).map(p => ({...p, src: IMG(p.img)}))});
 }
 /* ── 우리 둘 종이 인형 (사진은 우리 저장소에만, 깃허브엔 안 올림) ── */
 let DOLLURL = "";
@@ -748,7 +749,7 @@ async function openGlobe() {
     const slow = setTimeout(() => { if (gl.isConnected) gl.textContent = `아직 ${stage}… 인터넷이 느리면 조금 걸려요`; }, 12000);
     const {mountGlobe} = await import("./globe.js?v=25");
     GB = await mountGlobe(cv, {onStage: s => { stage = s; if (gl.isConnected) gl.textContent = s + "…"; },texture: IMG("globe_tex").replace(".webp", ".jpg"), cities: globeCities(), route: globeRoute(), focus: [40, -78], zoom: isM() ? .9 : .7,
-      burstUrl: BASE + "burst.js?v=18", preload: Object.keys(CITYGLB).filter(k => globeCities().some(c => c.key === k)).map(k => ({key: k, src: BASE + "models/" + CITYGLB[k]})), onPick: c => globePop(c)});
+      burstUrl: BASE + "burst.js?v=19", preload: Object.keys(CITYGLB).filter(k => globeCities().some(c => c.key === k)).map(k => ({key: k, src: BASE + "models/" + CITYGLB[k]})), onPick: c => globePop(c)});
     clearTimeout(slow); gl.remove();
   } catch (e) { ov.querySelector(".gcv").innerHTML = `<p class="gerr">지구본을 불러오지 못했어요<br><small>${e2(String(e && e.message || e)).slice(0, 160)}</small></p>`; }
   try { localStorage.setItem("jr-globe", tY()); } catch (e) {}

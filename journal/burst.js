@@ -220,7 +220,7 @@ export async function buildDiorama(TT, opt) {
   const tm = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshStandardMaterial({color: 0xe9ece6, roughness: 1}), trees.length); tm.castShadow = true; plat.add(tm);
   const stands = (cfg.stand || []).map(([img, x, z, h]) => { const s = standee(opt.img(img), h); s.position.set(x, 0, z); s.rotation.y = .3; plat.add(s); return s; });
   // 도시 통째 모델(GLB)이 있으면 직접 만든 빌딩 대신 사용
-  let city = null; const labels = [];
+  let city = null; const labels = [], props = [];
   if (opt.cityModel) {
     try { const gl = await preloadCity(T, opt.city, opt.cityModel); if (!gl) throw new Error("no model");
       const o = gl.scene.clone(), box = new T.Box3().setFromObject(o), sz = box.getSize(new T.Vector3()), c = box.getCenter(new T.Vector3());
@@ -230,6 +230,9 @@ export async function buildDiorama(TT, opt) {
         if (GLOBE && m.material) { const mt = m.material; if (mt.map) { mt.map.anisotropy = 16; mt.map.needsUpdate = true; } mt.metalness = 0; mt.roughness = .82; if (mt.color) mt.color.multiplyScalar(1.04); } /* 또렷하게: 비스듬히 봐도 덜 뭉개지게, 번들거림 빼기 */
  if (m.material) { m.material.roughness = Math.max(.7, m.material.roughness ?? 1); m.material.metalness = 0; } } });
       city = new T.Group(); city.add(o); city.rotation.y = opt.cityRot || 0; plat.add(city);
+      if (GLOBE && opt.mprops) for (const p of opt.mprops) { // 모델 속 뭉개진 상징물 자리에 또렷한 종이 인형을 세움 (모델 좌표)
+        const s = standee(p.src, p.h || .7); s.position.set((p.mx - c.x) * k, ((p.my || 0) - (box.min.y + D0 * .072)) * k * (opt.vex || 1.6) + .01, (p.mz - c.z) * k);
+        s.rotation.order = "YXZ"; s.rotation.y = p.ry || 0; s.rotation.x = -Math.PI / 2; s.visible = false; plat.add(s); props.push(s); }
       if (GLOBE && opt.labels) for (const L of opt.labels) { // 랜드마크 이름표 (종이 꼬리표 + 막대)
         const sp = new T.Sprite(new T.SpriteMaterial({map: tagTex(L.t), transparent: true, depthWrite: false, opacity: 0})); sp.center.set(.5, 0);
         const w = R0 * .85, ar = sp.material.map.image.height / sp.material.map.image.width; sp.scale.set(w, w * ar, 1);
@@ -246,7 +249,7 @@ export async function buildDiorama(TT, opt) {
       const sm = new T.Mesh(new T.PlaneGeometry(h * .75, h * .3), new T.MeshBasicMaterial({map: new T.CanvasTexture(c), transparent: true, depthWrite: false})); sm.rotation.x = -Math.PI / 2; sm.position.set(doll.position.x, .012, doll.position.z + h * .04); sm.rotation.z = -yw * .6; plat.add(sm); doll.userData.sh = sm; sm.visible = false; } doll.rotation.y = .55; doll.rotation.order = "YXZ"; doll.rotation.x = -Math.PI / 2; doll.visible = false; plat.add(doll); }
   await new Promise(r => requestAnimationFrame(() => r())); // 한 프레임 쉬어서 화면이 안 멈추게
   // 지도 범위 밖 상징물(자유의 여신상 등)은 종이 인형처럼 가장자리에 세움
-  const props = (GLOBE && opt.props || []).map(p => { const s = standee(p.src, p.h || .7); s.position.set(p.x * R0, .01, p.z * R0); s.rotation.order = "YXZ"; s.rotation.y = p.ry || .5; s.rotation.x = -Math.PI / 2; s.visible = false; plat.add(s); return s; });
+  props.push(...(GLOBE && opt.props || []).map(p => { const s = standee(p.src, p.h || .7); s.position.set(p.x * R0, .01, p.z * R0); s.rotation.order = "YXZ"; s.rotation.y = p.ry || .5; s.rotation.x = -Math.PI / 2; s.visible = false; plat.add(s); return s; }));
   // 모델 파일이 있으면 교체
   if (opt.models && opt.models.length) {
     try { const {GLTFLoader} = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js/+esm");

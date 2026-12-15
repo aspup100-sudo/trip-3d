@@ -388,7 +388,7 @@ function css() {
 #jr .gpop.on{display:block;animation:jfade .25s}
 #jr .gph{font:12px 'Special Elite',monospace;letter-spacing:3px;margin-bottom:6px}
 #jr .gl2{display:grid;max-height:30vh;overflow:auto}
-#jr .jpp{position:relative}#jr .jpp small{position:absolute;right:88%;bottom:14px;transform:rotate(-6deg);font:300 13px 'Hi Melody';color:#6a5a48;white-space:nowrap;pointer-events:none}
+#jr .jpp{position:relative}#jr .jcity{display:none!important}#jr .jgb{position:relative;border:0;background:#fbf6ec;color:#3a3530;font:17px "Hi Melody";padding:8px 14px 6px;box-shadow:0 2px 5px rgba(40,25,10,.28);transform:rotate(2.5deg);cursor:pointer;margin-right:12px;flex:none}#jr .jgb::before{content:"";position:absolute;top:-8px;left:50%;width:44px;height:16px;translate:-50% 0;background:url(${IMG("tape5")}) center/100% 100%;opacity:.85}@media(max-width:760px){#jr .jgb{font-size:14px;padding:6px 9px 4px;margin-right:6px}#jr .jgb::before{width:32px;height:12px;top:-6px}}#jr .jpp small{position:absolute;right:88%;bottom:14px;transform:rotate(-6deg);font:300 13px 'Hi Melody';color:#6a5a48;white-space:nowrap;pointer-events:none}
 #jr .jpp.hint img{animation:jwig 2.6s ease-in-out .8s 3}
 @keyframes jwig{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-9deg) translateY(-3px)}84%{transform:rotate(7deg)}92%{transform:rotate(-3deg)}}
 #jr .grow .th{width:38px;height:38px;flex:none;background:#fbfaf6;padding:3px 3px 7px;box-shadow:0 1px 3px rgba(0,0,0,.2);transform:rotate(var(--r))}
@@ -448,7 +448,9 @@ function useTrip(k) { /* k가 지금 여행이면 원래대로, 아니면 책장
 const entryOf = (d, who) => { const r = BKO["jr:" + d[0] + ":" + who]; return r && r.codes ? r.codes : null; };
 const notesOf = (d, who) => Object.values(BKO).filter(r => r && typeof r.id === "string" && r.id.startsWith(`jn:${d[0]}:${who}:`)).sort((a, b) => (a.codes?.at || 0) - (b.codes?.at || 0));
 const photosOf = (d, who) => (MEM || []).filter(m => m.day === d[0] && m.by === who).slice(0, 5); // 한 페이지에 5장까지
-const nameOf = who => { if (!who) return "짝꿍"; const l = BKO["loc:" + who]; const n = l && l.codes && l.codes.nm; return n || (who === ME ? myName() : who.split("@")[0]); };
+const nameOf = who => { if (!who) return "짝꿍"; const l = BKO["loc:" + who]; const n = l && l.codes && l.codes.nm; if (n) return n; if (who === ME) return myName();
+  try { const me = myName(), tn = String(typeof TRIPN === "string" ? TRIPN : "").split(/[·&,]| 와 | 과 /).map(x => x.trim()).filter(Boolean), o = tn.filter(x => x !== me && !me.includes(x) && !x.includes(me)); if (tn.length === 2 && o.length === 1) return o[0]; } catch (e) {} /* 여행 이름 "혁진·수민"에서 짝꿍 이름 */
+  return who.split("@")[0]; };
 function moveOf(i) { // 이 날 도시를 옮기면 [출발, 도착]
   const d = DD()[i], p = DD()[i - 1], n = DD()[i + 1];
   if (i === 0) return ["sel", d[1]];
@@ -971,7 +973,7 @@ async function askTilt() {
 function shell() {
   const el = document.createElement("div"); el.id = "jr";
   el.innerHTML = `${FILTERS}
-  <header class="jt"><button class="jx" data-j="close" aria-label="닫기">×</button><span class="jcity"></span><button class="jdn l" data-j="prev" aria-label="이전">‹</button><span class="jdt" data-j="toc"></span><button class="jdn r" data-j="next" aria-label="다음">›</button><span class="jsp"></span><button class="jend" data-j="popbook" aria-label="엔딩 팝업북 미리 보기">THE<br>END</button><button class="jpp hint" data-j="pp" aria-label="여행 지구본"><img src="${IMG("mg_liberty")}" alt=""><small>지구본</small></button><button class="jb go" data-j="write">일기 쓰기</button><button class="jpen" data-j="write" aria-label="일기 쓰기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3a3530" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg></button></header>
+  <header class="jt"><button class="jx" data-j="close" aria-label="닫기">×</button><span class="jcity"></span><button class="jdn l" data-j="prev" aria-label="이전">‹</button><span class="jdt" data-j="toc"></span><button class="jdn r" data-j="next" aria-label="다음">›</button><span class="jsp"></span><button class="jgb" data-j="pp" aria-label="여행 지구본">지구본</button><button class="jb go" data-j="write">일기 쓰기</button><button class="jpen" data-j="write" aria-label="일기 쓰기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3a3530" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg></button></header>
   <nav class="jnav"><button class="jarw" data-j="prev" aria-label="이전 날">‹</button><div class="jday" data-j="toc" title="날짜 목록"></div><button class="jarw" data-j="next" aria-label="다음 날">›</button></nav>
   <div class="jtabs"><button data-j="mp" data-i="0"></button><button data-j="mp" data-i="1"></button></div>
   <div class="jw"><img class="prop pp" src="${IMG("compass")}" alt=""><main class="jbook"></main></div>
@@ -1003,7 +1005,7 @@ function shell() {
     if (a === "mp") { const k = +b.dataset.i; if (k !== (J.mp || 0)) turn(k > (J.mp || 0) ? "next" : "prev"); return; }
     if (a === "write") { if (b.closest(".jt")) { const t = DD().findIndex(d => real(d) === tY()); if (t >= 0 && t !== J.di) { J.di = t; render(); } } return openEditor(); }
     if (a === "pp") { el.querySelector("#jtoc")?.remove(); sfx("tap"); return openGlobe(); }
-    if (a === "toc") return openToc();
+    if (a === "toc") return openToc(true);
     if (a === "shelf") { el.querySelector("#jtoc:not(.full)")?.remove(); sfx("tap"); return openShelf(); }
     if (a === "shelfx") return el.querySelector("#jshelf")?.remove();
     if (a === "trip") { el.querySelector("#jtoc")?.remove(); const sh = el.querySelector("#jshelf"); b.classList.add("pull"); sfx("open");

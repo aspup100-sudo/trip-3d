@@ -190,7 +190,7 @@ function css() {
 #jr .plan b{display:block;font:12px 'Special Elite',monospace;letter-spacing:2px;color:#9a4a3a;margin-bottom:4px}
 #jr .plan span{display:flex;align-items:center;gap:10px;font:300 21px/28px 'Gaegu';color:#2a2622;filter:url(#jpencil);animation:jin .5s var(--d) both}
 #jr .plan i{width:13px;height:13px;border:1.6px solid #5a5148;border-radius:2px;flex:none;transform:rotate(-4deg)}
-#jr .none{margin:22vh 0 10px;font:26px 'Hi Melody';color:rgba(90,80,70,.55);text-align:center}#jr .frame0{border:0;cursor:pointer;width:min(300px,74%);aspect-ratio:1/1.12;background:#fbfaf6;padding:14px 14px 56px;box-shadow:0 3px 8px rgba(0,0,0,.16);transform:rotate(var(--r));display:grid;place-items:center;position:relative}
+#jr .none{margin:6vh 0 10px;font:26px 'Hi Melody';color:rgba(90,80,70,.55);text-align:center}#jr .frame0{border:0;cursor:pointer;width:min(300px,74%);aspect-ratio:1/1.12;background:#fbfaf6;padding:14px 14px 56px;box-shadow:0 3px 8px rgba(0,0,0,.16);transform:rotate(var(--r));display:grid;place-items:center;position:relative}
 #jr .frame0::before{content:'';position:absolute;inset:14px 14px 56px;border:2px dashed rgba(90,80,70,.28);border-radius:2px}
 #jr .frame0 span{font:300 54px/1 'Gaegu';color:rgba(90,80,70,.4);margin-bottom:-30px}
 #jr .frame0 em{position:absolute;left:0;right:0;bottom:16px;font:300 22px 'Hi Melody';font-style:normal;color:#5a5148;filter:url(#jpencil)}
@@ -471,16 +471,33 @@ function curve(xy) {
   return d;
 }
 const HEART = '<svg viewBox="-6 -6 12 11"><path d="M0 3C-4 0-5-3-3-4.6c1.4-1 2.6-.3 3 .8.4-1.1 1.6-1.8 3-.8C5-3 4 0 0 3z" fill="none" stroke="#3a3530" stroke-width="1.2"/></svg>';
+const GEO = { // 옛날 지도 그림의 좌표 맞춤: 픽셀 x = a·위도 + b·경도 + c (기준점으로 맞춤, 오차 5px 안팎)
+  nyc: {s: [766, 1056], m: [[219.5382, 5335.3929, 386131.5824], [-7377.5043, -540.6118, 261251.2047]], min: 300},
+  dc: {s: [1011, 798], m: [[757.7734, 9011.8566, 665144.3205], [-10890.4891, -184.4947, 409727.9964]], min: 360},
+  tor: {s: [1038, 803], m: [[2997.9115, 4524.2196, 228790.8901], [-5755.6267, 1234.8018, 349737.7191]], min: 360}};
+function geoView(city, lls, seed) { // 장소가 다 들어오게 지도를 자르고, 각 장소의 진짜 자리를 0..100 × 0..62 로
+  const G = GEO[city]; if (!G) return null; const [W, H] = G.s, [A, B] = G.m;
+  const px = lls.map(([la, lo]) => [A[0] * la + A[1] * lo + A[2], B[0] * la + B[1] * lo + B[2]]).filter(([x, y]) => x > -40 && y > -40 && x < W + 40 && y < H + 40);
+  let cx, cy, w;
+  if (px.length) { const xs = px.map(p => p[0]), ys = px.map(p => p[1]), bw = Math.max(...xs) - Math.min(...xs), bh = Math.max(...ys) - Math.min(...ys);
+    w = Math.max(G.min, bw * 1.4, bh * 1.4 / .62); cx = (Math.max(...xs) + Math.min(...xs)) / 2; cy = (Math.max(...ys) + Math.min(...ys)) / 2; }
+  else { w = G.min * 1.3; cx = W * (.3 + rnd(seed, "bx") * .4); cy = H * (.3 + rnd(seed, "by") * .4); }
+  w = Math.min(w, W, H / .62); const h = w * .62, x0 = Math.max(0, Math.min(W - w, cx - w / 2)), y0 = Math.max(0, Math.min(H - h, cy - h / 2));
+  const all = lls.map(([la, lo]) => [(A[0] * la + A[1] * lo + A[2] - x0) / w * 100, (B[0] * la + B[1] * lo + B[2] - y0) / w * 100]);
+  return {xy: all, bg: `background-size:${(W / w * 100).toFixed(2)}% auto;background-position:${W > w ? (x0 / (W - w) * 100).toFixed(2) : 0}% ${H > h ? (y0 / (H - h) * 100).toFixed(2) : 0}%`};
+}
 function mapHTML(city, list, seed, opt = {}) { // list: [{ll:[lat,lng], name, zoom}]
   const mp = MAPS[city]; if (!mp) return "";
-  const xy = project(list.map(p => p.ll)), d = curve(xy), id = "jm" + hash(seed);
+  const gv = geoView(city, list.map(p => p.ll), seed);
+  if (gv) { const ok = gv.xy.map(([x, y]) => x > -2 && x < 102 && y > -2 && y < 64); list = list.filter((_, k) => ok[k]); gv.xy = gv.xy.filter((_, k) => ok[k]); } /* 지도 밖(공항 등)은 빼기 */
+  const xy = gv ? gv.xy : project(list.map(p => p.ll)), d = curve(xy), id = "jm" + hash(seed);
   const marks = list.map((p, k) => {
     const [x, y] = xy[k], l = x.toFixed(1) + "%", t = (y / 62 * 100).toFixed(1) + "%", dl = (0.25 + (xy.length > 1 ? k / (xy.length - 1) : 0) * 1.5).toFixed(2) + "s";
     const lab = opt.nolabel || k > 4 ? "" : `<span class="mlab${x > 66 ? " lf" : ""}" style="left:${l};top:${t};--d:${dl}">${e2(String(p.name).slice(0, 10))}</span>`;
     return (p.zoom ? `<button class="pin" data-zoom="${e2(p.zoom)}" style="left:${l};top:${t};--d:${dl}" aria-label="${e2(p.name)} 사진 보기"></button>` : `<span class="hm" style="left:${l};top:${t};--d:${dl}">${HEART}</span>`) + lab;
   }).join("");
   return `<div class="tmap${opt.small ? " sm" : ""}" style="--r:${((rnd(seed, "mr") - .5) * 3).toFixed(1)}deg">
-    <div class="mi" style="clip-path:${tornCP(seed)};background-image:url(${IMG(mp)});background-position:${Math.round(rnd(seed, "bx") * 100)}% ${Math.round(rnd(seed, "by") * 100)}%"></div>
+    <div class="mi" style="clip-path:${tornCP(seed)};background-image:url(${IMG(mp)});${gv ? gv.bg : `background-position:${Math.round(rnd(seed, "bx") * 100)}% ${Math.round(rnd(seed, "by") * 100)}%`}"></div>
     ${d ? `<svg viewBox="0 0 100 62" preserveAspectRatio="none" aria-hidden="true"><defs><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="62"><path class="rv" d="${d}" pathLength="1"/></mask></defs><path class="rt" d="${d}" mask="url(#${id})"/></svg>` : ""}
     ${marks}${opt.tag ? `<span class="mtag" style="background-image:url(${IMG("tape" + hash(seed) % 8)})">${e2(opt.tag)}</span>` : ""}</div>`;
 }
@@ -550,7 +567,7 @@ function pageHTML(i, who, side) {
     const inner = who === ME ? `<p class="none">아직 아무것도 없어요</p><button class="lnk" data-j="write">일기 쓰기</button>` /* 빈 날은 비워 두기 */
       : !who ? `<div class="dash"><p>짝꿍 자리</p></div>` : `<div class="wait" style="--r:${((rnd(seed, "wt") - .5) * 6).toFixed(1)}deg;background-image:url(${IMG("postit" + hash(seed) % 4)})"><p>${e2(nameOf(who))}는<br>아직 쓰는 중…</p><span class="dots"><i></i><i></i><i></i></span></div><button class="lnk" data-j="note" data-who="${e2(who)}">먼저 한마디 붙여 두기</button>`;
     const ns0 = who ? notesOf(d, who) : [], nt0 = ns0.length ? `<div class="notes">${ns0.map((nt, k) => { const by = nt.id.split(":").slice(3, -1).join(":"); return `<div class="note" style="background-image:url(${IMG("postit" + k % 4)});--r:${((rnd(nt.id, 1) - .5) * 7).toFixed(1)}deg">${e2(nt.codes?.text)}<small>${e2(nameOf(by))}</small>${by === ME ? `<button data-j="delnote" data-id="${e2(nt.id)}" aria-label="떼기">✕</button>` : ""}</div>`; }).join("")}</div>` : "";
-    return `<article class="pg ${side}" style="--cc:${CC[d[1]] || "#7a5a3a"}">${cov}${head}<div class="emp">${inner}</div>${nt0}${pf}</article>`;
+    return `<article class="pg ${side}" style="--cc:${CC[d[1]] || "#7a5a3a"}">${cov}${head}${map}<div class="emp">${inner}</div>${nt0}${pf}</article>`;
   }
   const stk = ((e && e.stickers) || []).slice(0, 1).map((k, j) => {
     const slot = SLOTS[(hash(seed) + j) % SLOTS.length], pos = Object.entries(slot).map(([a, b]) => a + ":" + b).join(";");

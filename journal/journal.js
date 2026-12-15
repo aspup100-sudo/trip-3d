@@ -244,7 +244,7 @@ function css() {
  #jr .jnav{margin:4px auto 14px}#jr .jday{white-space:nowrap;font-size:19px;padding:10px 12px 7px}#jr .pp,#jr .pc{display:none}
  #jr .emp{min-height:240px}#jr .ttl{font-size:34px}#jr .jday{font-size:22px;min-width:0}#jr .pc{display:none}
 }
-#jr .ov{position:fixed;inset:0;z-index:90;background:rgba(28,20,14,.6);display:none;place-items:center;padding:16px;overflow:auto}
+#jr .ov{position:fixed;inset:0;z-index:90;background:rgba(28,20,14,.6);display:none;place-items:center;padding:16px;overflow:auto}#jr .ov{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}#jr #jed{place-items:start center;padding-top:calc(env(safe-area-inset-top) + 16px);padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}#jr:has(.ov.on),#jr:has(#jtoc.full){overflow:hidden}
 #jr .ov.on{display:grid}
 #jr .sheet{background:url(${IMG("pageL")}) center/100% 100%;width:min(600px,100%);padding:30px 30px 24px;filter:drop-shadow(0 20px 24px rgba(0,0,0,.45));max-height:calc(100dvh - 32px);overflow:auto}
 #jr .sheet h2{margin:0 0 10px;font:400 34px/1 'Hi Melody';filter:url(#jpencil)}
@@ -1043,7 +1043,7 @@ function onKey(e) {
 }
 export async function open() {
   css();
-  { const tm = document.querySelector('meta[name="theme-color"]'); if (tm && !tm.dataset.prev) tm.dataset.prev = tm.getAttribute("content") || ""; tm && tm.setAttribute("content", "#e9e3d6"); document.documentElement.dataset.bg = document.documentElement.style.background; document.documentElement.style.background = "#e9e3d6"; } /* 사파리 아래 막대까지 종이색으로 */
+  { const tm = document.querySelector('meta[name="theme-color"]'); if (tm && !tm.dataset.prev) tm.dataset.prev = tm.getAttribute("content") || ""; tm && tm.setAttribute("content", "#e9e3d6"); document.documentElement.dataset.bg = document.documentElement.style.background; document.documentElement.dataset.bbg = document.body.style.background; document.documentElement.style.background = document.body.style.background = "#e9e3d6"; } /* 사파리 아래 막대까지 종이색으로 */
   try { await sb(); } catch (e) {}
   if (!SB || !ME) { openSheet("login"); return; }
   try { await loadAll(); } catch (e) {}
@@ -1064,7 +1064,7 @@ export async function open() {
   document.addEventListener("keydown", onKey);
 }
 export function close() {
-  if (!J) return; stopTilt(); { const tm = document.querySelector('meta[name="theme-color"]'); if (tm && tm.dataset.prev != null) { tm.setAttribute("content", tm.dataset.prev); delete tm.dataset.prev; } document.documentElement.style.background = document.documentElement.dataset.bg || ""; } if (GB) { GB.dispose(); GB = null; } const el = J.el; el.classList.remove("on");
+  if (!J) return; stopTilt(); { const tm = document.querySelector('meta[name="theme-color"]'); if (tm && tm.dataset.prev != null) { tm.setAttribute("content", tm.dataset.prev); delete tm.dataset.prev; } document.documentElement.style.background = document.documentElement.dataset.bg || ""; document.body.style.background = document.documentElement.dataset.bbg || ""; } if (GB) { GB.dispose(); GB = null; } const el = J.el; el.classList.remove("on");
   document.removeEventListener("keydown", onKey);
   setTimeout(() => el.remove(), 250); J = null;
   if (typeof window.journalClosed === "function") window.journalClosed();

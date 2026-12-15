@@ -591,7 +591,7 @@ function passportHTML() {
 
 /* ── 팝업북 엔딩 ── */
 async function openPop() {
-  try { const m = await import("./popbook.js?v=1"); await m.openPopbook({DAYS, MEM, BKO, ME, members: J.members, nameOf, photoUrl, save, toast, real, onClose: () => render()}); }
+  try { const m = await import("./popbook.js?v=2"); await m.openPopbook({DAYS, MEM, BKO, ME, members: J.members, nameOf, photoUrl, save, toast, real, onClose: () => render()}); }
   catch (e) { toast("팝업북을 못 열었어요"); }
 }
 /* ── render ── */

@@ -14,10 +14,18 @@ const LIB = { // 장면 세트 (pop/ 폴더의 종이 레이어)
   tor: {back: "tor_back", mid: "tor_mid", front: "tor_front", snow: 1},
   paris: {back: "paris_back", mid: "street_mid", front: "paris_front"},
   beach: {mid: "beach_mid", front: "beach_front"},
-  street: {mid: "street_mid", front: "street_front"}
+  street: {mid: "street_mid", front: "street_front"},
+  view: {mid: "view_mid", front: "street_front", fx: "light"}, // 전망대 야경
+  museum: {mid: "museum_mid", front: "park_front", snow: 1},
+  show: {mid: "show_mid", front: "street_front", fx: "light", night: 1}, // 공연·재즈바
+  shop: {mid: "soho_mid", front: "street_front", snow: 1}, // 소호·5번가 쇼핑
+  niagara: {mid: "niagara_mid", front: "tor_front", fx: "wave"},
+  hockey: {mid: "hockey_mid", front: "tor_front", fx: "light"}
 };
 const RULES = [
-  [/타임스\s*스?퀘어|times\s*sq/i, "times"], [/센트럴\s*파크|central\s*park|공원|park/i, "park"],
+  [/타임스\s*스?퀘어|times\s*sq/i, "times"], [/탑\s*오브\s*더\s*락|top of the rock|서밋|summit|전망대|엠파이어/i, "view"],
+  [/미술관|박물관|museum|moma|모마|메트로폴리탄|구겐하임/i, "museum"], [/라이브|뮤지컬|재즈|공연|극장/i, "show"],
+  [/소호|soho|쇼윈도|메이시스|블루밍데일|슈프림|스투시|나이키|쇼핑/i, "shop"], [/센트럴\s*파크|central\s*park|공원|park/i, "park"],
   [/브루클린|brooklyn|덤보|dumbo|다리|bridge/i, "bridge"], [/카페|cafe|café|coffee|커피|베이커리|bakery/i, "cafe"],
   [/호텔|숙소|hotel|airbnb|에어비앤비|체크인/i, "hotel"], [/식당|레스토랑|restaurant|다이너|diner|피자|버거|스테이크|마켓|market/i, "rest"],
   [/공항|airport|JFK|EWR|LGA|뉴어크|인천|→/i, "airport"], [/해변|beach|바다/i, "beach"]
@@ -32,7 +40,8 @@ function sceneFor(d, i, n) {
   if (i === n - 1 && /공항|airport|→|귀국|집/i.test(names)) return "airport";
   if (i === 0 && (c === "nyc")) return /타임스|times/i.test(names) && !/공항|airport|→/.test(names) ? "times" : "arrive";
   if (/12-31$/.test(d[0]) && c === "nyc") return "times";
-  if (CITYSET[c] === "dc" || CITYSET[c] === "tor") return CITYSET[c];
+  if (CITYSET[c] === "tor") return /나이아가라|niagara/i.test(names) ? "niagara" : /NHL|하키|메이플리프스|hockey/i.test(names) ? "hockey" : "tor";
+  if (CITYSET[c] === "dc") return "dc";
   for (const [re, k] of RULES) if (re.test(names)) return k === "airport" && i > 0 && i < n - 1 ? (CITYSET[c] || "street") : k;
   return CITYSET[c] || "street";
 }

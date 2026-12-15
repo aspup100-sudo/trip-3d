@@ -348,7 +348,7 @@ body.lt{--gl:rgba(250,248,245,.72);--gls:inset 0 0 0 .5px rgba(255,255,255,.6),i
 .nav,.fab2,.pw2{display:none!important}
 
 /* 아래 탭: 홈 · 지도 · 편집 · 동행 */
-#tabs{position:fixed;z-index:16;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));width:min(420px,calc(100% - 32px));height:64px;border-radius:32px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center}
+#tabs{position:fixed;z-index:16;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));width:min(420px,calc(100% - 32px));height:64px;border-radius:32px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center}
 #tabs button{display:grid;place-items:center;align-content:center;gap:3px;height:64px;color:var(--sub);font-size:.66rem;font-weight:500}
 #tabs svg{width:22px;height:22px}
 #tabs .on{color:var(--ink)}
@@ -834,7 +834,7 @@ function render() {
   <div class="hi"><button class="logo" data-sheet="set" aria-label="설정">${avHtml(myName(), 1)}</button><div><h1>${esc(TRIPN || H.trip.n)}의 ${CITY[city][0]}${dday > 0 ? `<em class="dd">D-${dday}</em>` : ""}</h1><p>${m}월 ${dt.getDate()}일 ${DOW[dt.getDay()]}요일<span class="dk">${first ? ` · 첫 일정 ${first[0]}` : ""}</span><span class="ph"> · ${CITY[city][0]} ${run.nth}일째</span><span class="tmp"> · ${hi}°</span></p></div><button class="fold" data-fold="pass" aria-label="접기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></button><button class="ppl" data-sheet="us" aria-label="우리">${I.us}</button></div>
 
   <nav class="rail">
-    <a data-sheet="us">${I.us}우리</a><a data-sheet="plan">${I.cal}일정</a><a data-sheet="photos">${I.pic}사진</a><a data-sheet="book">${I.tic}예약</a>
+    <a data-sheet="us">${I.us}우리</a><a data-sheet="plan">${I.cal}일정</a><a data-sheet="photos">${I.pic}사진</a><a data-sheet="book">${I.tic}예약</a><a data-sheet="diary">${I.edit}일기</a>
   </nav>
 
   <div class="lc">
@@ -1490,6 +1490,7 @@ function goToday() {
 }
 function closeSheet() { $("#sh")?.classList.remove("on"); document.querySelectorAll("[data-sheet]").forEach(a => a.classList.toggle("on", a.dataset.sheet === "")); }
 async function openSheet(kind) {
+  if (kind === "diary") { closeSheet(); return go("diary"); }
   if (!kind) { closeSheet(); goToday(); return; }
   if (kind === "edit") { closeSheet(); return openEditor(S.di); }
   const tab = {book: "plan", edit: "plan", paste: "plan", photos: "rec"}[kind] || kind;
@@ -1960,7 +1961,7 @@ function initViews() {
   VIEW = (ph === "on" || H.d || H.i >= 0) ? "map" : "home";
   document.body.dataset.v = VIEW; document.body.classList.add("tlp");
   const tb = document.createElement("nav"); tb.id = "tabs"; tb.className = "gl";
-  tb.innerHTML = `<button data-go="home">${I.home}<span>홈</span></button><button data-go="map">${I.cube}<span>지도</span></button><button data-go="edit">${I.edit}<span>편집</span></button><button data-go="us">${I.us}<span>동행</span></button>`;
+  tb.innerHTML = `<button data-go="home">${I.home}<span>홈</span></button><button data-go="map">${I.cube}<span>지도</span></button><button data-go="edit">${I.edit}<span>편집</span></button><button data-go="us">${I.us}<span>동행</span></button><button data-go="diary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h11a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2z"/><path d="M5 17.5a2 2 0 0 1 2-2h11"/><path d="M9 8.5h5"/></svg><span>일기</span></button>`;
   tb.onclick = e => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go); };
   document.body.append(tb);
   const hv = document.createElement("div"); hv.id = "hv"; hv.className = "hv"; document.body.append(hv);
@@ -1995,6 +1996,7 @@ function initViews() {
 }
 function markTabs() { document.querySelectorAll("#tabs [data-go]").forEach(b => b.classList.toggle("on", b.dataset.go === VIEW)); }
 function go(v, k) {
+  if (v === "diary") { import("./journal/journal.js?v=58").then(m => m.open()).catch(() => toast("일기를 열지 못했어요")); return; }
   if (v === "us") { closeSheet(); if (LOC.rp) LOC.rp.stop(); if (VIEW !== "edit") PREV = VIEW; VIEW = "us"; document.body.dataset.v = "us"; markTabs(); renderUs(); if (LOC.on) setTimeout(fitUs, 200); return; }
   if (v === "edit") return openEditor(k != null ? k : S.di);
   closeSheet();

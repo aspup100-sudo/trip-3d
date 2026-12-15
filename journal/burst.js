@@ -232,7 +232,9 @@ export async function buildDiorama(TT, opt) {
       city = new T.Group(); city.add(o); city.rotation.y = opt.cityRot || 0; plat.add(city);
       if (GLOBE && opt.mprops) for (const p of opt.mprops) { // 모델 속 뭉개진 상징물 자리에 또렷한 종이 인형을 세움 (모델 좌표)
         const s = standee(p.src, p.h || .7); s.position.set((p.mx - c.x) * k, ((p.my || 0) - (box.min.y + D0 * .072)) * k * (opt.vex || 1.6) + .01, (p.mz - c.z) * k);
-        s.rotation.order = "YXZ"; s.rotation.y = p.ry || 0; s.rotation.x = -Math.PI / 2; s.visible = false; plat.add(s); props.push(s); }
+        s.rotation.order = "YXZ"; s.rotation.y = p.ry || 0; s.rotation.x = -Math.PI / 2; s.visible = false;
+        if (p.ghost) { const gm = s.children[0], mt = gm.material; mt.transparent = true; mt.opacity = .4; mt.alphaTest = .05; mt.depthWrite = false; mt.color.setRGB(.78, .82, .9); gm.castShadow = false; } /* 일정에만 있는 곳: 흐린 그림자 */
+        plat.add(s); props.push(s); }
       if (GLOBE && opt.labels) for (const L of opt.labels) { // 랜드마크 이름표 (종이 꼬리표 + 막대)
         const sp = new T.Sprite(new T.SpriteMaterial({map: tagTex(L.t), transparent: true, depthWrite: false, opacity: 0})); sp.center.set(.5, 0);
         const w = R0 * .85, ar = sp.material.map.image.height / sp.material.map.image.width; sp.scale.set(w, w * ar, 1);

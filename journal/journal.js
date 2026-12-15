@@ -24,7 +24,28 @@ const MOFF = {}; // 자석은 실제 위치에 바로
 const OSMC = new Set([]); // 오픈스트리트맵 데이터로 만든 도시 (출처 표시 필요)
 const LABELS = {}; // 모형 위 이름표 (도시 만드는 스크립트가 뽑아 줌)
 const PROPS = {};
-const MPROPS = {nyc: [{img: "mg_liberty", mx: -.37, mz: -.207, my: -.075, h: .62, ry: .5}]}; // 모델 안 상징물 대신 세울 종이 인형 // 도시 모형 가장자리에 세우는 상징물 // 자석끼리 안 겹치게 벌려 둠
+const MPROPS = {}; /* 도시 모형 위 종이 입간판: always는 늘 서 있고, 나머지는 일정에 있으면 점선 그림자, 일기를 쓰면 진짜로 섬 */
+const SPOTS = {nyc: [
+  {img: "mg_liberty", mx: -0.128, mz: 0.393, my: -.13, h: .6, ry: .5, always: 1},
+  {img: "sg_ilny", mx: 0.023, mz: 0.349, my: -.13, h: 0.36, ry: .15, always: 1},
+  {img: "mg_taxi", mx: -0.259, mz: 0.362, my: -.13, h: .16, ry: .4, always: 1},
+  {img: "sg_times", mx: -0.258, mz: 0.119, my: -.13, h: 0.62, ry: .2, kw: ["타임스", "타임즈", "브로드웨이", "broadway", "times sq", "times square", "뮤지컬", "볼드롭", "ball drop"]},
+  {img: "sg_tree", mx: -0.136, mz: 0.155, my: -.13, h: 0.6, ry: 0, kw: ["록펠러", "락펠러", "rockefeller", "탑오브더락", "탑 오브 더 락", "top of the rock", "아이스링크"]},
+  {img: "sg_fifth", mx: 0.160, mz: -0.294, my: -.13, h: 0.62, ry: -.2, kw: ["5번가", "5th", "fifth", "피프스", "티파니", "tiffany", "세인트 패트릭", "st. patrick", "트럼프 타워", "트럼프타워"]},
+  {img: "sg_cpark", mx: 0.063, mz: -0.469, my: -.13, h: 0.66, ry: 0, kw: ["센트럴", "central park"]},
+  {img: "sg_wall", mx: 0.397, mz: -0.094, my: -.13, h: 0.6, ry: .1, kw: ["월스트리트", "월 스트리트", "월가", "wall st", "wall street", "황소", "charging bull", "9/11", "911", "원월드", "one world", "증권거래소", "배터리 파크", "battery"]},
+  {img: "sg_bbridge", mx: 0.339, mz: -0.212, my: -.13, h: 0.6, ry: -.3, kw: ["브루클린 브리지", "브루클린브리지", "브루클린 브릿지", "브루클린브릿지", "brooklyn bridge"]},
+  {img: "sg_dumbo", mx: 0.392, mz: 0.092, my: -.13, h: 0.6, ry: -.4, kw: ["덤보", "dumbo"]},
+  {img: "sg_highline", mx: -0.442, mz: 0.064, my: -.13, h: 0.6, ry: .35, kw: ["하이라인", "하이 라인", "high line", "highline", "첼시", "chelsea", "베슬", "vessel", "허드슨 야드", "허드슨야드", "hudson yards"]}
+]};
+function cityProps(c) { /* 일정·일기에서 장소 이름을 찾아 입간판 상태를 정함 */
+  const idx = DAYS.map((d, i) => d[1] === c ? i : -1).filter(i => i >= 0), low = x => String(x || "").toLowerCase();
+  const diary = [], plan = [];
+  idx.forEach(i => { const d = DAYS[i], es = J.members.map(m => entryOf(d, m)).filter(Boolean), names = (d[3] || []).map(it => low(it && it[1])).join(" ");
+    es.forEach(e => diary.push(low(e.title) + " " + low(e.text))); (es.length ? diary : plan).push(names); });
+  const D = diary.join(" "), P = plan.join(" "), hit = (t, kw) => kw.some(k => t.includes(k));
+  return (SPOTS[c] || []).map(p => p.always || hit(D, p.kw) ? {...p} : hit(P, p.kw) ? {...p, ghost: 1} : null).filter(Boolean);
+}
 const MAG = {nyc: ["mg_liberty", "mg_taxi", "mg_empire"], dc: ["mg_capitol"], tor: ["mg_cntower", "mg_maple"]};
 const CLAB = {sel: "SEOUL", nyc: "NEW YORK, NY", dc: "WASHINGTON, DC", tor: "TORONTO, ON"};
 const CC = {nyc: "#b8483d", dc: "#3d6c9a", tor: "#4f7a4a", sel: "#555"};
@@ -716,7 +737,7 @@ function globePop(c) {
   const img = BURST[c] || COVER[c], p = J.el.querySelector("#jg .gpop");
   const g3 = !!(MAPS[c] && GB && GB.burst);
   p.innerHTML = `${!g3 && img ? `<div class="gbur" style="background-image:url(${IMG(img)});clip-path:${tornCP("gb" + c)}"></div>` : ""}<div class="gph" style="color:${CC[c]}"><span>${e2(CLAB[c] || c)}</span><button class="gback" data-j="doll">${DOLLURL ? "인형 바꾸기" : "우리 인형 붙이기"}</button><button class="gback" data-j="gback">← 지구본</button></div><div class="gl2">${rows}</div>${OSMC.has(c) ? `<p class="osm">건물 지도 © OpenStreetMap contributors</p>` : ""}`; fillPhotos(p); p.classList.remove("on"); void p.offsetWidth; const showP = () => { p.classList.add("on"); J.el.querySelector("#jg").classList.add("pop"); }; if (g3) { const t0 = Date.now(), w = () => { if (!J || !GB) return; if (GB.bursting || Date.now() - t0 > 6000) setTimeout(showP, 900); else setTimeout(w, 120); }; w(); } else showP(); // 도시로 다 날아간 뒤에 목록 띄우기
-  if (g3) GB.burst(CLL[c][0], CLL[c][1], {city: c, map: IMG(MAPS[c]), img: IMG, seed: hash(c) % 9999 + 7, cityModel: CITYGLB[c] ? BASE + "models/" + CITYGLB[c] : "", models: (MODELS[c] || []).map(m => ({...m, url: BASE + "models/" + m.file})), doll: DOLLURL || "", vex: {nyc: 2.1, dc: 2.6, tor: 1.9}[c] || 2, props: (PROPS[c] || []).map(p => ({...p, src: IMG(p.img)})), labels: LABELS[c] || null, mprops: (MPROPS[c] || []).map(p => ({...p, src: IMG(p.img)}))});
+  if (g3) GB.burst(CLL[c][0], CLL[c][1], {city: c, map: IMG(MAPS[c]), img: IMG, seed: hash(c) % 9999 + 7, cityModel: CITYGLB[c] ? BASE + "models/" + CITYGLB[c] : "", models: (MODELS[c] || []).map(m => ({...m, url: BASE + "models/" + m.file})), doll: DOLLURL || "", vex: {nyc: 1.4, dc: 2.6, tor: 1.9}[c] || 2, props: (PROPS[c] || []).map(p => ({...p, src: IMG(p.img)})), labels: LABELS[c] || null, mprops: (SPOTS[c] ? cityProps(c) : MPROPS[c] || []).map(p => ({...p, src: IMG(p.img)}))});
 }
 /* ── 우리 둘 종이 인형 (사진은 우리 저장소에만, 깃허브엔 안 올림) ── */
 let DOLLURL = "";
@@ -749,7 +770,7 @@ async function openGlobe() {
     const slow = setTimeout(() => { if (gl.isConnected) gl.textContent = `아직 ${stage}… 인터넷이 느리면 조금 걸려요`; }, 12000);
     const {mountGlobe} = await import("./globe.js?v=25");
     GB = await mountGlobe(cv, {onStage: s => { stage = s; if (gl.isConnected) gl.textContent = s + "…"; },texture: IMG("globe_tex").replace(".webp", ".jpg"), cities: globeCities(), route: globeRoute(), focus: [40, -78], zoom: isM() ? .9 : .7,
-      burstUrl: BASE + "burst.js?v=19", preload: Object.keys(CITYGLB).filter(k => globeCities().some(c => c.key === k)).map(k => ({key: k, src: BASE + "models/" + CITYGLB[k]})), onPick: c => globePop(c)});
+      burstUrl: BASE + "burst.js?v=20", preload: Object.keys(CITYGLB).filter(k => globeCities().some(c => c.key === k)).map(k => ({key: k, src: BASE + "models/" + CITYGLB[k]})), onPick: c => globePop(c)});
     clearTimeout(slow); gl.remove();
   } catch (e) { ov.querySelector(".gcv").innerHTML = `<p class="gerr">지구본을 불러오지 못했어요<br><small>${e2(String(e && e.message || e)).slice(0, 160)}</small></p>`; }
   try { localStorage.setItem("jr-globe", tY()); } catch (e) {}

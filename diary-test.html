@@ -2001,7 +2001,7 @@ function initViews() {
 }
 function markTabs() { document.querySelectorAll("#tabs [data-go]").forEach(b => b.classList.toggle("on", b.dataset.go === VIEW)); }
 function go(v, k) {
-  if (v === "diary") { import("./journal/journal.js?v=88").then(m => m.open()).catch(() => toast("일기를 열지 못했어요")); return; }
+  if (v === "diary") { import("./journal/journal.js?v=89").then(m => m.open()).catch(() => toast("일기를 열지 못했어요")); return; }
   if (v === "us") { closeSheet(); if (LOC.rp) LOC.rp.stop(); if (VIEW !== "edit") PREV = VIEW; VIEW = "us"; document.body.dataset.v = "us"; markTabs(); renderUs(); if (LOC.on) setTimeout(fitUs, 200); return; }
   if (v === "edit") return openEditor(k != null ? k : S.di);
   closeSheet();

@@ -131,7 +131,7 @@ float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i)
     if (B) { camK = Math.min(1, camK + dt / 1.9); B.holder.getWorldPosition(cw);
       if (B.t0 && !B.user) { const ts = (now - B.t0) / 1000, u = Math.min(1, Math.max(0, (ts - 3.6) / 2.2)), e = u * u * (3 - 2 * u);
         B.yaw = B.yaw0 + Math.sin(ts * .22) * .2 * (1 - e * .6);
-        B.tilt = 1.1 + .2 * e; B.d = .62 - .13 * e; B.look = .012 + .02 * e; } } // 둘이 서고 나면 눈높이로 천천히 내려앉기
+        B.tilt = 1.1 + .2 * e; B.d = .56 - .14 * e; B.look = .012 + .02 * e; } } // 둘이 서고 나면 눈높이로 천천히 내려앉기
     else { camK = Math.max(0, camK - dt / 1.1); }
     const k = camK < .5 ? 4 * camK * camK * camK : 1 - Math.pow(-2 * camK + 2, 3) / 2;
     if (B || Bold) { (B || Bold).holder.getWorldPosition(cw); nW.copy(cw).normalize(); uW.set(0, 1, 0).addScaledVector(nW, -nW.y).normalize(); eW.crossVectors(uW, nW);
@@ -140,7 +140,7 @@ float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i)
       homePos.set(0, 0, dist);
       C.position.lerpVectors(homePos, tp, k); lookCur.lerpVectors(new T.Vector3(), tl, k); up0.set(0, 1, 0).lerp(nW, k).normalize(); C.up.copy(up0); C.lookAt(lookCur);
       const sh = (opt.shift || .16) * k; if (sh > .001) C.setViewOffset(W(), H(), 0, H() * sh, W(), H()); else C.clearViewOffset(); deco.forEach(o => o.visible = k < .3);
-      sun.position.copy(cw).addScaledVector(nW, .8).addScaledVector(uW, .3).addScaledVector(eW, -.3); /* 해를 높여서 그림자를 짧게 */ sun.target.position.copy(cw); sun.castShadow = k > .5; hemi.intensity = 2.0 - k * .1; sun.intensity = 1.6 + k * .55; /* 도시 안에선 해를 낮추고 대비를 키워서 그림자로 깊이감 */ // 그림자는 은은하게
+      { const hz = dir.clone().addScaledVector(nW, -dir.dot(nW)).normalize(), sd = new T.Vector3().crossVectors(nW, hz); sun.position.copy(cw).addScaledVector(nW, .8).addScaledVector(hz, .55).addScaledVector(sd, .18); } /* 해는 항상 보는 쪽(카메라 뒤 위)에: 앞면이 밝고 그림자는 뒤로 */ sun.target.position.copy(cw); sun.castShadow = k > .5; hemi.intensity = 2.0 - k * .1; sun.intensity = 1.6 + k * .55; /* 도시 안에선 해를 낮추고 대비를 키워서 그림자로 깊이감 */ // 그림자는 은은하게
       if (B && k >= 1 && !B.t0) { B.t0 = now; tearSound(); }
       if (B && B.t0) { const tt = (now - B.t0) / 1000 * (window.__burstSlow || 1); if (tt > .15 && tt < 1.2) { const a = (1.2 - tt) * .0011; C.position.x += (Math.random() - .5) * a; C.position.y += (Math.random() - .5) * a; } } // 찢어질 때 살짝 흔들림
       if (B && B.t0 && Dmod) Dmod.tick((now - B.t0) / 1000 * (window.__burstSlow || 1));
@@ -171,7 +171,7 @@ float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i)
     try { holder.traverse(o => { const ms = o.material ? [].concat(o.material) : []; ms.forEach(m => m.map && R.initTexture(m.map)); }); if (R.compileAsync) await Promise.race([R.compileAsync(holder, C), new Promise(r => setTimeout(r, 700))]); } catch (e) {} // 줌 들어가기 전에 미리 준비 (아이폰에서 안 끝나는 경우가 있어 0.7초까지만 기다림)
     G.add(holder); Dmod = D;
     PRE = null; picks.forEach(p => p.visible = false); burstCam.last = performance.now();
-    B = {holder, D, rf: rf.done ? null : rf, yaw: opt2.yaw ?? .35, yaw0: opt2.yaw ?? .35, tilt: 1.1, d: .62, d0: .62, t0: 0, user: false};
+    B = {holder, D, rf: rf.done ? null : rf, yaw: opt2.yaw ?? .35, yaw0: opt2.yaw ?? .35, tilt: 1.1, d: .56, d0: .56, t0: 0, user: false};
   }
   function unburst(now) { if (!B) return; Bold = B; B = null; burstCam.last = performance.now(); if (now) { camK = 0; burstCam(performance.now()); } }
   const wp = new T.Vector3(), cd = new T.Vector3();

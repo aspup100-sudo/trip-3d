@@ -692,7 +692,9 @@ const md = s => { const d = pd(s); return `${d.getMonth()+1}.${String(d.getDate(
 async function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
   // remember the key on this phone so the home-screen icon opens without the long link
-  try { if (h.get("k")) localStorage.setItem("tripk", h.get("k")); else if (!h.get("t") && localStorage.getItem("tripk")) h.set("k", localStorage.getItem("tripk")); } catch (e) {}
+  // 주소의 열쇠는 풀리는 게 확인된 뒤에만 저장, 틀리면 저장된 열쇠로 다시 시도
+  let saved = null; try { saved = localStorage.getItem("tripk"); } catch (e) {}
+  const hk = h.get("k"); if (!hk && !h.get("t") && saved) h.set("k", saved);
   const meta = {d: h.get("d"), i: h.has("i") ? +h.get("i") : -2, app: h.get("app") || "https://claude.ai/artifact/GySM7Vd8SRn7YNq6nZUexF"};
   try {
     if (h.get("t")) {
@@ -700,11 +702,15 @@ async function readHash() {
       return {trip: JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0)))), ...meta};
     }
     if (h.get("k")) { // short link: the trip file here is encrypted, and only the link holds the key
-      const kb = Uint8Array.from(atob(h.get("k").replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0));
-      const key = await crypto.subtle.importKey("raw", kb, "AES-GCM", false, ["decrypt"]);
       const buf = new Uint8Array(await (await fetch("trip.bin", {cache: "no-store"})).arrayBuffer());
-      const pt = await crypto.subtle.decrypt({name: "AES-GCM", iv: buf.slice(0, 12)}, key, buf.slice(12));
-      return {trip: JSON.parse(new TextDecoder().decode(pt)), ...meta};
+      const open = async k => { const kb = Uint8Array.from(atob(k.replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0));
+        const key = await crypto.subtle.importKey("raw", kb, "AES-GCM", false, ["decrypt"]);
+        return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: "AES-GCM", iv: buf.slice(0, 12)}, key, buf.slice(12)))); };
+      for (const k of [...new Set([h.get("k"), saved].filter(Boolean))]) {
+        try { const trip = await open(k); try { localStorage.setItem("tripk", k); } catch (e) {} if (hk && k !== hk) history.replaceState(null, "", location.pathname); return {trip, ...meta}; } catch (e) {}
+      }
+      if (hk) history.replaceState(null, "", location.pathname); // 틀린 열쇠가 주소에 남아 계속 막히지 않게
+      try { localStorage.removeItem("tripk"); } catch (e) {} // 저장된 열쇠도 안 맞으면 지움
     }
   } catch (e) {}
   return null;
@@ -772,6 +778,7 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
     $("#kf").onsubmit = e => { e.preventDefault(); const m = $("#kin").value.match(/k=([A-Za-z0-9_\-+/=]+)/); const k = m ? m[1] : $("#kin").value.trim(); if (!k) return; localStorage.setItem("tripk", k); location.hash = "k=" + k; location.reload(); };
     return;
   }
+  try { sessionStorage.removeItem("klt"); } catch (e) {}
   DAYS = H.trip.days; NOTE = {}; DAYS.forEach(d => (d[4] || []).forEach((t, k) => { const it = d[3][k]; if (it && t) NOTE[d[0] + "|" + it[1]] = t; })); ORIGD = DAYS.slice(); ORIG = Object.fromEntries(DAYS.map(d => [d[0], JSON.stringify(d[3])]));
   const today = new Date(), ts = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
   try { applyMeta(JSON.parse(localStorage.getItem("tripMeta") || "{}")); } catch (e) { applyMeta(null); }
@@ -2392,7 +2399,7 @@ async function keyLogin() {
   if (SB_KEY.startsWith("SB_KEY") || !navigator.onLine) return false;
   let C; try { const {createClient} = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm"); C = createClient(SB_URL, SB_KEY, {auth: {persistSession: true, storageKey: "trip-auth"}}); } catch (e) { return false; }
   const fetchKey = async () => { const {data} = await C.from("bookings").select("codes").eq("id", "tripk").maybeSingle(); return data && data.codes && data.codes.k; };
-  try { const {data} = await C.auth.getSession(); if (data.session) { const k = await fetchKey(); if (k) { localStorage.setItem("tripk", k); location.reload(); return true; } } } catch (e) {}
+  try { const {data} = await C.auth.getSession(); if (data.session && !sessionStorage.getItem("klt")) { sessionStorage.setItem("klt", "1"); const k = await fetchKey(); if (k) { localStorage.setItem("tripk", k); location.replace(location.pathname); return true; } } } catch (e) {}
   document.body.insertAdjacentHTML("beforeend", `<form class="msg" id="kf"><div><p>로그인해 주세요</p><input id="kem" type="email" inputmode="email" autocomplete="username" placeholder="이메일" value="${esc(localStorage.getItem("tripEmail") || "")}"><input id="kpw" type="password" autocomplete="current-password" placeholder="비밀번호" style="margin-top:8px"><button id="kgo">열기</button><p id="kerr" style="margin:12px 0 0;font-size:13px;min-height:18px;color:#f0a07a"></p><p style="margin:6px 0 0;font-size:13px;opacity:.6"><a href="#" id="klk" style="color:inherit">여행 링크로 열기</a></p></div></form>`);
   const f = $("#kf"), b = $("#kgo"), er = $("#kerr");
   $("#klk").onclick = e => { e.preventDefault(); f.remove();
@@ -2403,7 +2410,7 @@ async function keyLogin() {
     const fail = t => { b.disabled = false; b.textContent = "열기"; er.textContent = t; };
     try { const {error} = await C.auth.signInWithPassword({email, password}); if (error) return fail("이메일이나 비밀번호가 맞지 않아요");
       const k = await fetchKey(); if (!k) return fail("아직 여행 키가 계정에 없어요. 일정이 뜨는 폰에서 앱을 한 번 열어 주세요");
-      localStorage.setItem("tripk", k); location.reload();
+      localStorage.setItem("tripk", k); location.replace(location.pathname);
     } catch (x) { fail("인터넷 연결을 확인해 주세요"); } };
   return true;
 }

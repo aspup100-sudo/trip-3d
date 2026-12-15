@@ -1034,7 +1034,7 @@ function onKey(e) {
 }
 export async function open() {
   css();
-  { const tm = document.querySelector('meta[name="theme-color"]'); if (tm && !tm.dataset.prev) tm.dataset.prev = tm.getAttribute("content") || ""; tm && tm.setAttribute("content", "#e9e3d6"); document.documentElement.style.background = "#e9e3d6"; } /* 사파리 아래 막대까지 종이색으로 */
+  { const tm = document.querySelector('meta[name="theme-color"]'); if (tm && !tm.dataset.prev) tm.dataset.prev = tm.getAttribute("content") || ""; tm && tm.setAttribute("content", "#e9e3d6"); document.documentElement.dataset.bg = document.documentElement.style.background; document.documentElement.style.background = "#e9e3d6"; } /* 사파리 아래 막대까지 종이색으로 */
   try { await sb(); } catch (e) {}
   if (!SB || !ME) { openSheet("login"); return; }
   try { await loadAll(); } catch (e) {}
@@ -1055,7 +1055,7 @@ export async function open() {
   document.addEventListener("keydown", onKey);
 }
 export function close() {
-  if (!J) return; stopTilt(); { const tm = document.querySelector('meta[name="theme-color"]'); if (tm && tm.dataset.prev != null) { tm.setAttribute("content", tm.dataset.prev); delete tm.dataset.prev; } document.documentElement.style.background = ""; } if (GB) { GB.dispose(); GB = null; } const el = J.el; el.classList.remove("on");
+  if (!J) return; stopTilt(); { const tm = document.querySelector('meta[name="theme-color"]'); if (tm && tm.dataset.prev != null) { tm.setAttribute("content", tm.dataset.prev); delete tm.dataset.prev; } document.documentElement.style.background = document.documentElement.dataset.bg || ""; } if (GB) { GB.dispose(); GB = null; } const el = J.el; el.classList.remove("on");
   document.removeEventListener("keydown", onKey);
   setTimeout(() => el.remove(), 250); J = null;
   if (typeof window.journalClosed === "function") window.journalClosed();

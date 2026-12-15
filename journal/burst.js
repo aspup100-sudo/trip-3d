@@ -216,7 +216,7 @@ export async function buildDiorama(TT, opt) {
       const o = gl.scene.clone(), box = new T.Box3().setFromObject(o), sz = box.getSize(new T.Vector3()), c = box.getCenter(new T.Vector3());
       const D0 = Math.max(sz.x, sz.z), k = R0 * (GLOBE ? 1.93 : 1.9) / D0, deck = D0 * .072 * k; // 받침 윗면이 지구본 바닥과 맞게
       o.scale.setScalar(k); o.position.set(-c.x * k, -box.min.y * k - (GLOBE ? deck : 0), -c.z * k);
-      o.traverse(m => { if (m.isMesh) { m.castShadow = !GLOBE; m.receiveShadow = true;
+      o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true;
         if (GLOBE && m.material) { const mt = m.material; if (mt.map) { mt.map.anisotropy = 16; mt.map.needsUpdate = true; } mt.metalness = 0; mt.roughness = .82; if (mt.color) mt.color.multiplyScalar(1.04); } /* 또렷하게: 비스듬히 봐도 덜 뭉개지게, 번들거림 빼기 */
  if (m.material) { m.material.roughness = Math.max(.7, m.material.roughness ?? 1); m.material.metalness = 0; } } });
       city = new T.Group(); city.add(o); city.rotation.y = opt.cityRot || 0; plat.add(city);

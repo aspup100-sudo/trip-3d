@@ -42,7 +42,7 @@ export async function mountGlobe(el, opt) {
   let dist = fit() * (opt.zoom || 1); C.position.set(0, 0, dist);
   const hemi = new T.HemisphereLight(0xfffaf0, 0xb8a88f, 2.0); S.add(hemi);
   const sun = new T.DirectionalLight(0xfff4e2, 1.6); sun.position.set(-3, 2.5, 4); S.add(sun); S.add(sun.target);
-  sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -.0004; Object.assign(sun.shadow.camera, {left: -.16, right: .16, top: .16, bottom: -.16, near: .01, far: 3});
+  sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0002; sun.shadow.normalBias = .0004; Object.assign(sun.shadow.camera, {left: -.16, right: .16, top: .16, bottom: -.16, near: .01, far: 3});
 
   const G = new T.Group(); S.add(G);
   st("지구 지도 받는 중");
@@ -140,7 +140,7 @@ float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i)
       homePos.set(0, 0, dist);
       C.position.lerpVectors(homePos, tp, k); lookCur.lerpVectors(new T.Vector3(), tl, k); up0.set(0, 1, 0).lerp(nW, k).normalize(); C.up.copy(up0); C.lookAt(lookCur);
       const sh = (opt.shift || .16) * k; if (sh > .001) C.setViewOffset(W(), H(), 0, H() * sh, W(), H()); else C.clearViewOffset(); deco.forEach(o => o.visible = k < .3);
-      sun.position.copy(cw).addScaledVector(nW, .7).addScaledVector(uW, .35).addScaledVector(eW, -.35); sun.target.position.copy(cw); sun.castShadow = k > .5; hemi.intensity = 2.0 + k * .35; sun.intensity = 1.6 + k * .2; // 그림자는 은은하게
+      sun.position.copy(cw).addScaledVector(nW, .55).addScaledVector(uW, .45).addScaledVector(eW, -.5); sun.target.position.copy(cw); sun.castShadow = k > .5; hemi.intensity = 2.0 - k * .55; sun.intensity = 1.6 + k * 1.0; /* 도시 안에선 해를 낮추고 대비를 키워서 그림자로 깊이감 */ // 그림자는 은은하게
       if (B && k >= 1 && !B.t0) { B.t0 = now; tearSound(); }
       if (B && B.t0) { const tt = (now - B.t0) / 1000 * (window.__burstSlow || 1); if (tt > .15 && tt < 1.2) { const a = (1.2 - tt) * .0011; C.position.x += (Math.random() - .5) * a; C.position.y += (Math.random() - .5) * a; } } // 찢어질 때 살짝 흔들림
       if (B && B.t0 && Dmod) Dmod.tick((now - B.t0) / 1000 * (window.__burstSlow || 1));

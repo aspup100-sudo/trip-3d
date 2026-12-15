@@ -1068,9 +1068,15 @@ function onKey(e) {
   if (J.el.querySelector(".ov.on") || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
   if (e.key === "ArrowLeft") turn("prev"); if (e.key === "ArrowRight") turn("next");
 }
+let BGOBS = null;
+function syncBg() { /* 아이폰 홈화면 앱은 화면 맨 아래 띠에 바깥 바탕색만 칠함 → 지금 보이는 화면 색으로 맞추기 */
+  if (!J) return; const el = J.el, vis = q => { const x = el.querySelector(q); return x && getComputedStyle(x).display !== "none"; };
+  const c = el.querySelector(".jcov") ? "#b4834e" : vis(".jg.on") || vis("#jg.on") ? "#15110d" : el.querySelector("#jshelf") ? "#6f645a" : el.querySelector("#jtoc.full") ? "#efe6d4" : "#e7e1d4";
+  if (document.documentElement.style.background !== c) document.documentElement.style.background = document.body.style.background = c;
+}
 export async function open() {
   css();
-  { const tm = document.querySelector('meta[name="theme-color"]'); if (tm && !tm.dataset.prev) tm.dataset.prev = tm.getAttribute("content") || ""; tm && tm.setAttribute("content", "#e9e3d6"); document.documentElement.dataset.bg = document.documentElement.style.background; document.documentElement.dataset.bbg = document.body.style.background; document.documentElement.style.background = document.body.style.background = "#ebe5d8"; } /* 사파리 아래 막대까지 종이색으로 */
+  { const tm = document.querySelector('meta[name="theme-color"]'); if (tm && !tm.dataset.prev) tm.dataset.prev = tm.getAttribute("content") || ""; tm && tm.setAttribute("content", "#e9e3d6"); { const de = document.documentElement; de.dataset.bg = de.dataset.prebg != null ? de.dataset.prebg : de.style.background; de.dataset.bbg = de.dataset.prebg != null ? de.dataset.prebg : document.body.style.background; delete de.dataset.prebg; } document.documentElement.style.background = document.body.style.background = "#ebe5d8"; } /* 사파리 아래 막대까지 종이색으로 */
   try { await sb(); } catch (e) {}
   if (!SB || !ME) { openSheet("login"); return; }
   try { await loadAll(); } catch (e) {}
@@ -1087,11 +1093,11 @@ export async function open() {
   document.body.append(J.el); render(); if (matchMedia("(pointer:coarse)").matches && window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== "function") startTilt(); if (G) J.el.classList.add("gy"); J.el.classList.add("op"); setTimeout(() => J && J.el.classList.remove("op"), 800);
   openToc(true); /* 열면 항상 목차 페이지부터: 기록할 날을 고르게 */
   requestAnimationFrame(() => J.el.classList.add("on"));
-  bookCover(undefined, COVERED); COVERED = true; setTimeout(() => warm(), 8000); /* 책 표지가 펼쳐지며 열림 */
+  bookCover(undefined, COVERED); COVERED = true; if (!BGOBS) { BGOBS = new MutationObserver(() => syncBg()); BGOBS.observe(J.el, {childList: true, subtree: true, attributes: true, attributeFilter: ["class"]}); } syncBg(); setTimeout(() => warm(), 8000); /* 책 표지가 펼쳐지며 열림 */
   document.addEventListener("keydown", onKey);
 }
 export function close() {
-  if (!J) return; stopTilt(); { const tm = document.querySelector('meta[name="theme-color"]'); if (tm && tm.dataset.prev != null) { tm.setAttribute("content", tm.dataset.prev); delete tm.dataset.prev; } document.documentElement.style.background = document.documentElement.dataset.bg || ""; document.body.style.background = document.documentElement.dataset.bbg || ""; } if (GB) { GB.dispose(); GB = null; } const el = J.el; el.classList.remove("on");
+  if (!J) return; if (BGOBS) { BGOBS.disconnect(); BGOBS = null; } stopTilt(); { const tm = document.querySelector('meta[name="theme-color"]'); if (tm && tm.dataset.prev != null) { tm.setAttribute("content", tm.dataset.prev); delete tm.dataset.prev; } document.documentElement.style.background = document.documentElement.dataset.bg || ""; document.body.style.background = document.documentElement.dataset.bbg || ""; } if (GB) { GB.dispose(); GB = null; } const el = J.el; el.classList.remove("on");
   document.removeEventListener("keydown", onKey);
   setTimeout(() => el.remove(), 250); J = null;
   if (typeof window.journalClosed === "function") window.journalClosed();

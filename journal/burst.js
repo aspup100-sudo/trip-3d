@@ -247,6 +247,18 @@ export async function buildDiorama(TT, opt) {
       o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true;
         if (GLOBE && m.material) { const mt = m.material; if (mt.map) { mt.map.anisotropy = 16; mt.map.needsUpdate = true; } mt.metalness = 0; mt.roughness = .82; if (mt.color) mt.color.multiplyScalar(1.04); } /* 또렷하게: 비스듬히 봐도 덜 뭉개지게, 번들거림 빼기 */
  if (m.material) { m.material.roughness = Math.max(.7, m.material.roughness ?? 1); m.material.metalness = 0; } } });
+      if (opt.fill) { const pal = [["#c9bda6", "#6f665a"], ["#94654f", "#4d342a"], ["#a9aaa5", "#5c6064"]], mats = pal.map(([w, g]) => { const cv = document.createElement("canvas"); cv.width = 64; cv.height = 128; const x = cv.getContext("2d"); x.fillStyle = w; x.fillRect(0, 0, 64, 128);
+          for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(${Math.random() < .5 ? "0,0,0" : "255,255,255"},${Math.random() * .06})`; x.fillRect(Math.random() * 64, Math.random() * 128, 2, 2); } /* 바랜 얼룩 */
+          x.fillStyle = "rgba(0,0,0,.08)"; for (let q = 0; q < 6; q++) x.fillRect(2 + q * 10, 0, 1, 128); x.fillStyle = g; for (let r = 0; r < 16; r++) for (let q = 0; q < 6; q++) { x.globalAlpha = .7 + Math.random() * .3; x.fillRect(4 + q * 10, 4 + r * 8, 6, 5); } x.globalAlpha = 1;
+          const t = new T.CanvasTexture(cv); t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; }); /* 빈 블록을 채우는 중간 높이 빌딩 (모형 좌표) */
+        const box = (w, h, d, mat, x, y, z) => { const mb = new T.Mesh(new T.BoxGeometry(w, h, d), mat); mb.position.set(x, y, z); mb.castShadow = mb.receiveShadow = true; o.add(mb); return mb; };
+        opt.fill.forEach(([x, z, w, d, b, h, ci], n) => { const p = pal[ci % 3], t = mats[ci % 3].clone(); t.needsUpdate = true; t.repeat.set(Math.max(1, Math.round(w / .02)) / 6, Math.max(1, Math.round(h / .012)) / 16);
+          const roof = new T.MeshStandardMaterial({color: p[1], roughness: .95}), trim = new T.MeshStandardMaterial({color: p[0], roughness: .9}), side = new T.MeshStandardMaterial({map: t, roughness: .88});
+          box(w, h, d, [side, side, roof, roof, side, side], x, b + h / 2 - .004, z); const top = b + h - .004;
+          box(w * 1.06, .004, d * 1.06, trim, x, top + .001, z); /* 옥상 턱 */
+          if (h > .08) { const sw = w * .62, sd = d * .62, sh = h * .2; t.repeat.y; box(sw, sh, sd, [side, side, roof, roof, side, side], x, top + sh / 2, z); }
+          else if (n % 2 === 0) { const tk = new T.Mesh(new T.CylinderGeometry(.006, .006, .011, 10), new T.MeshStandardMaterial({color: "#7a5a3e", roughness: .95})); tk.position.set(x + w * .2, top + .009, z - d * .15); tk.castShadow = true; o.add(tk);
+            const cap = new T.Mesh(new T.ConeGeometry(.0068, .006, 10), tk.material); cap.position.set(tk.position.x, top + .0175, tk.position.z); o.add(cap); } /* 물탱크 */ }); }
       city = new T.Group(); city.add(o); city.rotation.y = opt.cityRot || 0; plat.add(city);
       if (GLOBE && opt.mprops) for (const p of opt.mprops) { // 모델 속 뭉개진 상징물 자리에 또렷한 종이 인형을 세움 (모델 좌표)
         const s = standee(p.src, p.h || .7); s.position.set((p.mx - c.x) * k, ((p.my || 0) - (box.min.y + D0 * (opt.deck ?? .072))) * k * (opt.vex || 1.6) + .01, (p.mz - c.z) * k);

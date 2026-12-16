@@ -17,7 +17,7 @@ const MAPS = {nyc: "map_nyc2", dc: "map_dc2", tor: "map_tor2"};
 const COVER = {nyc: "cover_nyc"}, SHOW_COVER = false;
 const BURST = {};
 const MODELS = {};
-const CITYGLB = {nyc: "nyc.glb?v=7", tor: "tor.glb?v=3", dc: "dc2.glb"}; // 예: {nyc: "nyc.glb"} → journal/models/nyc.glb // 예: {nyc: [{file: "liberty.glb", x: -1, z: .9, h: .6}]}
+const CITYGLB = {nyc: "nyc2.glb", tor: "tor.glb?v=3", dc: "dc2.glb"}; // 예: {nyc: "nyc.glb"} → journal/models/nyc.glb // 예: {nyc: [{file: "liberty.glb", x: -1, z: .9, h: .6}]}
 const C3D = {nyc: [40.7527, -73.9772, 30], dc: [38.8893, -77.0198, 80], tor: [43.6426, -79.3871, 330]};
 const CLL = {sel: [37.56, 126.98], nyc: [40.71, -74.0], dc: [38.9, -77.04], tor: [43.65, -79.38]};
 const MOFF = {}; // 자석은 실제 위치에 바로
@@ -27,27 +27,27 @@ const PROPS = {};
 const MPROPS = {}; /* 도시 모형 위 종이 입간판: always는 늘 서 있고, 나머지는 일정에 있으면 점선 그림자, 일기를 쓰면 진짜로 섬 */
 const SPOTS = {
  nyc: [
-  {img: "mg_liberty", mx: -0.128, mz: 0.393, my: -0.13, h: 0.6, ry: 0.5, always: 1},
-  {img: "sg_ilny", mx: 0.023, mz: 0.349, my: -0.13, h: 0.44, ry: 0.15, always: 1},
-  {img: "mg_taxi", mx: -0.259, mz: 0.362, my: -0.13, h: 0.16, ry: 0.4, always: 1},
-  {img: "sg_times", mx: -0.258, mz: 0.119, my: -0.13, h: 0.62, ry: 0.2, kw: ["타임스", "타임즈", "브로드웨이", "broadway", "times sq", "times square", "뮤지컬", "볼드롭", "ball drop", "나스닥", "미드나잇 모먼트"]},
-  {img: "sg_tree", mx: -0.136, mz: 0.155, my: -0.13, h: 0.6, ry: 0, kw: ["록펠러", "락펠러", "rockefeller", "탑 오브 더 락", "탑오브더락", "top of the rock"]},
-  {img: "sg_fifth", mx: 0.16, mz: -0.294, my: -0.13, h: 0.62, ry: -0.2, kw: ["5번가", "5th av", "fifth", "티파니", "tiffany", "세인트 패트릭", "트럼프 타워", "트럼프타워", "블루밍데일", "삭스"]},
-  {img: "sg_cpark", mx: 0.063, mz: -0.469, my: -0.13, h: 0.66, ry: 0, kw: ["센트럴", "central park", "울먼", "갭스토", "콜럼버스"]},
-  {img: "sg_wall", mx: 0.397, mz: -0.094, my: -0.13, h: 0.6, ry: 0.1, kw: ["월스트리트", "월 스트리트", "월가", "wall st", "황소", "charging bull", "9/11", "911", "원월드", "one world", "증권거래소", "오큘러스", "머서"]},
-  {img: "sg_bbridge", mx: 0.339, mz: -0.212, my: -0.13, h: 0.6, ry: -0.3, kw: ["브루클린 브리지", "브루클린브리지", "브루클린 브릿지", "브루클린브릿지", "brooklyn bridge"]},
-  {img: "sg_dumbo", mx: 0.363, mz: 0.137, my: -0.13, h: 0.6, ry: -0.4, kw: ["덤보", "dumbo", "맨해튼 브리지", "워싱턴 스트리트"]},
-  {img: "sg_highline", mx: -0.442, mz: 0.064, my: -0.13, h: 0.6, ry: 0.35, kw: ["하이라인", "high line", "highline", "첼시", "chelsea", "베슬", "vessel", "허드슨 야드", "리틀 아일랜드"]},
-  {img: "sg_herald", mx: -0.167, mz: -0.03, my: -0.13, h: 0.62, ry: 0.2, kw: ["메이시스", "macy", "헤럴드"]},
-  {img: "sg_village", mx: -0.178, mz: 0.269, my: -0.13, h: 0.62, ry: 0.3, kw: ["웨스트 빌리지", "빌리지", "스몰스", "재즈", "커머스 인"]},
-  {img: "sg_soho", mx: -0.02, mz: 0.233, my: -0.13, h: 0.62, ry: 0.15, kw: ["소호", "soho", "스투시", "슈프림", "칼하트", "베이프", "팔라스", "노아", "에메 레온", "르라보", "스태디움"]},
-  {img: "sg_lion", mx: -0.323, mz: -0.08, my: -0.13, h: 0.34, ry: 0.3, kw: ["공립도서관", "도서관", "브라이언트"]},
-  {img: "sg_gct", mx: -0.281, mz: -0.23, my: -0.13, h: 0.4, ry: 0, kw: ["그랜드 센트럴", "서밋", "밴더빌트"]},
-  {img: "sg_flatiron", mx: -0.469, mz: -0.063, my: -0.13, h: 0.6, ry: 0.4, kw: ["플랫아이언", "flatiron"]},
-  {img: "sg_museum", mx: -0.007, mz: -0.36, my: -0.13, h: 0.62, ry: -0.15, kw: ["메트로폴리탄", "미술관", "구겐하임", "모마", "moma", "자연사", "박물관"]},
-  {img: "sg_tram", mx: 0.23, mz: -0.403, my: -0.13, h: 0.5, ry: -0.4, kw: ["트램", "루즈벨트"]},
-  {img: "sg_gantry", mx: 0.249, mz: 0.009, my: -0.13, h: 0.42, ry: -0.3, kw: ["갠트리", "롱아일랜드 시티"]},
-  {img: "sg_wburg", mx: 0.478, mz: 0.057, my: -0.13, h: 0.62, ry: -0.45, kw: ["윌리엄스버그", "도미노", "그린포인트", "베드포드", "라디오 베이커리"]}
+  {img: "mg_liberty", mx: -0.27, mz: 0.33, my: -0.193, h: 0.6, ry: 0.5, always: 1},
+  {img: "sg_ilny", mx: 0.07, mz: 0.44, my: -0.2, h: 0.44, ry: 0.15, always: 1},
+  {img: "mg_taxi", mx: -0.17, mz: 0.4, my: -0.185, h: 0.16, ry: 0.4, always: 1},
+  {img: "sg_times", mx: 0.29, mz: 0.32, my: -0.183, h: 0.62, ry: 0.2, kw: ["타임스", "타임즈", "브로드웨이", "broadway", "times sq", "times square", "뮤지컬", "볼드롭", "ball drop", "나스닥", "미드나잇 모먼트"]},
+  {img: "sg_tree", mx: 0.18, mz: 0.11, my: -0.174, h: 0.6, ry: 0, kw: ["록펠러", "락펠러", "rockefeller", "탑 오브 더 락", "탑오브더락", "top of the rock"]},
+  {img: "sg_fifth", mx: 0.04, mz: 0.15, my: -0.183, h: 0.62, ry: -0.2, kw: ["5번가", "5th av", "fifth", "티파니", "tiffany", "세인트 패트릭", "트럼프 타워", "트럼프타워", "블루밍데일", "삭스"]},
+  {img: "sg_cpark", mx: 0.15, mz: 0.4, my: -0.191, h: 0.66, ry: 0, kw: ["센트럴", "central park", "울먼", "갭스토", "콜럼버스"]},
+  {img: "sg_wall", mx: -0.33, mz: 0.05, my: -0.121, h: 0.6, ry: 0.1, kw: ["월스트리트", "월 스트리트", "월가", "wall st", "황소", "charging bull", "9/11", "911", "원월드", "one world", "증권거래소", "오큘러스", "머서"]},
+  {img: "sg_bbridge", mx: -0.38, mz: -0.17, my: -0.209, h: 0.6, ry: -0.3, kw: ["브루클린 브리지", "브루클린브리지", "브루클린 브릿지", "브루클린브릿지", "brooklyn bridge"]},
+  {img: "sg_dumbo", mx: -0.15, mz: -0.36, my: -0.187, h: 0.6, ry: -0.4, kw: ["덤보", "dumbo", "맨해튼 브리지", "워싱턴 스트리트"]},
+  {img: "sg_highline", mx: 0.41, mz: 0.0, my: -0.131, h: 0.6, ry: 0.35, kw: ["하이라인", "high line", "highline", "첼시", "chelsea", "베슬", "vessel", "허드슨 야드", "리틀 아일랜드"]},
+  {img: "sg_herald", mx: 0.02, mz: -0.17, my: -0.186, h: 0.62, ry: 0.2, kw: ["메이시스", "macy", "헤럴드"]},
+  {img: "sg_village", mx: -0.04, mz: 0.36, my: -0.202, h: 0.62, ry: 0.3, kw: ["웨스트 빌리지", "빌리지", "스몰스", "재즈", "커머스 인"]},
+  {img: "sg_soho", mx: 0.28, mz: 0.16, my: -0.17, h: 0.62, ry: 0.15, kw: ["소호", "soho", "스투시", "슈프림", "칼하트", "베이프", "팔라스", "노아", "에메 레온", "르라보", "스태디움"]},
+  {img: "sg_lion", mx: 0.18, mz: -0.16, my: -0.186, h: 0.34, ry: 0.3, kw: ["공립도서관", "도서관", "브라이언트"]},
+  {img: "sg_gct", mx: -0.18, mz: -0.02, my: -0.155, h: 0.4, ry: 0, kw: ["그랜드 센트럴", "서밋", "밴더빌트"]},
+  {img: "sg_flatiron", mx: 0.28, mz: -0.2, my: -0.135, h: 0.6, ry: 0.4, kw: ["플랫아이언", "flatiron"]},
+  {img: "sg_museum", mx: 0.07, mz: -0.44, my: -0.185, h: 0.62, ry: -0.15, kw: ["메트로폴리탄", "미술관", "구겐하임", "모마", "moma", "자연사", "박물관"]},
+  {img: "sg_tram", mx: -0.01, mz: -0.32, my: -0.188, h: 0.5, ry: -0.4, kw: ["트램", "루즈벨트"]},
+  {img: "sg_gantry", mx: -0.34, mz: -0.06, my: -0.12, h: 0.42, ry: -0.3, kw: ["갠트리", "롱아일랜드 시티"]},
+  {img: "sg_wburg", mx: 0.15, mz: -0.36, my: -0.177, h: 0.62, ry: -0.45, kw: ["윌리엄스버그", "도미노", "그린포인트", "베드포드", "라디오 베이커리"]}
  ],
  dc: [
   {img: "sg_lincoln", mx: 0.25, mz: -0.17, my: -0.2, h: 0.3, ry: 0.35, always: 1},
@@ -903,7 +903,7 @@ function globePop(c) {
   p.innerHTML = `${!g3 && img ? `<div class="gbur" style="background-image:url(${IMG(img)});clip-path:${tornCP("gb" + c)}"></div>` : ""}<div class="gph" style="color:${CC[c]}"><span>${e2(CLAB[c] || c)}</span><button class="gback" data-j="doll">${DOLLURL ? "인형 바꾸기" : "우리 인형 붙이기"}</button><button class="gback" data-j="gback">← 지구본</button></div>${g3 ? `<div class="gsum">일기 ${idx.filter(i => J.members.some(m => entryOf(DD()[i], m))).length}일 · 사진 ${(MEM || []).filter(m => idx.some(i => DD()[i][0] === m.day)).length}장<small>사진을 누르면 크게 볼 수 있어요</small></div>` : `<div class="gl2">${rows}</div>`}${OSMC.has(c) ? `<p class="osm">건물 지도 © OpenStreetMap contributors</p>` : ""}`; fillPhotos(p); p.classList.remove("on"); void p.offsetWidth; const showP = () => { p.classList.add("on"); J.el.querySelector("#jg").classList.add("pop"); }; if (g3) { const t0 = Date.now(), w = () => { if (!J || !GB) return; if (GB.bursting || Date.now() - t0 > 6000) setTimeout(showP, 900); else setTimeout(w, 120); }; w(); } else showP(); // 도시로 다 날아간 뒤에 목록 띄우기
   if (g3) (async () => { let pols = []; try { pols = (await Promise.all(cityPhotos(c).map(async q => ({...q, url: await (J.urls[q.path] || (J.urls[q.path] = photoUrl(q.path).catch(() => "")))})))).filter(q => q.url); } catch (e) {}
     const onPhoto = q => { const lb = J.el.querySelector("#jlb"); lb.querySelector("img").src = q.url; lb.dataset.t = Date.now(); { const bt = lb.querySelector(".lbgo"), i = DD().findIndex(d => d[0] === q.day), dt = i >= 0 ? pdate(real(DD()[i])) : null; bt.hidden = i < 0; if (dt) { bt.dataset.i = i; bt.textContent = `${dt.getMonth() + 1}월 ${dt.getDate()}일 일기 보기 →`; } } lb.classList.add("on"); sfx("tap"); };
-    GB && GB.burst(CLL[c][0], CLL[c][1], {city: c, map: IMG(MAPS[c]), img: IMG, seed: hash(c) % 9999 + 7, cityModel: CITYGLB[c] ? BASE + "models/" + CITYGLB[c] : "", models: (MODELS[c] || []).map(m => ({...m, url: BASE + "models/" + m.file})), doll: DOLLURL || "", vex: {nyc: 1.4, dc: 1.0, tor: 1.0}[c] || 2, props: (PROPS[c] || []).map(p => ({...p, src: IMG(p.img)})), labels: LABELS[c] || null, mprops: (SPOTS[c] ? cityProps(c) : MPROPS[c] || []).map(p => ({...p, src: IMG(p.img)})), pols, onPhoto}); })();
+    GB && GB.burst(CLL[c][0], CLL[c][1], {city: c, map: IMG(MAPS[c]), img: IMG, seed: hash(c) % 9999 + 7, cityModel: CITYGLB[c] ? BASE + "models/" + CITYGLB[c] : "", models: (MODELS[c] || []).map(m => ({...m, url: BASE + "models/" + m.file})), doll: DOLLURL || "", vex: {nyc: 1.0, dc: 1.0, tor: 1.0}[c] || 2, props: (PROPS[c] || []).map(p => ({...p, src: IMG(p.img)})), labels: LABELS[c] || null, mprops: (SPOTS[c] ? cityProps(c) : MPROPS[c] || []).map(p => ({...p, src: IMG(p.img)})), pols, onPhoto}); })();
 }
 /* ── 우리 둘 종이 인형 (사진은 우리 저장소에만, 깃허브엔 안 올림) ── */
 let WARMED = false;

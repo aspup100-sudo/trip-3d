@@ -22,7 +22,7 @@ const C3D = {nyc: [40.7527, -73.9772, 30], dc: [38.8893, -77.0198, 80], tor: [43
 const CLL = {sel: [37.56, 126.98], nyc: [40.71, -74.0], dc: [38.9, -77.04], tor: [43.65, -79.38]};
 const MOFF = {}; // 자석은 실제 위치에 바로
 const OSMC = new Set([]); // 오픈스트리트맵 데이터로 만든 도시 (출처 표시 필요)
-const NYFILL = [[0.073,-0.323,0.055,0.054,-0.178,0.102,0],[-0.078,-0.359,0.043,0.04,-0.188,0.124,1],[0.13,0.172,0.042,0.04,-0.154,0.047,1],[-0.115,-0.073,0.035,0.037,-0.157,0.055,2],[0.062,0.229,0.034,0.034,-0.184,0.065,0],[0.271,0.094,0.032,0.036,-0.17,0.094,2],[0.292,-0.115,0.032,0.034,-0.152,0.128,1],[-0.062,-0.073,0.036,0.033,-0.155,0.076,0],[0.25,-0.26,0.036,0.036,-0.123,0.059,0],[0.109,-0.161,0.025,0.025,-0.186,0.049,2],[-0.297,-0.016,0.026,0.028,-0.151,0.046,0],[0.047,-0.38,0.026,0.027,-0.186,0.059,0],[-0.193,-0.078,0.026,0.028,-0.173,0.089,1],[0.026,-0.234,0.028,0.027,-0.186,0.065,1],[-0.391,0.047,0.024,0.026,-0.115,0.103,2],[0.245,-0.307,0.024,0.026,-0.15,0.05,1]];
+const NYFILL = [[0.073,-0.323,0.055,0.054,-0.197,0.121,0],[-0.078,-0.359,0.043,0.04,-0.212,0.148,1],[0.13,0.172,0.042,0.04,-0.212,0.105,1],[-0.115,-0.073,0.035,0.037,-0.212,0.11,2],[0.062,0.229,0.034,0.034,-0.189,0.07,0],[0.271,0.094,0.032,0.036,-0.184,0.108,2],[0.292,-0.115,0.032,0.034,-0.212,0.188,1],[-0.062,-0.073,0.036,0.033,-0.212,0.133,0],[0.25,-0.26,0.036,0.036,-0.212,0.148,0],[0.109,-0.161,0.025,0.025,-0.212,0.075,2],[0.047,-0.38,0.026,0.027,-0.212,0.085,0],[-0.193,-0.078,0.026,0.028,-0.212,0.128,1],[0.026,-0.234,0.028,0.027,-0.212,0.091,1],[0.245,-0.307,0.024,0.026,-0.212,0.112,1]];
 const LABELS = {}; // 모형 위 이름표 (도시 만드는 스크립트가 뽑아 줌)
 const PROPS = {};
 const MPROPS = {}; /* 도시 모형 위 종이 입간판: always는 늘 서 있고, 나머지는 일정에 있으면 점선 그림자, 일기를 쓰면 진짜로 섬 */
@@ -949,7 +949,7 @@ async function openGlobe() {
     const slow = setTimeout(() => { if (gl.isConnected) gl.textContent = `아직 ${stage}… 인터넷이 느리면 조금 걸려요`; }, 12000);
     const {mountGlobe} = await import("./globe.js?v=27");
     GB = await mountGlobe(cv, {onStage: s => { stage = s; if (gl.isConnected) gl.textContent = s + "…"; },texture: IMG("globe_tex").replace(".webp", ".jpg"), cities: globeCities(), route: globeRoute(), focus: (() => { const g = globeCities(); return g.length ? [g.reduce((t, c) => t + c.lat, 0) / g.length, g.reduce((t, c) => t + c.lng, 0) / g.length] : [40, -78]; })(), zoom: isM() ? .9 : .7,
-      burstUrl: BASE + "burst.js?v=27", preload: Object.keys(CITYGLB).filter(k => globeCities().some(c => c.key === k)).map(k => ({key: k, src: BASE + "models/" + CITYGLB[k]})), onPick: c => globePop(c)});
+      burstUrl: BASE + "burst.js?v=28", preload: Object.keys(CITYGLB).filter(k => globeCities().some(c => c.key === k)).map(k => ({key: k, src: BASE + "models/" + CITYGLB[k]})), onPick: c => globePop(c)});
     clearTimeout(slow); gl.remove();
     { const g = globeCities(); if (g.length === 1) setTimeout(() => { if (GB && ov.classList.contains("on")) globePop(g[0].key); }, 700); } /* 도시가 하나뿐인 여행은 바로 그 도시로 내려가기 */
   } catch (e) { ov.querySelector(".gcv").innerHTML = `<p class="gerr">지구본을 불러오지 못했어요<br><small>${e2(String(e && e.message || e)).slice(0, 160)}</small></p>`; }

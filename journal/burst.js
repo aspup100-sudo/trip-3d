@@ -307,7 +307,7 @@ export async function buildDiorama(TT, opt) {
       bits.push({m, x: Math.cos(a) * r, z: Math.sin(a) * r, vx: Math.cos(a) * (.4 + rand() * .9), vz: Math.sin(a) * (.4 + rand() * .9), vy: 1.4 + rand() * 1.8, t0: .15 + (GLOBE ? .32 : 0) + rand() * .45, sp: [rand() * 9, rand() * 9, rand() * 9]}); } }
   const TEAR = 1.1, RISE = [.9, 2.0], GROW = [1.4, 3.4], TOP = GLOBE ? (city ? .07 : .03) : 0;
   function tick(t) {
-    if (typeof WATER !== "undefined" && WATER) { WATER.material.map.offset.set(t * .012, t * .006); WATER.material.opacity = clamp01((t - 2.0) / 1.0); }
+    if (typeof WATER !== "undefined" && WATER) { WATER.material.map.offset.set(t * .012, t * .006); WATER.material.opacity = clamp01((t - 2.0) / 1.0); const ff = clamp01((t - 2.0) / .8); if (ff > 0) { emat.transparent = true; emat.opacity = 1 - ff; for (const f of flaps) f.m.visible = ff < 1; } } /* 강물 차오르면 찢긴 종이는 사라짐 */
     if (GLOBE) { const o = clamp01((t - .35 - CR) / .4) * .92 * (city ? 1 - clamp01((t - 1.95) / .25) : 1); pit.visible = o > .01; pit.material.opacity = o; if (AO) AO.material.opacity = clamp01((t - 1.6) / 1.2); }
     for (const c of cracks) { const k = clamp01((t - c.d) / (CR - .04)); c.g.setDrawRange(0, Math.floor(c.n * k * k * (3 - 2 * k)) * 6); c.m.visible = t < CR + .35; c.m.material.opacity = .85 * (1 - clamp01((t - CR) / .3)); }
     if (t < TEAR + CR + .2) flaps.forEach(f => bend(f, clamp01((t - CR) / TEAR)));

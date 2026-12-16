@@ -207,6 +207,12 @@ export async function buildDiorama(TT, opt) {
     const g = new T.PlaneGeometry(R0 * 4.4, R0 * 4.4, 24, 24); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let k = 0; k < p.count; k++) p.setY(k, .0015 - cv(p.getX(k), p.getZ(k)));
     const ao = new T.Mesh(g, new T.MeshBasicMaterial({map: t, transparent: true, depthWrite: false})); ao.renderOrder = 1; S.add(ao); ao.userData.ao = 1; var AO = ao; AO.material.opacity = 0; }
   const plat = new T.Group(); S.add(plat);
+  if (GLOBE && opt.water) { const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d"); x.fillStyle = "#5f8ea0"; x.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 260; i++) { const px = Math.random() * 256, py = Math.random() * 256, l = 8 + Math.random() * 22; x.strokeStyle = `rgba(255,255,255,${.08 + Math.random() * .22})`; x.lineWidth = 1 + Math.random() * 1.5; x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + l / 2, py - 3, px + l, py); x.stroke(); }
+    const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(6, 6); t.colorSpace = T.SRGBColorSpace;
+    const g = new T.RingGeometry(R0 * .96, R0 * 1.3, 96, 3); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let k = 0; k < p.count; k++) p.setY(k, .026 - (typeof cv === "function" ? cv(p.getX(k), p.getZ(k)) : 0));
+    const ac = document.createElement("canvas"); ac.width = ac.height = 256; const ax = ac.getContext("2d"), rg = ax.createRadialGradient(128, 128, 0, 128, 128, 128); rg.addColorStop(0, "#fff"); rg.addColorStop(.9, "#fff"); rg.addColorStop(1, "#000"); ax.fillStyle = rg; ax.fillRect(0, 0, 256, 256);
+    const wm = new T.Mesh(g, new T.MeshStandardMaterial({map: t, alphaMap: new T.CanvasTexture(ac), roughness: .3, metalness: .15, transparent: true, opacity: 1, depthWrite: false})); wm.receiveShadow = true; wm.renderOrder = 2; S.add(wm); var WATER = wm; } /* 섬 둘레 강물 */
   const gt = groundTexture(opt.city, R0);
   const disc = new T.Mesh(new T.CylinderGeometry(R0 * (GLOBE ? 1.0 : 1.14), R0 * (GLOBE ? .96 : 1.08), .22, 64), [new T.MeshStandardMaterial({color: 0x7a6a55, roughness: 1}), new T.MeshStandardMaterial({map: gt, roughness: .95}), new T.MeshStandardMaterial({color: 0x6a5a48})]);
   disc.position.y = -.122; disc.receiveShadow = true; plat.add(disc);
@@ -301,6 +307,7 @@ export async function buildDiorama(TT, opt) {
       bits.push({m, x: Math.cos(a) * r, z: Math.sin(a) * r, vx: Math.cos(a) * (.4 + rand() * .9), vz: Math.sin(a) * (.4 + rand() * .9), vy: 1.4 + rand() * 1.8, t0: .15 + (GLOBE ? .32 : 0) + rand() * .45, sp: [rand() * 9, rand() * 9, rand() * 9]}); } }
   const TEAR = 1.1, RISE = [.9, 2.0], GROW = [1.4, 3.4], TOP = GLOBE ? (city ? .07 : .03) : 0;
   function tick(t) {
+    if (typeof WATER !== "undefined" && WATER) { WATER.material.map.offset.set(t * .012, t * .006); WATER.material.opacity = clamp01((t - 2.0) / 1.0); }
     if (GLOBE) { const o = clamp01((t - .35 - CR) / .4) * .92 * (city ? 1 - clamp01((t - 1.95) / .25) : 1); pit.visible = o > .01; pit.material.opacity = o; if (AO) AO.material.opacity = clamp01((t - 1.6) / 1.2); }
     for (const c of cracks) { const k = clamp01((t - c.d) / (CR - .04)); c.g.setDrawRange(0, Math.floor(c.n * k * k * (3 - 2 * k)) * 6); c.m.visible = t < CR + .35; c.m.material.opacity = .85 * (1 - clamp01((t - CR) / .3)); }
     if (t < TEAR + CR + .2) flaps.forEach(f => bend(f, clamp01((t - CR) / TEAR)));

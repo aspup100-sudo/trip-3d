@@ -51,7 +51,9 @@ const SPOTS = {
  ],
  dc: [
   {img: "sg_lincoln", mx: 0.25, mz: -0.17, my: -0.2, h: 0.3, ry: 0.35, always: 1},
-  {img: "sg_whitehouse", mx: -0.19, mz: -0.19, my: -0.2, h: 0.3, ry: -0.35, always: 1}
+  {img: "sg_whitehouse", mx: -0.19, mz: -0.19, my: -0.2, h: 0.3, ry: -0.35, always: 1},
+  {img: "sg_dcpenn", mx: -0.2, mz: 0.2, my: -0.2, h: 0.6, ry: 0.25, always: 1},
+  {img: "sg_dcconst", mx: 0.125, mz: 0.28, my: -0.2, h: 0.6, ry: -0.2, always: 1}
  ],
  tor: [
   {img: "sg_torsign", mx: -0.006, mz: 0.43, my: -.313, h: 0.3, ry: 0.2, always: 1},
@@ -903,7 +905,7 @@ function globePop(c) {
   p.innerHTML = `${!g3 && img ? `<div class="gbur" style="background-image:url(${IMG(img)});clip-path:${tornCP("gb" + c)}"></div>` : ""}<div class="gph" style="color:${CC[c]}"><span>${e2(CLAB[c] || c)}</span><button class="gback" data-j="doll">${DOLLURL ? "인형 바꾸기" : "우리 인형 붙이기"}</button><button class="gback" data-j="gback">← 지구본</button></div>${g3 ? `<div class="gsum">일기 ${idx.filter(i => J.members.some(m => entryOf(DD()[i], m))).length}일 · 사진 ${(MEM || []).filter(m => idx.some(i => DD()[i][0] === m.day)).length}장<small>사진을 누르면 크게 볼 수 있어요</small></div>` : `<div class="gl2">${rows}</div>`}${OSMC.has(c) ? `<p class="osm">건물 지도 © OpenStreetMap contributors</p>` : ""}`; fillPhotos(p); p.classList.remove("on"); void p.offsetWidth; const showP = () => { p.classList.add("on"); J.el.querySelector("#jg").classList.add("pop"); }; if (g3) { const t0 = Date.now(), w = () => { if (!J || !GB) return; if (GB.bursting || Date.now() - t0 > 6000) setTimeout(showP, 900); else setTimeout(w, 120); }; w(); } else showP(); // 도시로 다 날아간 뒤에 목록 띄우기
   if (g3) (async () => { let pols = []; try { pols = (await Promise.all(cityPhotos(c).map(async q => ({...q, url: await (J.urls[q.path] || (J.urls[q.path] = photoUrl(q.path).catch(() => "")))})))).filter(q => q.url); } catch (e) {}
     const onPhoto = q => { const lb = J.el.querySelector("#jlb"); lb.querySelector("img").src = q.url; lb.dataset.t = Date.now(); { const bt = lb.querySelector(".lbgo"), i = DD().findIndex(d => d[0] === q.day), dt = i >= 0 ? pdate(real(DD()[i])) : null; bt.hidden = i < 0; if (dt) { bt.dataset.i = i; bt.textContent = `${dt.getMonth() + 1}월 ${dt.getDate()}일 일기 보기 →`; } } lb.classList.add("on"); sfx("tap"); };
-    GB && GB.burst(CLL[c][0], CLL[c][1], {city: c, map: IMG(MAPS[c]), img: IMG, seed: hash(c) % 9999 + 7, cityModel: CITYGLB[c] ? BASE + "models/" + CITYGLB[c] : "", models: (MODELS[c] || []).map(m => ({...m, url: BASE + "models/" + m.file})), doll: DOLLURL || "", vex: {nyc: 1.0, dc: 1.0, tor: 1.0}[c] || 2, props: (PROPS[c] || []).map(p => ({...p, src: IMG(p.img)})), labels: LABELS[c] || null, mprops: (SPOTS[c] ? cityProps(c) : MPROPS[c] || []).map(p => ({...p, src: IMG(p.img)})), pols, onPhoto}); })();
+    GB && GB.burst(CLL[c][0], CLL[c][1], {city: c, map: IMG(MAPS[c]), img: IMG, seed: hash(c) % 9999 + 7, cityModel: CITYGLB[c] ? BASE + "models/" + CITYGLB[c] : "", models: (MODELS[c] || []).map(m => ({...m, url: BASE + "models/" + m.file})), doll: DOLLURL || "", vex: {nyc: 1.0, dc: 1.0, tor: 1.0}[c] || 2, deck: 0, props: (PROPS[c] || []).map(p => ({...p, src: IMG(p.img)})), labels: LABELS[c] || null, mprops: (SPOTS[c] ? cityProps(c) : MPROPS[c] || []).map(p => ({...p, src: IMG(p.img)})), pols, onPhoto}); })();
 }
 /* ── 우리 둘 종이 인형 (사진은 우리 저장소에만, 깃허브엔 안 올림) ── */
 let WARMED = false;
@@ -946,7 +948,7 @@ async function openGlobe() {
     const slow = setTimeout(() => { if (gl.isConnected) gl.textContent = `아직 ${stage}… 인터넷이 느리면 조금 걸려요`; }, 12000);
     const {mountGlobe} = await import("./globe.js?v=27");
     GB = await mountGlobe(cv, {onStage: s => { stage = s; if (gl.isConnected) gl.textContent = s + "…"; },texture: IMG("globe_tex").replace(".webp", ".jpg"), cities: globeCities(), route: globeRoute(), focus: (() => { const g = globeCities(); return g.length ? [g.reduce((t, c) => t + c.lat, 0) / g.length, g.reduce((t, c) => t + c.lng, 0) / g.length] : [40, -78]; })(), zoom: isM() ? .9 : .7,
-      burstUrl: BASE + "burst.js?v=23", preload: Object.keys(CITYGLB).filter(k => globeCities().some(c => c.key === k)).map(k => ({key: k, src: BASE + "models/" + CITYGLB[k]})), onPick: c => globePop(c)});
+      burstUrl: BASE + "burst.js?v=24", preload: Object.keys(CITYGLB).filter(k => globeCities().some(c => c.key === k)).map(k => ({key: k, src: BASE + "models/" + CITYGLB[k]})), onPick: c => globePop(c)});
     clearTimeout(slow); gl.remove();
     { const g = globeCities(); if (g.length === 1) setTimeout(() => { if (GB && ov.classList.contains("on")) globePop(g[0].key); }, 700); } /* 도시가 하나뿐인 여행은 바로 그 도시로 내려가기 */
   } catch (e) { ov.querySelector(".gcv").innerHTML = `<p class="gerr">지구본을 불러오지 못했어요<br><small>${e2(String(e && e.message || e)).slice(0, 160)}</small></p>`; }

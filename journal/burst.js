@@ -242,19 +242,19 @@ export async function buildDiorama(TT, opt) {
   if (opt.cityModel) {
     try { const gl = await preloadCity(T, opt.city, opt.cityModel); if (!gl) throw new Error("no model");
       const o = gl.scene.clone(), box = new T.Box3().setFromObject(o), sz = box.getSize(new T.Vector3()), c = box.getCenter(new T.Vector3());
-      const D0 = Math.max(sz.x, sz.z), k = R0 * (GLOBE ? 1.93 : 1.9) / D0, deck = D0 * .072 * k; // 받침 윗면이 지구본 바닥과 맞게
+      const D0 = Math.max(sz.x, sz.z), k = R0 * (GLOBE ? 1.93 : 1.9) / D0, deck = D0 * (opt.deck ?? .072) * k; // 받침 윗면이 지구본 바닥과 맞게
       o.scale.setScalar(k); o.position.set(-c.x * k, -box.min.y * k - (GLOBE ? deck : 0), -c.z * k);
       o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true;
         if (GLOBE && m.material) { const mt = m.material; if (mt.map) { mt.map.anisotropy = 16; mt.map.needsUpdate = true; } mt.metalness = 0; mt.roughness = .82; if (mt.color) mt.color.multiplyScalar(1.04); } /* 또렷하게: 비스듬히 봐도 덜 뭉개지게, 번들거림 빼기 */
  if (m.material) { m.material.roughness = Math.max(.7, m.material.roughness ?? 1); m.material.metalness = 0; } } });
       city = new T.Group(); city.add(o); city.rotation.y = opt.cityRot || 0; plat.add(city);
       if (GLOBE && opt.mprops) for (const p of opt.mprops) { // 모델 속 뭉개진 상징물 자리에 또렷한 종이 인형을 세움 (모델 좌표)
-        const s = standee(p.src, p.h || .7); s.position.set((p.mx - c.x) * k, ((p.my || 0) - (box.min.y + D0 * .072)) * k * (opt.vex || 1.6) + .01, (p.mz - c.z) * k);
+        const s = standee(p.src, p.h || .7); s.position.set((p.mx - c.x) * k, ((p.my || 0) - (box.min.y + D0 * (opt.deck ?? .072))) * k * (opt.vex || 1.6) + .01, (p.mz - c.z) * k);
         s.rotation.order = "YXZ"; s.rotation.y = p.ry || 0; s.rotation.x = -Math.PI / 2; s.visible = false;
         if (p.ghost) { const gm = s.children[0], mt = gm.material; mt.transparent = true; mt.opacity = .4; mt.alphaTest = .05; mt.depthWrite = false; mt.color.setRGB(.78, .82, .9); gm.castShadow = false; } /* 일정에만 있는 곳: 흐린 그림자 */
         plat.add(s); props.push(s); }
       if (GLOBE && opt.pols) opt.pols.forEach((q, i) => { // 그날 사진: 장소 입간판 위에 떠 있는 폴라로이드
-        const sp = polaroid(q.url, i), y = ((q.my || 0) - (box.min.y + D0 * .072)) * k * (opt.vex || 1.6) + .01 + q.h * .92 + .06;
+        const sp = polaroid(q.url, i), y = ((q.my || 0) - (box.min.y + D0 * (opt.deck ?? .072))) * k * (opt.vex || 1.6) + .01 + q.h * .92 + .06;
         sp.position.set((q.mx - c.x) * k, y, (q.mz - c.z) * k); sp.userData.q = q; sp.userData.y0 = y; sp.userData.i = i; sp.renderOrder = 7; plat.add(sp); pols.push(sp); });
       if (GLOBE && opt.labels) for (const L of opt.labels) { // 랜드마크 이름표 (종이 꼬리표 + 막대)
         const sp = new T.Sprite(new T.SpriteMaterial({map: tagTex(L.t), transparent: true, depthWrite: false, opacity: 0})); sp.center.set(.5, 0);

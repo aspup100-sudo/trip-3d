@@ -576,17 +576,18 @@ async function shotDate(f){
 }
 async function importFiles(files){
  const ov=$('#impOv');ov.classList.add('on');$('#impDone').hidden=true;
- const byDate={};let k=0,rest=0,guess=0,fail=0;const N=files.length;
+ const byDate={};let k=0,rest=0,guess=0,fail=0,dup=0;const seen=new Set();for(const x of entries)for(const q of [...(x.photos||[]),...(x.more||[])])if(q.sig)seen.add(q.sig);const N=files.length;
  for(const f of files){
   k++;$('#impMsg').textContent=`사진 붙이는 중 ${k}/${N}`;
   try{
    const m=/^([0-9a-f]{32})\.(jpg|jpeg|mp4|mov)$/i.exec(f.name);
    if(m){await upBlob(f,'diary/'+m[1]+'.'+m[2].toLowerCase(),f.type);rest++;continue}
+   const sig=f.size+'-'+(f.lastModified||0);if(seen.has(sig)){dup++;continue}seen.add(sig);
    const[ds,ok,ts]=await shotDate(f);if(!ok)guess++;
    let p;
    if((f.type||'').startsWith('video/')){const ext=/mov$/i.test(f.name)?'mov':'mp4';p={path:await upBlob(f,'diary/'+uid()+'.'+ext,f.type),ar:.75,vid:true,cap:''}}
    else{const big=await shrink(f,1600,.86);p={path:await upBlob(big.blob,'diary/'+uid()+'.jpg','image/jpeg'),ar:+big.ar||.8,cap:''}}
-   p.ts=ts;(byDate[ds]=byDate[ds]||[]).push(p);
+   p.ts=ts;p.sig=sig;(byDate[ds]=byDate[ds]||[]).push(p);
   }catch(e){fail++}
  }
  const days=Object.keys(byDate).sort();
@@ -598,7 +599,7 @@ async function importFiles(files){
  }
  await load();
  $('#impMsg').textContent=days.length?`${days.length}일치 페이지에 붙였어`:(rest?'예전 사진 옮기기 끝!':'붙인 사진이 없어');
- $('#impSub').textContent=[rest?`예전 일기 사진 ${rest}장 옮김`:'',guess?`날짜 정보가 없는 ${guess}장은 오늘 날짜로 들어갔어`:'',fail?`${fail}장은 못 올렸어 (다시 시도해 줘)`:''].filter(Boolean).join(' · ');
+ $('#impSub').textContent=[rest?`예전 일기 사진 ${rest}장 옮김`:'',dup?`이미 있는 사진 ${dup}장은 건너뛰었어`:'',guess?`날짜 정보가 없는 ${guess}장은 오늘 날짜로 들어갔어`:'',fail?`${fail}장은 못 올렸어 (다시 시도해 줘)`:''].filter(Boolean).join(' · ');
  $('#impDone').hidden=false;
 }
 

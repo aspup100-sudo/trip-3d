@@ -17,7 +17,7 @@ const MAPS = {nyc: "map_nyc2", dc: "map_dc2", tor: "map_tor2"};
 const COVER = {nyc: "cover_nyc"}, SHOW_COVER = false;
 const BURST = {};
 const MODELS = {};
-const CITYGLB = {nyc: "nyc.glb?v=7", tor: "tor.glb?v=3", dc: "dc.glb"}; // 예: {nyc: "nyc.glb"} → journal/models/nyc.glb // 예: {nyc: [{file: "liberty.glb", x: -1, z: .9, h: .6}]}
+const CITYGLB = {nyc: "nyc.glb?v=7", tor: "tor.glb?v=3", dc: "dc2.glb"}; // 예: {nyc: "nyc.glb"} → journal/models/nyc.glb // 예: {nyc: [{file: "liberty.glb", x: -1, z: .9, h: .6}]}
 const C3D = {nyc: [40.7527, -73.9772, 30], dc: [38.8893, -77.0198, 80], tor: [43.6426, -79.3871, 330]};
 const CLL = {sel: [37.56, 126.98], nyc: [40.71, -74.0], dc: [38.9, -77.04], tor: [43.65, -79.38]};
 const MOFF = {}; // 자석은 실제 위치에 바로
@@ -50,9 +50,8 @@ const SPOTS = {
   {img: "sg_wburg", mx: 0.478, mz: 0.057, my: -0.13, h: 0.62, ry: -0.45, kw: ["윌리엄스버그", "도미노", "그린포인트", "베드포드", "라디오 베이커리"]}
  ],
  dc: [
-  {img: "sg_lincoln", mx: -0.173, mz: 0.363, my: -0.021, h: 0.34, ry: 0.3, always: 1},
-  {img: "sg_monument", mx: -0.233, mz: 0.101, my: -0.024, h: 0.7, ry: 0.2, always: 1},
-  {img: "sg_whitehouse", mx: 0.303, mz: -0.089, my: -0.023, h: 0.34, ry: -0.3, always: 1}
+  {img: "sg_lincoln", mx: 0.25, mz: -0.17, my: -0.2, h: 0.3, ry: 0.35, always: 1},
+  {img: "sg_whitehouse", mx: -0.19, mz: -0.19, my: -0.2, h: 0.3, ry: -0.35, always: 1}
  ],
  tor: [
   {img: "sg_torsign", mx: -0.006, mz: 0.43, my: -.313, h: 0.3, ry: 0.2, always: 1},
@@ -904,7 +903,7 @@ function globePop(c) {
   p.innerHTML = `${!g3 && img ? `<div class="gbur" style="background-image:url(${IMG(img)});clip-path:${tornCP("gb" + c)}"></div>` : ""}<div class="gph" style="color:${CC[c]}"><span>${e2(CLAB[c] || c)}</span><button class="gback" data-j="doll">${DOLLURL ? "인형 바꾸기" : "우리 인형 붙이기"}</button><button class="gback" data-j="gback">← 지구본</button></div>${g3 ? `<div class="gsum">일기 ${idx.filter(i => J.members.some(m => entryOf(DD()[i], m))).length}일 · 사진 ${(MEM || []).filter(m => idx.some(i => DD()[i][0] === m.day)).length}장<small>사진을 누르면 크게 볼 수 있어요</small></div>` : `<div class="gl2">${rows}</div>`}${OSMC.has(c) ? `<p class="osm">건물 지도 © OpenStreetMap contributors</p>` : ""}`; fillPhotos(p); p.classList.remove("on"); void p.offsetWidth; const showP = () => { p.classList.add("on"); J.el.querySelector("#jg").classList.add("pop"); }; if (g3) { const t0 = Date.now(), w = () => { if (!J || !GB) return; if (GB.bursting || Date.now() - t0 > 6000) setTimeout(showP, 900); else setTimeout(w, 120); }; w(); } else showP(); // 도시로 다 날아간 뒤에 목록 띄우기
   if (g3) (async () => { let pols = []; try { pols = (await Promise.all(cityPhotos(c).map(async q => ({...q, url: await (J.urls[q.path] || (J.urls[q.path] = photoUrl(q.path).catch(() => "")))})))).filter(q => q.url); } catch (e) {}
     const onPhoto = q => { const lb = J.el.querySelector("#jlb"); lb.querySelector("img").src = q.url; lb.dataset.t = Date.now(); { const bt = lb.querySelector(".lbgo"), i = DD().findIndex(d => d[0] === q.day), dt = i >= 0 ? pdate(real(DD()[i])) : null; bt.hidden = i < 0; if (dt) { bt.dataset.i = i; bt.textContent = `${dt.getMonth() + 1}월 ${dt.getDate()}일 일기 보기 →`; } } lb.classList.add("on"); sfx("tap"); };
-    GB && GB.burst(CLL[c][0], CLL[c][1], {city: c, map: IMG(MAPS[c]), img: IMG, seed: hash(c) % 9999 + 7, cityModel: CITYGLB[c] ? BASE + "models/" + CITYGLB[c] : "", models: (MODELS[c] || []).map(m => ({...m, url: BASE + "models/" + m.file})), doll: DOLLURL || "", vex: {nyc: 1.4, dc: 2.6, tor: 1.0}[c] || 2, props: (PROPS[c] || []).map(p => ({...p, src: IMG(p.img)})), labels: LABELS[c] || null, mprops: (SPOTS[c] ? cityProps(c) : MPROPS[c] || []).map(p => ({...p, src: IMG(p.img)})), pols, onPhoto}); })();
+    GB && GB.burst(CLL[c][0], CLL[c][1], {city: c, map: IMG(MAPS[c]), img: IMG, seed: hash(c) % 9999 + 7, cityModel: CITYGLB[c] ? BASE + "models/" + CITYGLB[c] : "", models: (MODELS[c] || []).map(m => ({...m, url: BASE + "models/" + m.file})), doll: DOLLURL || "", vex: {nyc: 1.4, dc: 1.0, tor: 1.0}[c] || 2, props: (PROPS[c] || []).map(p => ({...p, src: IMG(p.img)})), labels: LABELS[c] || null, mprops: (SPOTS[c] ? cityProps(c) : MPROPS[c] || []).map(p => ({...p, src: IMG(p.img)})), pols, onPhoto}); })();
 }
 /* ── 우리 둘 종이 인형 (사진은 우리 저장소에만, 깃허브엔 안 올림) ── */
 let WARMED = false;

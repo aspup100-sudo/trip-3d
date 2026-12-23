@@ -590,7 +590,7 @@ body:not(.lt) .egap i{background-image:linear-gradient(rgba(255,255,255,.28) 50%
 .e0{padding:22px 10px;text-align:center;font-size:.84rem;color:var(--sub);line-height:1.6}
 .erst2{display:block;margin:18px auto 0;font-size:.75rem;color:var(--sub)}
 .ebox{flex:none;border-radius:28px 28px 0 0;padding:16px 16px calc(14px + env(safe-area-inset-bottom));max-height:34vh;display:flex;flex-direction:column}
-.ebox .bh{display:flex;justify-content:space-between;align-items:baseline}
+.ebox .bh{display:flex;align-items:center;gap:10px;width:100%;padding:0;background:none;border:0;color:inherit;text-align:left;cursor:pointer}.ebox .bh small{margin-left:auto}.ebox .bfa{width:16px;height:16px;flex:none;color:var(--sub);transition:transform .2s}.ebox.fd .bfa{transform:rotate(180deg)}.ebox.fd .bxs,.ebox.fd .bh small{display:none}
 .ebox h2{margin:0;font-size:.88rem;font-weight:600}
 .ebox h2 span{font-weight:400;color:var(--sub)}
 .ebox .bh small{font-size:.75rem;color:var(--sub)}
@@ -2190,7 +2190,7 @@ function edDraw(first) {
       <button class="eadd2" data-a="add"><b>+</b>일정 추가</button>
       ${BKO["day:" + date] || ED.dirty.has(date) ? `<button class="erst2" data-a="reset">처음 일정으로 되돌리기</button>` : ""}
     </div>
-    <div class="ebox gl" style="position:relative">${ED.hist.length ? `<button class="eund gl" data-a="undo">되돌리기</button>` : ""}<div class="bh"><h2>보관함 <span class="tn">${ED.box.length}</span></h2><small>${ED.box.length ? "끌어서 날짜에 넣기 · 누르면 이날 끝에" : ""}</small></div>
+    <div class="ebox gl${FOLDS.has("boxopen") ? "" : " fd"}" style="position:relative">${ED.hist.length ? `<button class="eund gl" data-a="undo">되돌리기</button>` : ""}<button class="bh" data-a="boxfold" aria-expanded="${FOLDS.has("boxopen")}"><h2>보관함 <span class="tn">${ED.box.length}</span></h2><small>${ED.box.length ? "끌어서 날짜에 넣기 · 누르면 이날 끝에" : ""}</small><svg class="bfa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></button>
       <div class="bxs">${ED.box.length ? ED.box.map((b, i) => `<button data-bx="${i}">${I.grip}${esc(b[0])}</button>`).join("") : `<p class="e">가고 싶은 곳을 찾아 ‘보관함’에 담아 두면, 날짜를 정할 때 끌어다 넣을 수 있어요.</p>`}</div></div>
   </div>`;
   if (keep) { ev.querySelector(".elist").scrollTop = keep.l; ev.querySelector(".dchs").scrollLeft = keep.c; ev.querySelector("#eq").value = keep.q; ev.querySelector(".sres").innerHTML = keep.r; }
@@ -2228,6 +2228,7 @@ function edClick(e) {
   const jEl = b.closest("[data-j]"), j = jEl ? +jEl.dataset.j : -1;
   if (a !== "cancel" && ED.sure) { ED.sure = false; const c = $("#ev [data-a=cancel]"); if (c) { c.classList.remove("sure"); c.textContent = "취소"; } }
   if (b.dataset.dc != null) { ED.k = +b.dataset.dc; ED.open = -1; const s = $("#ev .sres"); if (s) s.innerHTML = ""; return edDraw(); }
+  if (a === "boxfold") { FOLDS.has("boxopen") ? FOLDS.delete("boxopen") : FOLDS.add("boxopen"); localStorage.setItem("fold", [...FOLDS].join(",")); const bx = b.closest(".ebox"); bx.classList.toggle("fd", !FOLDS.has("boxopen")); b.setAttribute("aria-expanded", FOLDS.has("boxopen")); return; }
   if (b.dataset.bx != null) { if (b._dragged) return; return edPut(date, rows.length, ED.box[+b.dataset.bx], +b.dataset.bx); }
   if (a === "cancel") { if ((ED.dirty.size || JSON.stringify(ED.box) !== ED.box0) && !ED.sure) { ED.sure = true; b.classList.add("sure"); b.textContent = "한 번 더 누르면 버려요"; return; } return edClose(false); }
   if (a === "save") return edSave(b);

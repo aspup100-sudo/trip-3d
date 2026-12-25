@@ -1,5 +1,5 @@
 // 인터넷 없거나 느릴 때도 앱 화면·일정(trip.bin)·글꼴을 바로 보여 주기 위한 저장. 지도 타일은 저장하지 않음.
-const C = "trip3d-v56";
+const C = "trip3d-v57";
 const A = "trip3d-assets"; // 그림·3D 모델·사진: 이름이 안 바뀌는 파일이라 업데이트해도 지우지 않음
 const KEEP = [C, A, "trip3d-old"]; // old/ 폴더는 자기 저장소를 따로 씀
 const BASE = new URL("./", location).pathname; // 예: /trip-3d/
